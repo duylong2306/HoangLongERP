@@ -1,7 +1,6 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Task, TaskUpdatePayload, Project, Employee, Customer, Quote, LeaveRequest, Payment, SubcontractorAdvanceProposal } from '../types';
 import * as MT from '../lib/messageTemplates';
-import { CheckSquare } from 'lucide-react';
 import TaskDetailModal from './TaskDetailModal';
 import { findPairedAbsenceReport, groupPendingAbsencePairs } from '../lib/leaveRequests';
 import { resolveShiftTimes } from '../lib/standardShiftTimes';
@@ -607,19 +606,6 @@ export default function TaskManagement({
 
   return (
     <div className="space-y-4 text-slate-100">
-      {/* KHU VỰC TIÊU ĐỀ */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 rounded-2xl border border-slate-200 shadow-xs gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-[42px] h-[42px] rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 grid place-items-center text-white shadow-lg shadow-orange-500/30">
-            <CheckSquare className="w-[22px] h-[22px]" />
-          </div>
-          <div>
-            <h2 className="text-[19px] font-extrabold tracking-tight text-slate-900 leading-tight">Việc của tôi</h2>
-            <p className="text-[12px] text-slate-500 font-medium">Nhận việc được giao, xét duyệt theo yêu cầu.</p>
-          </div>
-        </div>
-      </div>
-
       {/* VIỆC CỦA TÔI: chỉ còn kiểu Tổng quan (kiểu Cột/Kanban cũ đã bỏ) */}
       <MyWorkOverview
           today={todayStr}
