@@ -92,7 +92,7 @@ describe('phễu giai đoạn', () => {
   });
 });
 
-import { finalIndexOf, progressTone } from '../projectProgress';
+import { finalIndexOf, progressTone, isInDoneStage } from '../projectProgress';
 
 describe('cột "Hoàn thành" không nằm cuối & màu theo mức', () => {
   // Công ty có thêm cột Bảo hành sau cột Hoàn thành: cột "HOÀN THÀNH" phải là mốc 100%, không phải coi cột Bảo hành là cuối
@@ -118,5 +118,22 @@ describe('cột "Hoàn thành" không nằm cuối & màu theo mức', () => {
   });
   it('màu theo mức: <30 đỏ, <60 vàng, <100 xanh dương, 100 xanh lá', () => {
     expect([0, 29, 30, 59, 60, 99, 100].map(progressTone)).toEqual(['bad', 'bad', 'warn', 'warn', 'blue', 'blue', 'ok']);
+  });
+});
+
+describe('isInDoneStage — dùng để ẩn dự án đã xong khỏi "Dự án của tôi"', () => {
+  const cols = [
+    { id: 'c1', name: 'Thi công' }, { id: 'c2', name: 'Nghiệm thu' }, { id: 'c3', name: 'Hoàn thành' }, { id: 'c4', name: 'Không hoàn thành' },
+  ] as any[];
+  it('thẻ ở cột Hoàn thành hoặc cột sau đó → đã xong, kể cả khi trạng thái vẫn "đang thi công"', () => {
+    expect(isInDoneStage({ status: 'processing', kanbanColumnId: 'c3' } as any, cols)).toBe(true);
+    expect(isInDoneStage({ status: 'processing', kanbanColumnId: 'c4' } as any, cols)).toBe(true);
+  });
+  it('thẻ còn ở giai đoạn làm → chưa xong', () => {
+    expect(isInDoneStage({ status: 'processing', kanbanColumnId: 'c1' } as any, cols)).toBe(false);
+    expect(isInDoneStage({ status: 'processing', kanbanColumnId: 'c2' } as any, cols)).toBe(false);
+  });
+  it('trạng thái "Hoàn thành" → đã xong dù thẻ còn nằm cột cũ', () => {
+    expect(isInDoneStage({ status: 'completed', kanbanColumnId: 'c1' } as any, cols)).toBe(true);
   });
 });

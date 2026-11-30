@@ -129,7 +129,7 @@ function Attendance({ d, a }: { d: OverviewHomeData; a: OverviewHomeActions }) {
     </Card>);
 }
 
-export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: OverviewHomeActions }) {
+export default function OverviewHome({ d, a, calendar }: { d: OverviewHomeData; a: OverviewHomeActions; /** lịch chấm công tháng (khi đang mở) — đặt ngay dưới nút mở, trong cột chấm công */ calendar?: React.ReactNode }) {
   const wc = { ok: d.week.filter(w => w.kind === 'ok').length, late: d.week.filter(w => w.kind === 'late').length, absent: d.week.filter(w => w.kind === 'absent').length };
   const kpis: [number, string, string, string, string][] = [
     [d.kpi.dueToday, 'Việc hôm nay', 'text-[#0d47c9]', 'tasks', 'kpi-today'], [d.kpi.overdue, 'Quá hạn', d.kpi.overdue > 0 ? 'text-rose-600' : 'text-slate-400', 'tasks', 'kpi-overdue'],
@@ -140,7 +140,8 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
   const ctpShown = d.ctp.pendingCount + d.ctp.approvedCount + d.ctp.rejectedCount > 0;
   const advShown = d.advance.pendingCount + d.advance.approvedCount > 0;
   return (
-    <div className="space-y-2.5" id="overview_home" data-testid="overview-home">
+    // max-w: màn rất rộng không kéo giãn thẻ
+    <div className="space-y-2.5 lg:space-y-3 max-w-[1500px] mx-auto" id="overview_home" data-testid="overview-home">
       {/* Ô chào kiểu LoLo: nền xanh chuyển sắc, chữ trắng ghi inline (index.css ép lớp text-white thành chữ tối) */}
       <section className="rounded-2xl px-4 py-3.5 shadow-md" data-testid="ov-hero" style={{ background: 'linear-gradient(135deg,#1f6bff,#0a4fd8)', color: '#ffffff' }}>
         <div className="flex items-center gap-3">
@@ -150,23 +151,21 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
         </div>
       </section>
 
-      <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:items-start">
-        <div className="space-y-2.5">
-          <Attendance d={d} a={a} />
+      {/* BỐ CỤC: điện thoại là 1 cột theo thứ tự đã duyệt (các cột dùng "contents" nên thẻ xếp theo order-N);
+          máy tính (lg) hàng chỉ số trên cùng rồi 2 cột Chấm công | Công việc, nhóm Công ty & của tôi ở hàng dưới;
+          màn rộng (xl) 3 cột ngang hàng: Chấm công | Công việc | Công ty & của tôi — chiều cao cân đối, không còn nửa màn hình trống */}
+      <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:items-start">
+          <div className="grid grid-cols-4 gap-2 lg:gap-3 order-4 lg:order-first lg:col-span-full" data-testid="ov-kpi">
+            {kpis.map(([n, label, cls, tab, id]) => (
+              <button key={id} type="button" onClick={() => a.onGo(tab)} data-testid={id} className="bg-white border border-slate-200 rounded-2xl py-2 lg:py-3 px-1 text-center cursor-pointer shadow-xs hover:border-[#bcd0ff]">
+                <b className={`block text-xl leading-tight ${cls}`}>{n}</b><span className="text-[10.5px] font-bold text-slate-500 leading-tight block">{label}</span>
+              </button>))}
+          </div>
 
-          {d.company && (
-            <Card testid="ov-company">
-              <Title>Toàn công ty hôm nay</Title>
-              <div className="flex items-center gap-2"><b className="text-2xl text-[#0d47c9] leading-none">{d.company.present}<small className="text-[13px] text-slate-500 font-semibold"> / {d.company.total}</small></b><span className="text-[12px] text-slate-500">đã điểm danh</span><span className="flex-1" />
-                <div className="w-32"><Bar pct={d.company.total ? (d.company.present / d.company.total) * 100 : 0} /></div></div>
-              <div className="grid grid-cols-3 gap-2 mt-2.5 text-center">
-                {([['warn', d.company.late, 'Đi muộn'], ['vio', d.company.onLeave, 'Nghỉ phép'], ['bad', d.company.absent, 'Chưa điểm danh']] as [Tone, number, string][]).map(([t, n, l]) => (
-                  <div key={l} className={`rounded-xl border py-2 ${TONE[t]}`}><b className="block text-base leading-tight">{n}</b><span className="text-[10.5px] font-bold">{l}</span></div>))}
-              </div>
-              {d.company.missing.length > 0 && <div className="mt-2 text-[12px] text-slate-500">Chưa điểm danh: <b className="text-slate-800">{d.company.missing.slice(0, 3).join(', ')}{d.company.missing.length > 3 ? ` +${d.company.missing.length - 3}` : ''}</b></div>}
-            </Card>)}
+        <div className="contents lg:flex lg:flex-col lg:gap-3 lg:min-w-0" data-testid="ov-col-attendance">
+          <div className="order-1"><Attendance d={d} a={a} /></div>
 
-          <Card testid="ov-week" className="!p-2.5">
+          <Card testid="ov-week" className="!p-2.5 order-3">
             <Title right={<span className="flex gap-1.5"><Pill tone="ok">Đủ công {wc.ok}</Pill>{wc.late > 0 && <Pill tone="warn">Muộn {wc.late}</Pill>}{wc.absent > 0 && <Pill tone="bad">Vắng {wc.absent}</Pill>}</span>}>Tuần này</Title>
             <div className="grid grid-cols-7 gap-1 text-center">
               {d.week.map(w => {
@@ -186,14 +185,7 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
               </button>)}
           </Card>
 
-          <div className="grid grid-cols-4 gap-2" data-testid="ov-kpi">
-            {kpis.map(([n, label, cls, tab, id]) => (
-              <button key={id} type="button" onClick={() => a.onGo(tab)} data-testid={id} className="bg-white border border-slate-200 rounded-2xl py-2 px-1 text-center cursor-pointer">
-                <b className={`block text-xl leading-tight ${cls}`}>{n}</b><span className="text-[10.5px] font-bold text-slate-500 leading-tight block">{label}</span>
-              </button>))}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2" data-testid="ov-month">
+          <div className="grid grid-cols-2 gap-2 order-5" data-testid="ov-month">
             <div className="bg-white border border-slate-200 rounded-2xl p-2.5"><span className="text-[11px] font-bold text-slate-500">Công tháng {d.week[0]?.date.slice(5, 7)}</span>
               <b className="block text-xl text-[#0d47c9] leading-tight">{Number(d.month.days.toFixed(1)).toLocaleString('vi-VN')}<small className="text-[13px] text-slate-500 font-semibold"> / {d.month.standard}</small></b><Bar pct={d.month.standard ? (d.month.days / d.month.standard) * 100 : 0} tone={progressTone(d.month.standard ? (d.month.days / d.month.standard) * 100 : 0)} /></div>
             <div className="bg-white border border-slate-200 rounded-2xl p-2.5"><span className="text-[11px] font-bold text-slate-500">Phép năm còn</span>
@@ -205,42 +197,18 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
               <b className="block text-xl text-[#0d47c9] leading-tight">{Number(d.month.otHours.toFixed(1)).toLocaleString('vi-VN')}<small className="text-[13px] text-slate-500 font-semibold"> giờ</small></b><small className="text-[11px] text-slate-500">Tháng này</small></div>
           </div>
 
-          {/* Công tác phí được hưởng: đặt ngay trên Hiệu suất và LUÔN hiện (chưa có khoản nào thì báo trống) để người dùng không tưởng là thiếu */}
-          {(
-            <Card testid="ov-ctp">
-              <Title>Công tác phí của tôi</Title>
-              <div className="grid grid-cols-3 gap-2 text-center mb-1.5">
-                <div className={`rounded-xl border py-1.5 ${TONE.warn}`}><b className="block text-sm">{fmtMoneyShort(d.ctp.pendingSum)}</b><span className="text-[10.5px] font-bold">Chờ duyệt ({d.ctp.pendingCount})</span></div>
-                <div className={`rounded-xl border py-1.5 ${TONE.ok}`}><b className="block text-sm">{fmtMoneyShort(d.ctp.approvedSum)}</b><span className="text-[10.5px] font-bold">Đã duyệt ({d.ctp.approvedCount})</span></div>
-                <div className={`rounded-xl border py-1.5 ${TONE.gray}`}><b className="block text-sm">{d.ctp.rejectedCount}</b><span className="text-[10.5px] font-bold">Từ chối</span></div>
-              </div>
-              {!ctpShown && <div className="text-[12.5px] text-slate-500 py-1" data-testid="ctp-empty">Chưa có khoản công tác phí nào được hưởng.</div>}
-              {d.ctp.latest.map((c, i) => (
-                <div key={c.id || c.code || i} className="flex items-center gap-2.5 py-2 border-t border-slate-100" data-testid="ctp-item">
-                  <IconTile icon={Receipt} />
-                  <span className="flex-1 min-w-0"><b className="block text-[13px] leading-tight truncate">{c.content || 'Công tác phí'}</b><small className="text-[11.5px] text-slate-500 block truncate">{[c.code || c.id, c.missionName].filter(Boolean).join(' · ')}</small></span>
-                  <span className="text-right shrink-0"><b className="block text-[12.5px]">{fmtMoney(Number(c.amount || 0))}</b><Pill tone={c.status === 'pending' ? 'warn' : c.status === 'rejected' ? 'bad' : 'ok'}>{c.status === 'pending' ? 'Chờ duyệt' : c.status === 'rejected' ? 'Từ chối' : 'Đã duyệt'}</Pill></span>
-                </div>))}
-            </Card>)}
-
-          <Card testid="ov-perf">
-            <Title>Hiệu suất tháng {d.week[0]?.date.slice(5, 7)}</Title>
-            <div className="flex items-center gap-3.5">
-              <div className="w-[88px] h-[88px] rounded-full grid place-items-center shrink-0" style={{ background: `conic-gradient(${RING_COLOR[progressTone(d.perf.rate ?? 0)]} 0 ${(d.perf.rate ?? 0) * 3.6}deg, #e8eef9 ${(d.perf.rate ?? 0) * 3.6}deg)` }} data-testid="perf-ring">
-                <div className="w-[70px] h-[70px] rounded-full bg-white grid place-content-center justify-items-center gap-1 text-center leading-none"><b className="text-xl">{d.perf.rate === null ? '—' : `${d.perf.rate}%`}</b><small className="text-[9px] font-bold text-slate-500">hoàn thành</small></div>
-              </div>
-              <div className="flex-1 space-y-2 text-[12px]">
-                <div><div className="flex justify-between"><span className="text-slate-500 font-bold">Việc trong tháng</span><b>{d.perf.done}/{d.perf.total}</b></div><Bar pct={d.perf.total ? (d.perf.done / d.perf.total) * 100 : 0} tone={progressTone(d.perf.total ? (d.perf.done / d.perf.total) * 100 : 0)} /></div>
-                <div><div className="flex justify-between"><span className="text-slate-500 font-bold">Giờ giấc (ngày muộn)</span><b>{d.month.lateDays}/{d.month.allowedLate}</b></div><Bar pct={d.month.allowedLate ? (d.month.lateDays / d.month.allowedLate) * 100 : 0} tone={d.month.lateDays > d.month.allowedLate ? 'bad' : 'warn'} /></div>
-                <div className="flex justify-between"><span className="text-slate-500 font-bold">Vi phạm trong tháng</span><b className={d.perf.violations > 0 ? 'text-rose-600' : 'text-emerald-600'}>{d.perf.violations}</b></div>
-              </div>
-            </div>
-            {d.perf.lastViolation && <div className="mt-2 text-[11.5px] text-slate-500">Gần nhất: <span className="font-semibold text-slate-700">{d.perf.lastViolation}</span></div>}
-          </Card>
+          <div className="order-12 space-y-2.5">
+          <div className="grid grid-cols-2 gap-2" data-testid="ov-quick">
+            <button type="button" onClick={a.onRequestLeave} data-testid="quick-leave" className="bg-white border border-slate-200 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"><CalendarCheck className="w-4 h-4 text-[#0d47c9]" />Xin nghỉ phép</button>
+            <button type="button" onClick={a.onRequestAdvance} data-testid="quick-advance" className="bg-white border border-slate-200 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"><DollarSign className="w-4 h-4 text-emerald-600" />Đề xuất ứng lương</button>
+          </div>
+          <button type="button" onClick={a.onOpenDetail} data-testid="open-detail" className="w-full bg-[#0d47c9]/5 border border-[#0d47c9]/20 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-[#0d47c9] cursor-pointer">Lịch chấm công tháng ›</button>
+          </div>
+          {calendar && <div className="order-[13]">{calendar}</div>}
         </div>
 
-        <div className="space-y-2.5">
-          <Card testid="ov-todo" className="!py-2">
+        <div className="contents lg:flex lg:flex-col lg:gap-3 lg:min-w-0" data-testid="ov-col-work">
+          <Card testid="ov-todo" className="!py-2 order-8">
             <Title right={<Link onClick={() => a.onGo('tasks')}>Xem tất cả</Link>}>Cần làm ngay</Title>
             {d.todo.length === 0 ? <div className="text-[12.5px] text-slate-500 py-2">Không có việc cần xử lý gấp. 👍</div> : d.todo.map(t => (
               <button key={t.id} type="button" onClick={() => (t.dayDate ? a.onOpenDay(t.dayDate) : t.taskId ? a.onOpenTask(t.taskId) : a.onGo(t.goTab || 'tasks'))} className="w-full flex items-center gap-2.5 py-2 border-t first:border-t-0 border-slate-100 text-left cursor-pointer" data-testid="todo-item">
@@ -250,7 +218,7 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
           </Card>
 
           {leaveShown && (
-            <Card testid="ov-leave">
+            <Card testid="ov-leave" className="order-9">
               <Title right={d.leaves.pending.length > 0 ? <Pill tone="warn">{d.leaves.pending.length} đang chờ</Pill> : undefined}>Đơn nghỉ phép của tôi</Title>
               {[...d.leaves.pending, ...d.leaves.recent].map(l => (
                 <div key={l.id} className="flex items-start gap-2.5 py-2 border-t first:border-t-0 border-slate-100" data-testid="leave-item" data-status={l.status}>
@@ -264,14 +232,14 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
             </Card>)}
 
           {advShown && (
-            <Card testid="ov-advance">
+            <Card testid="ov-advance" className="order-10">
               <Title right={<Link onClick={a.onRequestAdvance}>Đề xuất</Link>}>Tạm ứng lương tháng này</Title>
               <div className="flex items-center gap-2"><div><div className="text-[11px] text-slate-500">{d.advance.approvedCount > 0 ? 'Đã được duyệt' : 'Đang chờ duyệt'}</div><b className="text-lg">{fmtMoney(d.advance.approvedCount > 0 ? d.advance.approvedSum : d.advance.pendingSum)}</b></div><span className="flex-1" />
                 <div className="text-right">{d.advance.pendingCount > 0 && <Pill tone="warn">{d.advance.pendingCount} chờ · {fmtMoneyShort(d.advance.pendingSum)}</Pill>}{d.advance.approvedCount > 0 && <div className="mt-1"><Pill tone="ok">{d.advance.approvedCount} đã duyệt</Pill></div>}</div></div>
             </Card>)}
 
           {d.projects.length > 0 && (
-            <Card testid="ov-projects" className="!py-2">
+            <Card testid="ov-projects" className="!py-2 order-11">
               <Title right={<Link onClick={() => a.onGo('projects-construction')}>Tất cả</Link>}>Dự án của tôi</Title>
               {d.projects.map(p => (
                 <div key={p.id} className="flex items-center gap-2.5 py-2 border-t first:border-t-0 border-slate-100" data-testid="project-item">
@@ -296,12 +264,53 @@ export default function OverviewHome({ d, a }: { d: OverviewHomeData; a: Overvie
                   {p.newCount > 0 && <Pill tone="ok">{p.newCount} mới</Pill>}
                 </div>))}
             </Card>)}
+        </div>
 
-          <div className="grid grid-cols-2 gap-2" data-testid="ov-quick">
-            <button type="button" onClick={a.onRequestLeave} data-testid="quick-leave" className="bg-white border border-slate-200 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"><CalendarCheck className="w-4 h-4 text-[#0d47c9]" />Xin nghỉ phép</button>
-            <button type="button" onClick={a.onRequestAdvance} data-testid="quick-advance" className="bg-white border border-slate-200 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"><DollarSign className="w-4 h-4 text-emerald-600" />Đề xuất ứng lương</button>
-          </div>
-          <button type="button" onClick={a.onOpenDetail} data-testid="open-detail" className="w-full bg-[#0d47c9]/5 border border-[#0d47c9]/20 rounded-2xl py-2.5 text-[12.5px] font-extrabold text-[#0d47c9] cursor-pointer">Lịch chấm công tháng ›</button>
+        <div className="contents lg:grid lg:grid-cols-3 lg:col-span-2 lg:gap-3 lg:items-start xl:col-span-1 xl:flex xl:flex-col lg:min-w-0" data-testid="ov-col-company">
+          {d.company && (
+            <Card testid="ov-company" className="order-2">
+              <Title>Toàn công ty hôm nay</Title>
+              <div className="flex items-center gap-2"><b className="text-2xl text-[#0d47c9] leading-none">{d.company.present}<small className="text-[13px] text-slate-500 font-semibold"> / {d.company.total}</small></b><span className="text-[12px] text-slate-500">đã điểm danh</span><span className="flex-1" />
+                <div className="w-32"><Bar pct={d.company.total ? (d.company.present / d.company.total) * 100 : 0} /></div></div>
+              <div className="grid grid-cols-3 gap-2 mt-2.5 text-center">
+                {([['warn', d.company.late, 'Đi muộn'], ['vio', d.company.onLeave, 'Nghỉ phép'], ['bad', d.company.absent, 'Chưa điểm danh']] as [Tone, number, string][]).map(([t, n, l]) => (
+                  <div key={l} className={`rounded-xl border py-2 ${TONE[t]}`}><b className="block text-base leading-tight">{n}</b><span className="text-[10.5px] font-bold">{l}</span></div>))}
+              </div>
+              {d.company.missing.length > 0 && <div className="mt-2 text-[12px] text-slate-500">Chưa điểm danh: <b className="text-slate-800">{d.company.missing.slice(0, 3).join(', ')}{d.company.missing.length > 3 ? ` +${d.company.missing.length - 3}` : ''}</b></div>}
+            </Card>)}
+
+          {/* Công tác phí được hưởng: đặt ngay trên Hiệu suất và LUÔN hiện (chưa có khoản nào thì báo trống) để người dùng không tưởng là thiếu */}
+          {(
+            <Card testid="ov-ctp" className="order-6">
+              <Title>Công tác phí của tôi</Title>
+              <div className="grid grid-cols-3 gap-2 text-center mb-1.5">
+                <div className={`rounded-xl border py-1.5 ${TONE.warn}`}><b className="block text-sm">{fmtMoneyShort(d.ctp.pendingSum)}</b><span className="text-[10.5px] font-bold">Chờ duyệt ({d.ctp.pendingCount})</span></div>
+                <div className={`rounded-xl border py-1.5 ${TONE.ok}`}><b className="block text-sm">{fmtMoneyShort(d.ctp.approvedSum)}</b><span className="text-[10.5px] font-bold">Đã duyệt ({d.ctp.approvedCount})</span></div>
+                <div className={`rounded-xl border py-1.5 ${TONE.gray}`}><b className="block text-sm">{d.ctp.rejectedCount}</b><span className="text-[10.5px] font-bold">Từ chối</span></div>
+              </div>
+              {!ctpShown && <div className="text-[12.5px] text-slate-500 py-1" data-testid="ctp-empty">Chưa có khoản công tác phí nào được hưởng.</div>}
+              {d.ctp.latest.map((c, i) => (
+                <div key={c.id || c.code || i} className="flex items-center gap-2.5 py-2 border-t border-slate-100" data-testid="ctp-item">
+                  <IconTile icon={Receipt} />
+                  <span className="flex-1 min-w-0"><b className="block text-[13px] leading-tight truncate">{c.content || 'Công tác phí'}</b><small className="text-[11.5px] text-slate-500 block truncate">{[c.code || c.id, c.missionName].filter(Boolean).join(' · ')}</small></span>
+                  <span className="text-right shrink-0"><b className="block text-[12.5px]">{fmtMoney(Number(c.amount || 0))}</b><Pill tone={c.status === 'pending' ? 'warn' : c.status === 'rejected' ? 'bad' : 'ok'}>{c.status === 'pending' ? 'Chờ duyệt' : c.status === 'rejected' ? 'Từ chối' : 'Đã duyệt'}</Pill></span>
+                </div>))}
+            </Card>)}
+
+          <Card testid="ov-perf" className="order-7">
+            <Title>Hiệu suất tháng {d.week[0]?.date.slice(5, 7)}</Title>
+            <div className="flex items-center gap-3.5">
+              <div className="w-[88px] h-[88px] rounded-full grid place-items-center shrink-0" style={{ background: `conic-gradient(${RING_COLOR[progressTone(d.perf.rate ?? 0)]} 0 ${(d.perf.rate ?? 0) * 3.6}deg, #e8eef9 ${(d.perf.rate ?? 0) * 3.6}deg)` }} data-testid="perf-ring">
+                <div className="w-[70px] h-[70px] rounded-full bg-white grid place-content-center justify-items-center gap-1 text-center leading-none"><b className="text-xl">{d.perf.rate === null ? '—' : `${d.perf.rate}%`}</b><small className="text-[9px] font-bold text-slate-500">hoàn thành</small></div>
+              </div>
+              <div className="flex-1 min-w-0 space-y-2 text-[12px]">
+                <div><div className="flex justify-between gap-2"><span className="text-slate-500 font-bold">Việc trong tháng</span><b>{d.perf.done}/{d.perf.total}</b></div><Bar pct={d.perf.total ? (d.perf.done / d.perf.total) * 100 : 0} tone={progressTone(d.perf.total ? (d.perf.done / d.perf.total) * 100 : 0)} /></div>
+                <div><div className="flex justify-between gap-2"><span className="text-slate-500 font-bold">Giờ giấc (ngày muộn)</span><b>{d.month.lateDays}/{d.month.allowedLate}</b></div><Bar pct={d.month.allowedLate ? (d.month.lateDays / d.month.allowedLate) * 100 : 0} tone={d.month.lateDays > d.month.allowedLate ? 'bad' : 'warn'} /></div>
+                <div className="flex justify-between gap-2"><span className="text-slate-500 font-bold">Vi phạm trong tháng</span><b className={d.perf.violations > 0 ? 'text-rose-600' : 'text-emerald-600'}>{d.perf.violations}</b></div>
+              </div>
+            </div>
+            {d.perf.lastViolation && <div className="mt-2 text-[11.5px] text-slate-500">Gần nhất: <span className="font-semibold text-slate-700">{d.perf.lastViolation}</span></div>}
+          </Card>
         </div>
       </div>
     </div>

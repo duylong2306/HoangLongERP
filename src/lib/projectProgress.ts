@@ -92,6 +92,13 @@ export function stageIdOf(project: Pick<Project, 'status'> & { kanbanColumnId?: 
   return getProjectColumnId(project as Project, cols);
 }
 
+/** Dự án đã xong theo GIAI ĐOẠN: trạng thái "Hoàn thành", hoặc thẻ đang ở cột Hoàn thành / cột sau đó (nhiều dự án đã kéo sang Hoàn thành nhưng trạng thái vẫn "Đang thi công"). */
+export function isInDoneStage(project: Pick<Project, 'status'> & { kanbanColumnId?: string }, columns: KanbanColumn[]): boolean {
+  const cols = columns.length ? columns : getDefaultColumns();
+  const idx = cols.findIndex(c => c.id === stageIdOf(project, cols));
+  return idx >= finalIndexOf(cols);
+}
+
 export interface PipelineStage { id: string; name: string; index: number; count: number; value: number; avgProgress: number; projectIds: string[] }
 
 /** Phễu giai đoạn của 1 lĩnh vực: mỗi cột kanban → số dự án, tổng giá trị hợp đồng, tiến độ trung bình. Bỏ qua dự án đã hủy. */

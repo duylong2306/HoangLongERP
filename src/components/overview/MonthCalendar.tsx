@@ -20,24 +20,23 @@ interface Props { ym: string; days: MonthDay[]; userName: string; onOpenDay: (da
 export default function MonthCalendar({ ym, days, userName, onOpenDay, onClose }: Props) {
   const c = monthCounts(days);
   const [y, m] = ym.split('-');
-  // MÁY TÍNH (lg trở lên): lịch gọn nằm bên trái (rộng tối đa 520px, ô thấp cố định thay vì ô vuông kéo giãn cả màn hình), tổng số ngày và chú thích
-  // chuyển sang cột bên phải. ĐIỆN THOẠI: giữ nguyên thứ tự cũ (tiêu đề → số ngày → lịch ô vuông → chú thích).
+  // Lịch nằm trong cột chấm công của Tổng quan: trên máy tính ô ngày thấp cố định (không vuông to), điện thoại giữ ô vuông.
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-3 lg:p-4 lg:max-w-[900px] lg:grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-x-6 lg:items-start" id="overview_detail" data-testid="month-calendar">
-      <div className="flex items-center gap-2 mb-2 lg:col-span-2">
+    <section className="bg-white border border-slate-200 rounded-2xl p-3" id="overview_detail" data-testid="month-calendar">
+      <div className="flex items-center gap-2 mb-2">
         <i aria-hidden className="w-1.5 h-8 rounded-sm bg-[#0d47c9] shrink-0" />
         <div className="min-w-0"><h3 className="text-[13.5px] font-extrabold" style={{ color: '#081c36' }}>Lịch chấm công tháng {m}/{y}</h3><div className="text-[12px] text-slate-500 truncate">{userName}</div></div>
         <span className="flex-1" />
         <button type="button" onClick={onClose} data-testid="close-detail" className="text-[12px] font-extrabold text-slate-500 cursor-pointer">Thu gọn ▲</button>
       </div>
-      <div className="flex flex-wrap gap-1.5 mb-2.5 lg:col-start-2 lg:row-start-2" data-testid="month-counts">
+      <div className="flex flex-wrap gap-1.5 mb-2.5" data-testid="month-counts">
         <Pill tone="ok">Đủ công {c.ok}</Pill>
         {c.late > 0 && <Pill tone="warn">Muộn {c.late}</Pill>}
         {c.absent > 0 && <Pill tone="bad">Vắng {c.absent}</Pill>}
         {c.leave > 0 && <Pill tone="vio">Nghỉ phép {c.leave}</Pill>}
         {c.issue > 0 && <Pill tone="warn">⚠ {c.issue} ngày cần báo cáo</Pill>}
       </div>
-      <div className="lg:col-start-1 lg:row-start-2 lg:row-span-2" data-testid="month-grid">
+      <div data-testid="month-grid">
       <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] font-extrabold mb-1">
         {DOW.map((d, i) => <div key={d} style={{ color: i === 6 ? '#e11d48' : '#64748b' }}>{d}</div>)}
       </div>
@@ -59,8 +58,8 @@ export default function MonthCalendar({ ym, days, userName, onOpenDay, onClose }
         })}
       </div>
       </div>
-      <div className="lg:col-start-2 lg:row-start-3">
-      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 lg:mt-1 text-[11px] text-slate-500" data-testid="month-legend">
+      <div>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-[11px] text-slate-500" data-testid="month-legend">
         {LEGEND.map(([k, t, dot]) => <span key={k} className="inline-flex items-center gap-1"><i className={`w-2.5 h-2.5 rounded-full ${dot}`} />{t}</span>)}
         <span className="inline-flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-full bg-violet-500" />Tăng ca</span>
       </div>

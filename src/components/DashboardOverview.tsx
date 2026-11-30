@@ -1,7 +1,7 @@
 import { isPaymentProposedBy } from '../lib/approvalInbox';
 import * as MT from '../lib/messageTemplates';
 import { isTravelExpenseBeneficiary } from '../lib/ctpOwnership';
-import { computeProjectProgress, columnsForProject } from '../lib/projectProgress';
+import { computeProjectProgress, columnsForProject, isInDoneStage } from '../lib/projectProgress';
 import { useKanbanColumnsBySector } from '../hooks/useKanbanColumnsBySector';
 import { useStageEntries } from '../hooks/useStageEntries';
 import { buildProjectHealth } from '../lib/projectAlerts';
@@ -2426,7 +2426,9 @@ export default function DashboardOverview({
   const taskSum = summarizeTasks(tasks as any[], empId, todayVal);
   const kanbanColsBySector = useKanbanColumnsBySector();
   const stageEntries = useStageEntries();
-  const myProjList = myProjects(projects as any[], tasks as any[], empId, 3);
+  // "Dự án của tôi" chỉ hiện dự án CÒN LÀM: ẩn dự án thẻ đã ở cột Hoàn thành (hoặc cột sau đó) dù trạng thái chưa kịp đổi
+  const myProjList = myProjects(projects as any[], tasks as any[], empId, Number.MAX_SAFE_INTEGER)
+    .filter((pr: any) => !isInDoneStage(pr, columnsForProject(pr, kanbanColsBySector))).slice(0, 3);
   const myProjKey = myProjList.map(p => p.id).join(',');
   // Số hoạt động mới trong Nhật ký của từng dự án (cùng nguồn với chấm đỏ ở Tin nhắn)
   useEffect(() => {
@@ -2645,16 +2647,14 @@ export default function DashboardOverview({
     <div className="space-y-6" id="personalized_dashboard">
       
       {/* TỔNG QUAN KIỂU MỚI (mẫu A + D): điểm danh gọn, dải tuần, chỉ số, hiệu suất, việc cần làm, đơn, công tác phí, tạm ứng, dự án */}
+      {/* LỊCH CHẤM CÔNG THÁNG (kiểu LoLo) truyền vào OverviewHome để hiện ngay trong cột chấm công; bấm ngày mở hộp "Chi tiết ngày" */}
       <OverviewHome d={overviewData} a={{
         onPunch: handlePunchClick, onGo: onNavigateTab,
         onOpenTask: (taskId: string) => window.dispatchEvent(new CustomEvent('hl-open-task', { detail: { taskId } })),
         onRequestLeave: openLeaveModal, onRequestAdvance: () => setAdvanceModalOpen(true), onOpenDetail: openDetail, onOpenDay: openDay,
-      }} />
-
-      {/* LỊCH CHẤM CÔNG THÁNG (kiểu LoLo): chỉ còn giao diện lịch; bấm ngày mở hộp "Chi tiết ngày" (xem giờ chấm + báo cáo lý do) */}
-      {showDetail && (
+      }} calendar={showDetail ? (
         <MonthCalendar ym={currentMonthYear} days={monthDays} userName={currentUser.name} onOpenDay={openDay} onClose={() => setShowDetail(false)} />
-      )}
+      ) : null} />
 
       {/* HỘP CHI TIẾT NGÀY + BÁO CÁO LỖI CHẤM CA (kiểu LoLo: trượt từ dưới lên). Mở từ dải tuần, mục "Cần báo cáo" hoặc lịch tháng. */}
       {selectedDayDetail && (() => {
