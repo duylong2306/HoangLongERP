@@ -140,8 +140,8 @@ export default function OverviewHome({ d, a, calendar }: { d: OverviewHomeData; 
   const ctpShown = d.ctp.pendingCount + d.ctp.approvedCount + d.ctp.rejectedCount > 0;
   const advShown = d.advance.pendingCount + d.advance.approvedCount > 0;
   return (
-    // max-w: màn rất rộng không kéo giãn thẻ
-    <div className="space-y-2.5 lg:space-y-3 max-w-[1500px] mx-auto" id="overview_home" data-testid="overview-home">
+    // Chiều ngang trải hết vùng nội dung, bằng với màn "Việc của tôi" (không giới hạn bề rộng riêng)
+    <div className="space-y-2.5 lg:space-y-3" id="overview_home" data-testid="overview-home">
       {/* Ô chào kiểu LoLo: nền xanh chuyển sắc, chữ trắng ghi inline (index.css ép lớp text-white thành chữ tối) */}
       <section className="rounded-2xl px-4 py-3.5 shadow-md" data-testid="ov-hero" style={{ background: 'linear-gradient(135deg,#1f6bff,#0a4fd8)', color: '#ffffff' }}>
         <div className="flex items-center gap-3">
@@ -266,7 +266,7 @@ export default function OverviewHome({ d, a, calendar }: { d: OverviewHomeData; 
             </Card>)}
         </div>
 
-        <div className="contents lg:grid lg:grid-cols-3 lg:col-span-2 lg:gap-3 lg:items-start xl:col-span-1 xl:flex xl:flex-col lg:min-w-0" data-testid="ov-col-company">
+        <div className="contents lg:grid lg:grid-cols-3 lg:col-span-2 lg:gap-3 lg:items-stretch xl:col-span-1 xl:flex xl:flex-col lg:min-w-0" data-testid="ov-col-company">
           {d.company && (
             <Card testid="ov-company" className="order-2">
               <Title>Toàn công ty hôm nay</Title>
