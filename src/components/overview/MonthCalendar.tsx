@@ -20,20 +20,24 @@ interface Props { ym: string; days: MonthDay[]; userName: string; onOpenDay: (da
 export default function MonthCalendar({ ym, days, userName, onOpenDay, onClose }: Props) {
   const c = monthCounts(days);
   const [y, m] = ym.split('-');
+  // MÁY TÍNH (lg trở lên): lịch gọn nằm bên trái (rộng tối đa 520px, ô thấp cố định thay vì ô vuông kéo giãn cả màn hình), tổng số ngày và chú thích
+  // chuyển sang cột bên phải. ĐIỆN THOẠI: giữ nguyên thứ tự cũ (tiêu đề → số ngày → lịch ô vuông → chú thích).
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-3" id="overview_detail" data-testid="month-calendar">
-      <div className="flex items-center gap-2 mb-2">
-        <div className="min-w-0"><h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Lịch chấm công tháng {m}/{y}</h3><div className="text-[12px] text-slate-500 truncate">{userName}</div></div>
+    <section className="bg-white border border-slate-200 rounded-2xl p-3 lg:p-4 lg:max-w-[900px] lg:grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-x-6 lg:items-start" id="overview_detail" data-testid="month-calendar">
+      <div className="flex items-center gap-2 mb-2 lg:col-span-2">
+        <i aria-hidden className="w-1.5 h-8 rounded-sm bg-[#0d47c9] shrink-0" />
+        <div className="min-w-0"><h3 className="text-[13.5px] font-extrabold" style={{ color: '#081c36' }}>Lịch chấm công tháng {m}/{y}</h3><div className="text-[12px] text-slate-500 truncate">{userName}</div></div>
         <span className="flex-1" />
         <button type="button" onClick={onClose} data-testid="close-detail" className="text-[12px] font-extrabold text-slate-500 cursor-pointer">Thu gọn ▲</button>
       </div>
-      <div className="flex flex-wrap gap-1.5 mb-2.5" data-testid="month-counts">
+      <div className="flex flex-wrap gap-1.5 mb-2.5 lg:col-start-2 lg:row-start-2" data-testid="month-counts">
         <Pill tone="ok">Đủ công {c.ok}</Pill>
         {c.late > 0 && <Pill tone="warn">Muộn {c.late}</Pill>}
         {c.absent > 0 && <Pill tone="bad">Vắng {c.absent}</Pill>}
         {c.leave > 0 && <Pill tone="vio">Nghỉ phép {c.leave}</Pill>}
         {c.issue > 0 && <Pill tone="warn">⚠ {c.issue} ngày cần báo cáo</Pill>}
       </div>
+      <div className="lg:col-start-1 lg:row-start-2 lg:row-span-2" data-testid="month-grid">
       <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] font-extrabold mb-1">
         {DOW.map((d, i) => <div key={d} style={{ color: i === 6 ? '#e11d48' : '#64748b' }}>{d}</div>)}
       </div>
@@ -42,7 +46,7 @@ export default function MonthCalendar({ ym, days, userName, onOpenDay, onClose }
         {days.map(d => {
           // Ngày đã tới (hoặc có lỗi cần báo cáo) mới bấm được; ngày tương lai / nghỉ tuần không có gì để xem
           const openable = d.kind === 'ok' || d.kind === 'late' || d.kind === 'absent' || d.kind === 'leave' || d.kind === 'today' || d.issue;
-          const cls = `relative rounded-xl border aspect-square flex flex-col items-center justify-center leading-none ${CELL[d.kind]}`;
+          const cls = `relative rounded-xl border aspect-square lg:aspect-auto lg:h-12 flex flex-col items-center justify-center leading-none ${CELL[d.kind]}`;
           const inner = <>
             <b className="text-[13px]" style={{ color: d.kind === 'today' ? '#ffffff' : d.kind === 'rest' || d.kind === 'future' ? '#94a3b8' : '#081c36' }}>{d.day}</b>
             <span className="text-[9.5px] font-bold mt-1 h-[11px]" style={{ color: LABEL_COLOR[d.kind] }}>{d.label}</span>
@@ -54,11 +58,14 @@ export default function MonthCalendar({ ym, days, userName, onOpenDay, onClose }
             : <div key={d.date} data-kind={d.kind} data-testid="month-day-static" title={d.holiday} className={cls}>{inner}</div>;
         })}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-[11px] text-slate-500" data-testid="month-legend">
+      </div>
+      <div className="lg:col-start-2 lg:row-start-3">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 lg:mt-1 text-[11px] text-slate-500" data-testid="month-legend">
         {LEGEND.map(([k, t, dot]) => <span key={k} className="inline-flex items-center gap-1"><i className={`w-2.5 h-2.5 rounded-full ${dot}`} />{t}</span>)}
         <span className="inline-flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-full bg-violet-500" />Tăng ca</span>
       </div>
       <div className="mt-2 text-[11.5px] text-slate-500">{c.issue > 0 ? 'Bấm vào ngày có dấu ! để xem giờ chấm và gửi báo cáo lý do.' : 'Bấm vào một ngày để xem giờ chấm từng ca.'}</div>
+      </div>
     </section>
   );
 }
