@@ -6691,8 +6691,8 @@ export default function ProjectKanbanBoard({
       {/* Sub-task Edit Modal */}
       {editingSubTask && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[200] p-4 animate-fadeIn overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-5 md:p-6 text-slate-200 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-full flex flex-col p-5 md:p-6 text-slate-200 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200" data-testid="subtask-edit-panel">
+            <div className="shrink-0 flex justify-between items-center border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <CheckSquare className="w-5 h-5 text-emerald-400" />
                 <h3 className="text-[13px] uppercase font-black tracking-wider text-slate-100">
@@ -6708,7 +6708,7 @@ export default function ProjectKanbanBoard({
               </button>
             </div>
 
-            <div className="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+            <div className="space-y-3 flex-1 min-h-0 overflow-y-auto pr-1">
               <div>
                 <label className="block text-slate-400 font-bold mb-1 text-[10px] uppercase">Tên công việc con:</label>
                 <input
@@ -7110,7 +7110,7 @@ export default function ProjectKanbanBoard({
               />
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-800">
+            <div className="shrink-0 flex justify-end gap-2.5 pt-3 border-t border-slate-800">
               <button
                 type="button"
                 onClick={() => setEditingSubTask(null)}
