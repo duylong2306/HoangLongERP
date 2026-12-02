@@ -120,7 +120,7 @@ export function WorkCardView({ card, entry, onOpen, task, employees = [], onAddM
 }) {
   const isTask = card.kind === 'task';
   return (
-    <div className="mt-1.5 border border-slate-200 bg-white rounded-xl px-3 py-2.5 min-w-[240px] max-w-full" data-testid="work-card">
+    <div className="mt-1.5 border border-slate-200 bg-white rounded-xl px-3 py-2.5 min-w-[min(240px,100%)] max-w-full" data-testid="work-card">
       <small className={`block text-[9.5px] font-extrabold ${isTask ? 'text-[#0d47c9]' : 'text-amber-600'}`}>{card.chip || (isTask ? 'Công việc' : 'Đề xuất')}{!isTask && entry ? ' · chờ bạn xử lý' : ''}</small>
       <b className="block text-[13.5px] mt-0.5 break-words">{card.title}</b>
       {card.sub && <span className="block text-[12px] text-slate-500 mt-0.5 break-words">{card.sub}</span>}
