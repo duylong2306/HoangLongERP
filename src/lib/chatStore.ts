@@ -1123,6 +1123,60 @@ export async function loadMessagesProgressive(
   }
 }
 
+/** Số tin lấy thêm mỗi lần cuộn lên xem tin cũ. */
+export const OLDER_PAGE_SIZE = 30;
+
+/**
+ * Tải THÊM TIN CŨ: lấy đúng `limit` tin liền trước mốc `beforeIso` (không dựa vào khoảng ngày).
+ * Trước đây mỗi lần cuộn chỉ lùi 2 ngày: nhóm chat dự án thưa tin (nghỉ vài ngày không ai nhắn) gặp 1 đoạn trống là
+ * khung không dài thêm → không còn sự kiện cuộn → kẹt, không xem được tin cũ. Lấy theo SỐ TIN thì không bao giờ gặp đoạn trống.
+ * Trả về: ok=false khi lỗi (nơi gọi được thử lại), oldest = giờ của tin cũ nhất vừa lấy, hasMore = có thể còn tin cũ hơn.
+ */
+export async function loadOlderMessages(
+  conversationId: string,
+  beforeIso: string,
+  limit: number = OLDER_PAGE_SIZE,
+): Promise<{ ok: boolean; oldest?: string; hasMore: boolean }> {
+  const sb = getSupabase();
+  if (!sb) return { ok: true, hasMore: false };
+  try {
+    const q = () => sb.from('chat_messages').select(MSG_LIGHT_COLS).eq('conversation_id', conversationId)
+      .lt('created_at', beforeIso).order('created_at', { ascending: false }).limit(limit);
+    let res: any = await q();
+    // Cột nhẹ lỗi (project thiếu cột) → tải đủ cột như cũ
+    if (res.error) res = await sb.from('chat_messages').select('*').eq('conversation_id', conversationId)
+      .lt('created_at', beforeIso).order('created_at', { ascending: false }).limit(limit);
+    if (res.error) { console.error('loadOlderMessages error:', res.error.message); return { ok: false, hasMore: true }; }
+    const rows: any[] = res.data || [];
+    if (rows.length === 0) return { ok: true, hasMore: false };
+
+    const byId = new Map(getMessages(conversationId).map(m => [m.id, m] as const));
+    for (const r of rows) {
+      const m = msgFromRow(r);
+      byId.set(m.id, { ...m, attachments: m.attachments ?? byId.get(m.id)?.attachments });
+    }
+    const sorted = () => Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    saveMessages(conversationId, sorted());
+    // Ảnh/tệp của các tin vừa lấy (chia lô nhỏ)
+    const need = rows.filter(r => r.att0 && !(byId.get(r.id)?.attachments?.length)).map(r => r.id as string);
+    for (let i = 0; i < need.length; i += 10) {
+      const { data: atts, error: e2 } = await sb.from('chat_messages').select('id,attachments').in('id', need.slice(i, i + 10));
+      if (e2) { console.error('loadOlderMessages attachments error:', e2.message); break; }
+      for (const a of (atts || []) as any[]) { const cur = byId.get(a.id); if (cur) byId.set(a.id, { ...cur, attachments: a.attachments ?? undefined }); }
+      saveMessages(conversationId, sorted());
+    }
+    // Ghi nhớ biên cũ nhất để realtime tải bù đúng cửa sổ (không bỏ mất tin cũ đã xem)
+    const oldest = rows[rows.length - 1].created_at as string;
+    const iso = new Date(oldest).toISOString();
+    const prev = _loadedFromIso.get(conversationId);
+    if (!prev || iso < prev) _loadedFromIso.set(conversationId, iso);
+    return { ok: true, oldest, hasMore: rows.length >= limit };
+  } catch (e) {
+    console.error('loadOlderMessages exception:', e);
+    return { ok: false, hasMore: true };
+  }
+}
+
 /**
  * Subscribe realtime cho danh sách hội thoại.
  * Hỗ trợ N callback (multi-component): channel chỉ subscribe 1 lần duy nhất.

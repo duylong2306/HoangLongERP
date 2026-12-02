@@ -2426,7 +2426,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   const creatorId = currentUser?.id || 'emp_1';
                   const creatorName = currentUser?.name || 'Người tạo';
                   const now = new Date();
-                  const code = `DX-${selectedProject.code || 'DA'}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+                  const codePrefix = `DX-${selectedProject.code || 'DA'}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`; // số thứ tự do hàm tạo đề xuất cấp
                   const taskName = connectedTaskId ? (tasks.find(t => t.id === connectedTaskId)?.name || '') : '';
 
                   // Tự động tách luồng: chia vật tư thành 2 nhóm đề xuất riêng biệt
@@ -2434,7 +2434,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   //  • Chưa có mã Danh mục MUA → TÌM NHÀ CUNG CẤP (cần tìm NCC & duyệt)
                   // (logic tách nhóm + tạo bản ghi dùng chung với "Tạo Đề Xuất Nhanh" ở
                   // MaterialCoordination.tsx — xem src/lib/materialProposals.ts)
-                  const { created, withCodeCount, withoutCodeCount } = await createMaterialProposalsFromItems({
+                  const { created, code, withCodeCount, withoutCodeCount } = await createMaterialProposalsFromItems({
                     items: ctMaterialRows.map(row => ({
                       id: row.id,
                       name: row.name,
@@ -2445,7 +2445,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                       maSanPham: row.maSanPham || '',
                       price: row.price || 0,
                     })),
-                    code,
+                    code: codePrefix,
                     projectId: selectedProject.id,
                     projectName: selectedProject.name,
                     taskId: connectedTaskId || undefined,

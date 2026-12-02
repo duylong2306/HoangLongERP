@@ -174,10 +174,11 @@ export function CreateTaskDialog({ initialName, employees, me, projects, default
   const people = employees.filter(e => (e as any).hasSystemAccount !== false);
   const ok = name.trim() && assignee && deadline;
   return (
-    <div className="absolute inset-0 z-50 bg-black/50 grid place-items-center p-4" role="dialog" aria-label="Tạo công việc từ tin nhắn" data-testid="work-create-dialog">
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200"><b className="font-extrabold text-[14px] text-slate-800">Tạo công việc từ tin nhắn</b><button type="button" onClick={onClose} aria-label="Đóng" className="w-8 h-8 grid place-items-center rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"><X className="w-5 h-5" /></button></div>
-        <div className="p-4 space-y-3 text-[13px]">
+    // Phủ theo MÀN HÌNH (fixed) và thân hộp cuộn được: trên điện thoại màn thấp / bàn phím bật lên vẫn bấm được nút "Tạo"
+    <div className="fixed inset-0 z-[130] bg-black/50 grid place-items-center p-4" role="dialog" aria-label="Tạo công việc từ tin nhắn" data-testid="work-create-dialog">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[calc(100dvh-2rem)] flex flex-col shadow-xl overflow-hidden">
+        <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-slate-200"><b className="font-extrabold text-[14px] text-slate-800">Tạo công việc từ tin nhắn</b><button type="button" onClick={onClose} aria-label="Đóng" className="w-8 h-8 grid place-items-center rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"><X className="w-5 h-5" /></button></div>
+        <div className="p-4 space-y-3 text-[13px] overflow-y-auto min-h-0" data-testid="work-create-body">
           <label className="block"><span className="font-bold text-slate-600">Tên công việc</span><textarea value={name} onChange={e => setName(e.target.value)} rows={2} data-testid="work-create-name" className="mt-1 w-full border border-slate-300 rounded-xl px-2.5 py-2 outline-none focus:border-[#0d47c9]" /></label>
           <label className="block"><span className="font-bold text-slate-600">Giao cho</span><select value={assignee} onChange={e => setAssignee(e.target.value)} data-testid="work-create-assignee" className="mt-1 w-full border border-slate-300 rounded-xl px-2.5 h-9 bg-white">{people.map(e => <option key={e.id} value={e.id}>{e.name}{e.id === me ? ' (tôi)' : ''}</option>)}</select></label>
           <div className="grid grid-cols-2 gap-3">
@@ -195,7 +196,7 @@ export function CreateTaskDialog({ initialName, employees, me, projects, default
           </div>
           <label className="block"><span className="font-bold text-slate-600">Ghi chú</span><input value={note} onChange={e => setNote(e.target.value)} placeholder="Yêu cầu thêm nếu có" data-testid="work-create-note" className="mt-1 w-full border border-slate-300 rounded-xl px-2.5 h-9 outline-none focus:border-[#0d47c9]" /></label>
         </div>
-        <div className="flex justify-end gap-2 px-4 py-3 border-t border-slate-200">
+        <div className="shrink-0 flex justify-end gap-2 px-4 py-3 border-t border-slate-200">
           <button type="button" onClick={onClose} className="h-9 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-[13px] cursor-pointer">Hủy</button>
           <button type="button" disabled={!ok} onClick={() => onCreate({ name: name.trim(), assigneeId: assignee, deadline, projectId: project || undefined, priority, note: note.trim() || undefined })} data-testid="work-create-submit" style={{ color: '#ffffff' }} className="h-9 px-4 rounded-xl bg-[#0d47c9] hover:bg-[#0a3aa8] font-bold text-[13px] cursor-pointer disabled:opacity-40">Tạo & gửi vào hội thoại</button>
         </div>

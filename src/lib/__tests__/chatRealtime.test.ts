@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Tin nhắn thời gian thực "mượt như Zalo": áp thẳng dòng realtime (không tải lại), hiện tin của mình ngay, ghi lên máy chủ song song.
-const h = vi.hoisted(() => ({ handlers: [] as { filter: any; cb: (p: any) => void }[], selects: 0, order: [] as string[], failFirstMsg: false, cols: [] as string[], light: [] as any[], atts: [] as any[], lightError: false }));
+const h = vi.hoisted(() => ({ handlers: [] as { filter: any; cb: (p: any) => void }[], selects: 0, order: [] as string[], failFirstMsg: false, cols: [] as string[], light: [] as any[], atts: [] as any[], lightError: false, lt: [] as string[], limits: [] as number[] }));
 vi.mock('../supabase', () => {
   const channel = () => { const ch: any = { on: (_t: string, filter: any, cb: any) => { h.handlers.push({ filter, cb }); return ch; }, subscribe: () => ch }; return ch; };
   const from = (table: string) => {
     const q: any = {
-      select: (cols?: string) => { h.selects++; if (cols) h.cols.push(cols); q._cols = cols; return q; }, eq: () => q, gte: () => q, contains: () => q, order: () => q, update: () => q, in: () => q,
+      select: (cols?: string) => { h.selects++; if (cols) h.cols.push(cols); q._cols = cols; return q; }, eq: () => q, gte: () => q, lt: (_c: string, v: string) => { h.lt.push(v); return q; }, limit: (n: number) => { h.limits.push(n); return q; }, contains: () => q, order: () => q, update: () => q, in: () => q,
       then: (res: any) => res(q._cols?.includes('att0:') ? (h.lightError ? { data: null, error: { message: 'col' } } : { data: h.light, error: null }) : q._cols === 'id,attachments' ? { data: h.atts, error: null } : { data: [], error: null }),
       insert: async (row: any) => { h.order.push('insert:' + table); if (table === 'chat_messages' && h.failFirstMsg) { h.failFirstMsg = false; return { error: { code: '23503', message: 'foreign key' } }; } return { error: null }; },
       upsert: async () => { h.order.push('upsert:' + table); return { error: null }; },
@@ -15,12 +15,12 @@ vi.mock('../supabase', () => {
   };
   return { getSupabase: () => ({ channel, from, removeChannel: () => {} }), getCurrentCompanyId: () => 'C1', getCurrentAccessToken: () => null };
 });
-import { loadMessagesProgressive, subscribeMessages, subscribeConversations, addMessage, getMessages, getConversations, saveConversations, saveMessages } from '../chatStore';
+import { loadMessagesProgressive, loadOlderMessages, subscribeMessages, subscribeConversations, addMessage, getMessages, getConversations, saveConversations, saveMessages } from '../chatStore';
 
 const row = (o: any = {}) => ({ id: 'm1', conversation_id: 'c1', sender_id: 'u2', sender_name: 'B', content: 'xin chào', created_at: '2026-10-21T10:00:00Z', read: false, attachments: [], reactions: [], read_by: [], ...o });
 const handlerFor = (event: string) => h.handlers.filter(x => x.filter.event === event).at(-1)!.cb;
 
-beforeEach(() => { h.cols.length = 0; h.light = []; h.atts = []; h.lightError = false; h.handlers.length = 0; h.selects = 0; h.order.length = 0; h.failFirstMsg = false; saveMessages('c1', []); saveConversations([]); });
+beforeEach(() => { h.lt.length = 0; h.limits.length = 0; h.cols.length = 0; h.light = []; h.atts = []; h.lightError = false; h.handlers.length = 0; h.selects = 0; h.order.length = 0; h.failFirstMsg = false; saveMessages('c1', []); saveConversations([]); });
 
 describe('subscribeMessages — áp thẳng dòng realtime', () => {
   it('INSERT: tin hiện ngay từ payload, KHÔNG truy vấn tải lại', () => {
@@ -116,5 +116,20 @@ describe('loadMessagesProgressive — mở hội thoại nhanh', () => {
     const r = await loadMessagesProgressive('c1');
     expect(Array.isArray(r)).toBe(true);
     expect(h.cols.some(c => c === '*')).toBe(true);
+  });
+});
+
+describe('loadOlderMessages — tải tin cũ theo SỐ TIN (không theo khoảng ngày)', () => {
+  it('lấy các tin trước mốc, gộp vào bộ nhớ theo thứ tự thời gian, trả mốc cũ nhất; đủ 1 trang thì còn tiếp', async () => {
+    saveMessages('c1', [{ id: 'moi', conversationId: 'c1', senderId: 'u', senderName: 'U', content: 'mới', createdAt: '2026-10-20T00:00:00Z', read: true }]);
+    h.light = [row({ id: 'b', created_at: '2026-09-02T10:00:00Z' }), row({ id: 'a', created_at: '2026-08-01T10:00:00Z' })];   // máy chủ trả mới → cũ
+    const r = await loadOlderMessages('c1', '2026-10-20T00:00:00Z', 2);
+    expect(h.lt).toEqual(['2026-10-20T00:00:00Z']); expect(h.limits).toEqual([2]);
+    expect(getMessages('c1').map(m => m.id)).toEqual(['a', 'b', 'moi']);
+    expect(r).toEqual({ ok: true, oldest: '2026-08-01T10:00:00Z', hasMore: true });
+  });
+  it('không còn tin cũ → hasMore = false', async () => {
+    h.light = [];
+    expect(await loadOlderMessages('c1', '2026-10-20T00:00:00Z')).toEqual({ ok: true, hasMore: false });
   });
 });

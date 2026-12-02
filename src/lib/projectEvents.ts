@@ -245,6 +245,40 @@ export async function loadProjectEventsPage(projectId: string, opts: { taskId?: 
 }
 
 /**
+ * Toàn bộ sự kiện nhắc tới một trong các MÃ đề xuất (ở cột tên đối tượng hoặc trong nội dung), mới → cũ — dùng cho "Xem diễn biến" của 1 đề xuất.
+ * Gửi 2 loại truy vấn riêng (không dùng .or) để mã có dấu gạch dưới không bị bộ làm sạch từ khóa tìm kiếm cắt rời. Lỗi → ném ra cho nơi gọi báo.
+ */
+export async function loadProjectEventsByCode(projectId: string, codes: string[]): Promise<ProjectEventRow[]> {
+  const supabase = getSupabase();
+  if (!supabase || !codes.length) return [];
+  const base = () => supabase.from('project_events').select('*').eq('project_id', projectId);
+  const results = await Promise.all([
+    base().in('obj_name', codes).order('created_at', { ascending: false }).limit(200),
+    base().ilike('text', `%${codes[0]}%`).order('created_at', { ascending: false }).limit(200),
+  ]);
+  const byId = new Map<string, ProjectEventRow>();
+  for (const r of results) {
+    if (r.error) throw new Error(r.error.message);
+    (r.data || []).forEach(x => byId.set(x.id, toRow(x)));
+  }
+  return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/**
+ * Các tên đối tượng trong nhật ký bắt đầu bằng "<đầu mã>-" — để cấp số thứ tự đề xuất không trùng mã đã từng dùng.
+ * Không đọc được (chưa bật nhật ký, mất mạng) → mảng rỗng: việc tạo đề xuất không phụ thuộc vào nhật ký.
+ */
+export async function loadObjNamesWithPrefix(projectId: string, prefix: string): Promise<string[]> {
+  try {
+    const supabase = getSupabase();
+    if (!supabase || tableMissing) return [];
+    const { data, error } = await supabase.from('project_events').select('obj_name').eq('project_id', projectId).ilike('obj_name', `${prefix}-%`).limit(1000);
+    if (error) { if (isMissingTable(error)) tableMissing = true; return []; }
+    return (data || []).map((r: any) => r.obj_name).filter(Boolean);
+  } catch { return []; }
+}
+
+/**
  * Các sự kiện của dự án trong NGÀY HÔM NAY (từ 00:00 giờ máy người dùng), mới nhất trước — dùng cho thẻ "Hôm nay" ở khung thông tin hội thoại.
  * Chặn tối đa 200 dòng; lỗi / chưa chạy migration → mảng rỗng (thẻ tự ẩn, không ảnh hưởng chức năng khác).
  */

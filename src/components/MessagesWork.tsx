@@ -106,7 +106,8 @@ export function WorkDetail({ entry, me, meName, employees, today, onBack }: {
   }, [text, sending, entry, convId, me, meName]);
 
   const emp = (id: string) => employees.find(e => e.id === id) || null;
-  const names = entry.memberIds.map(id => emp(id)?.name).filter(Boolean) as string[];
+  // Người NHẬN tin trong luồng này = mọi thành viên trừ tôi (người được giao, người giao, thành viên nhiệm vụ, người lập đề xuất…)
+  const receivers = entry.memberIds.filter(id => id !== me).map(id => emp(id)?.name).filter(Boolean) as string[];
 
   return (
     <div className="flex flex-col min-h-0 h-full" data-testid="work-detail">
@@ -125,8 +126,8 @@ export function WorkDetail({ entry, me, meName, employees, today, onBack }: {
         </div>
       </header>
       <div className="flex-1 overflow-y-auto min-h-0 px-3 sm:px-5 py-3 bg-[#f3f6fc]" data-testid="work-thread">
-        <p className="text-center text-[11.5px] text-slate-600 mb-2 inline-flex w-full justify-center items-center gap-1"><MessageSquare className="w-3.5 h-3.5" />Thảo luận về mục này{names.length > 0 ? ` · ${names.join(', ')}` : ''}</p>
-        {msgs.length === 0 && <p className="text-center text-[12.5px] text-slate-600 bg-white/60 rounded-xl py-3 px-4 mx-auto max-w-sm" data-testid="work-thread-empty">Chưa có trao đổi nào. Nhắn để hỏi nhanh hoặc báo tiến độ — chỉ những người liên quan đến mục này thấy.</p>}
+        <p className="text-center text-[11.5px] text-slate-600 mb-2 inline-flex w-full justify-center items-center gap-1" data-testid="work-receivers"><MessageSquare className="w-3.5 h-3.5 shrink-0" />{receivers.length > 0 ? `Người nhận tin: ${receivers.join(', ')}` : 'Chưa có người nhận — luồng này hiện chỉ mình bạn thấy'}</p>
+        {msgs.length === 0 && <p className="text-center text-[12.5px] text-slate-600 bg-white/60 rounded-xl py-3 px-4 mx-auto max-w-sm" data-testid="work-thread-empty">{receivers.length > 0 ? 'Chưa có trao đổi nào. Nhắn để hỏi nhanh hoặc báo tiến độ — chỉ những người nhận ở trên và bạn thấy.' : 'Mục này chưa gắn với người nào khác nên tin nhắn không gửi tới ai. Hãy nhắn trực tiếp ở tab Tin nhắn.'}</p>}
         {msgs.filter(m => !m.deleted).map(m => {
           const mine = m.senderId === me;
           return (

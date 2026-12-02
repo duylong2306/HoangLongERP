@@ -2634,8 +2634,9 @@ export const dbService = {
 
   // 14g. MATERIAL PROPOSALS (Đề xuất vật tư theo luồng mới — sync Supabase)
   materialProposals: {
-    async list(): Promise<any[]> {
-      const rows = await querySupabase<any>('material_proposals', []);
+    // forceFresh: bỏ qua bộ nhớ đệm — Nhật ký dự án cần đúng trạng thái hiện tại kể cả khi người khác vừa đổi
+    async list(forceFresh = false): Promise<any[]> {
+      const rows = await querySupabase<any>('material_proposals', [], forceFresh);
       return rows.map((r: any) => ({
         ...r,
         items: Array.isArray(r.items) ? r.items : [],

@@ -126,6 +126,75 @@ describe('Nhật ký dự án — khung dòng thời gian', () => {
   });
 });
 
+describe('Nhật ký dự án — gom theo đơn hàng, đề xuất', () => {
+  const rows = [
+    row('3', 0, { objKind: 'material', objName: 'PO-1', text: 'đã nhận hàng' }),
+    row('x', 0, { objKind: 'task', objName: 'Lắp khung' }),
+    row('2', 1, { objKind: 'material', objName: 'PO-1', text: 'đã đặt hàng' }),
+    row('1', 2, { objKind: 'material', objName: 'PO-1', text: 'tạo đơn mua' }),
+    row('d', 2, { objKind: 'proposal', objName: 'DX-9', text: 'gửi đề xuất' }),
+  ];
+  it('các hoạt động cùng 1 đơn gộp vào một thẻ ở vị trí mới nhất, bấm mở xem lại diễn biến; mục khác giữ nguyên', async () => {
+    render(<ProjectActivityModal projectId="P1" onClose={() => {}} loader={vi.fn().mockResolvedValue({ ok: true, rows, hasMore: false })} />);
+    const group = await screen.findByTestId('activity-group');
+    expect(screen.getAllByTestId('activity-group')).toHaveLength(1);           // đề xuất chỉ 1 hoạt động → không cần gom
+    expect(group.textContent).toContain('Đơn hàng'); expect(group.textContent).toContain('PO-1'); expect(group.textContent).toContain('3 cập nhật');
+    expect(group.textContent).toContain('đã nhận hàng');
+    expect(screen.queryByText(/tạo đơn mua/)).toBeNull();
+    expect(screen.getAllByTestId('activity-event')).toHaveLength(3);
+    fireEvent.click(screen.getByTestId('activity-group-toggle'));
+    expect(screen.getByText(/tạo đơn mua/)).toBeTruthy(); expect(screen.getByText(/đã đặt hàng/)).toBeTruthy();
+    expect(screen.getAllByTestId('activity-event')).toHaveLength(5);
+  });
+  it('có nút lọc "Đơn hàng, vật tư"', async () => {
+    const loader = vi.fn().mockResolvedValue({ ok: true, rows, hasMore: false });
+    render(<ProjectActivityModal projectId="P1" onClose={() => {}} loader={loader} />);
+    await screen.findByTestId('activity-group');
+    fireEvent.click(screen.getByRole('button', { name: 'Đơn hàng, vật tư' }));
+    await waitFor(() => expect(loader).toHaveBeenLastCalledWith('P1', expect.objectContaining({ filters: expect.objectContaining({ objKind: 'material' }) })));
+  });
+});
+
+describe('Nhật ký dự án — theo dõi đề xuất đang đến bước nào', () => {
+  const code = 'DX-DA_57-20261130';
+  const p = (x: any = {}) => ({ key: 'mat:m1', kind: 'material' as const, code, groupKey: `mat:${code}`, title: 'Đề xuất vật tư', summary: 'Xi măng × 10', steps: ['Chờ đặt hàng', 'Đã đặt hàng', 'Đã nhận hàng'], current: 1, state: 'open' as const, stageLabel: 'Đã đặt hàng', waiting: 'Chờ giao và nhận hàng', orders: [{ id: 'PO-1', supplierName: 'Nhà A', received: 'none' as const, doneLines: 0, totalLines: 1 }], ...x });
+  const loader = () => vi.fn().mockResolvedValue({ ok: true, rows: [row('e1', 0, { objKind: 'material', objName: code, text: 'Đề xuất vật tư' })], hasMore: false });
+  const done = p({ key: 'mat:m2', code: 'DX-CU', groupKey: 'mat:DX-CU', state: 'done', stageLabel: 'Đã nhận hàng', current: 2, orders: [] });
+
+  it('thẻ trên dòng thời gian ghi đang ở bước nào, dù mới có 1 hoạt động', async () => {
+    render(<ProjectActivityModal projectId="P1" onClose={() => {}} loader={loader()} proposalLoader={vi.fn().mockResolvedValue([p()])} />);
+    const stage = await screen.findByTestId('activity-group-stage');
+    expect(stage.textContent).toContain('Chờ giao và nhận hàng'); expect(stage.querySelector('[aria-current="step"]')?.textContent).toBe('Đã đặt hàng');
+    expect(screen.queryByTestId('activity-group-toggle')).toBeNull();
+  });
+
+  it('mục "Theo đề xuất": mặc định đề xuất đang xử lý, đơn hàng, xem diễn biến; tìm theo mã thấy cả đề xuất đã xong', async () => {
+    const historyLoader = vi.fn().mockResolvedValue([row('h1', 5, { text: 'đã đặt hàng từ tuần trước' })]);
+    render(<ProjectActivityModal projectId="P1" onClose={() => {}} loader={loader()} proposalLoader={vi.fn().mockResolvedValue([p(), done])} historyLoader={historyLoader} />);
+    await screen.findByTestId('activity-open-count');
+    fireEvent.click(screen.getByTestId('activity-view-proposals'));
+    expect(screen.getAllByTestId('proposal-card')).toHaveLength(1);
+    expect(screen.getByTestId('proposal-orders').textContent).toContain('PO-1');
+    fireEvent.click(screen.getByTestId('proposal-history-toggle'));
+    expect(await screen.findByText(/đã đặt hàng từ tuần trước/)).toBeTruthy();
+    expect(historyLoader).toHaveBeenCalledWith('P1', expect.objectContaining({ key: 'mat:m1' }));
+    fireEvent.change(screen.getByTestId('proposal-search'), { target: { value: 'DX-CU' } });
+    expect(screen.getByTestId('proposal-card').textContent).toContain('DX-CU');
+    fireEvent.click(screen.getByTestId('activity-view-timeline'));
+    expect(screen.getByTestId('activity-scroll')).toBeTruthy();
+  });
+
+  it('tải đề xuất lỗi: dòng thời gian vẫn dùng được, mục đề xuất báo lỗi và cho thử lại', async () => {
+    const proposalLoader = vi.fn().mockRejectedValue(new Error('mạng'));
+    render(<ProjectActivityModal projectId="P1" onClose={() => {}} loader={loader()} proposalLoader={proposalLoader} />);
+    expect(await screen.findByTestId('activity-event')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('activity-view-proposals'));
+    expect(await screen.findByText(/Không tải được danh sách đề xuất/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => expect(proposalLoader).toHaveBeenCalledTimes(2));
+  });
+});
+
 // iPhone: vùng an toàn phía trên (tai thỏ) chỉ được đệm MỘT lần. Quy tắc chung của lớp phủ toàn màn hình (shell.css) đã đệm cho mọi `.fixed.inset-0`
 // trừ lớp phủ chứa tiêu đề `lx-drawer-head` (tự đệm). Khung từng tự đệm thêm env(safe-area-inset-top) → cộng đôi, hở dải trắng trên tiêu đề (ảnh lỗi iOS 27.2).
 describe('Nhật ký dự án — vùng an toàn không bị đệm đôi', () => {

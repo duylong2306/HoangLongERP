@@ -5,6 +5,7 @@
 // sửa 1 chỗ (vd thêm field, đổi luật tách nhóm) không tự áp dụng cho chỗ kia.
 // Gộp về đây để chỉ có 1 nguồn sự thật duy nhất.
 import { dbService } from './dbService';
+import { loadObjNamesWithPrefix } from './projectEvents';
 
 export interface MaterialProposalItemInput {
   id: string;
@@ -20,7 +21,7 @@ export interface MaterialProposalItemInput {
 export interface CreateMaterialProposalsParams {
   /** Danh sách dòng vật tư đã hợp lệ (đã lọc tên rỗng ở phía gọi). */
   items: MaterialProposalItemInput[];
-  /** Mã gốc của đề xuất — hàm sẽ tự thêm hậu tố "-MUA"/"-TNCC" nếu cần tách 2 nhóm. */
+  /** Đầu mã (loại - dự án - ngày/năm) — hàm tự nối SỐ THỨ TỰ để không trùng, rồi thêm hậu tố "-MUA"/"-TNCC" nếu tách 2 nhóm. */
   code: string;
   projectId: string;
   projectName: string;
@@ -34,8 +35,37 @@ export interface CreateMaterialProposalsParams {
 export interface CreateMaterialProposalsResult {
   /** Các đề xuất đã tạo (đã lưu DB) — 1 hoặc 2 bản ghi tuỳ có tách nhóm hay không. */
   created: any[];
+  /** Mã đầy đủ đã cấp (có số thứ tự, chưa gồm hậu tố) — dùng cho nhật ký / tin nhắn, KHÔNG dùng lại đầu mã truyền vào. */
+  code: string;
   withCodeCount: number;
   withoutCodeCount: number;
+}
+
+/**
+ * Mã kế tiếp: "<đầu mã>-NN", NN = số lớn nhất từng dùng + 1 (không đếm số bản ghi, để xóa giữa chừng không làm trùng).
+ * Mã cũ không có số thứ tự (đúng bằng đầu mã) không tính, nên mã mới không bao giờ trùng mã cũ.
+ */
+export function nextMaterialCode(prefix: string, usedCodes: (string | undefined | null)[]): string {
+  const head = `${prefix}-`;
+  const max = usedCodes.reduce<number>((m, c) => {
+    if (!c || !c.startsWith(head)) return m;
+    const found = /^(\d{1,4})(-MUA|-TNCC)?$/i.exec(c.slice(head.length));
+    return found ? Math.max(m, Number(found[1])) : m;
+  }, 0);
+  return `${head}${String(max + 1).padStart(2, '0')}`;
+}
+
+/**
+ * Mọi mã đã từng dùng: đề xuất đang có, đơn mua còn ghi mã đề xuất nguồn, và nhật ký dự án — đề xuất đã hủy bị xóa sau 30 ngày
+ * nhưng đơn mua / nhật ký vẫn giữ mã của nó, nên không cấp lại số đó cho đề xuất mới.
+ */
+async function loadUsedCodes(prefix: string, projectId: string): Promise<(string | undefined)[]> {
+  const [proposals, orders, logged] = await Promise.all([
+    dbService.materialProposals.list(true), // bắt buộc đọc được danh sách đề xuất mới nhất
+    dbService.purchaseOrders.list().catch(() => [] as any[]),
+    loadObjNamesWithPrefix(projectId, prefix),
+  ]);
+  return [...proposals.map((p: any) => p.code), ...orders.map((o: any) => o.proposalCode), ...logged];
 }
 
 /**
@@ -52,8 +82,9 @@ export interface CreateMaterialProposalsResult {
 export async function createMaterialProposalsFromItems(
   params: CreateMaterialProposalsParams
 ): Promise<CreateMaterialProposalsResult> {
-  const { items, code, projectId, projectName, taskId, taskName, createdBy, createdByName, notes } = params;
+  const { items, projectId, projectName, taskId, taskName, createdBy, createdByName, notes } = params;
   const now = new Date();
+  const code = nextMaterialCode(params.code, await loadUsedCodes(params.code, projectId));
   const withCode = items.filter(it => !!it.maSanPham);
   const withoutCode = items.filter(it => !it.maSanPham);
   const bothGroups = withCode.length > 0 && withoutCode.length > 0;
@@ -104,5 +135,5 @@ export async function createMaterialProposalsFromItems(
 
   window.dispatchEvent(new CustomEvent('hl-material-proposals-updated'));
 
-  return { created, withCodeCount: withCode.length, withoutCodeCount: withoutCode.length };
+  return { created, code, withCodeCount: withCode.length, withoutCodeCount: withoutCode.length };
 }

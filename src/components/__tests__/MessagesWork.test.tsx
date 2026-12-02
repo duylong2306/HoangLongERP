@@ -12,7 +12,7 @@ const fn = vi.hoisted(() => ({
 }));
 vi.mock('../../lib/chatStore', () => ({
   getConversations: () => store.convs.map(c => ({ ...c })), getMessages: (id: string) => (store.msgs[id] || []).map(m => ({ ...m })),
-  ...fn, getOrCreatePersonalConversation: vi.fn(), loadConversationsFromCloud: vi.fn(async () => []), loadMessagesFromCloud: vi.fn(async () => []), loadMessagesProgressive: vi.fn(async () => { store.onProgressive?.(); return []; }),
+  ...fn, getOrCreatePersonalConversation: vi.fn(), loadConversationsFromCloud: vi.fn(async () => []), loadMessagesFromCloud: vi.fn(async () => []), loadMessagesProgressive: vi.fn(async () => { store.onProgressive?.(); return []; }), loadOlderMessages: vi.fn(async () => ({ ok: true, hasMore: false })),
   subscribeConversations: (_u: string, cb: () => void) => { store.convCb = cb; return () => {}; }, subscribeMessages: () => () => {},
 }));
 const unreadMock: Record<string, any> = {};

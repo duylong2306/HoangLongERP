@@ -754,13 +754,13 @@ export default function MaterialCoordination({
     const validItems = quickPropItems.filter(it => it.name.trim());
     if (validItems.length === 0) { showNotification('Cần ít nhất 1 vật tư có tên.', 'Thiếu vật tư', 'warning'); return; }
     const now = new Date();
-    const code = `VATTU-${proj.code || proj.name?.slice(0, 6).toUpperCase() || 'DA'}-${now.getFullYear()}`;
+    const codePrefix = `VATTU-${proj.code || proj.name?.slice(0, 6).toUpperCase() || 'DA'}-${now.getFullYear()}`; // số thứ tự do hàm tạo đề xuất cấp
     const creatorId = currentUser?.id || '';
     const creatorName = currentUser?.name || '—';
     try {
-      const { created } = await createMaterialProposalsFromItems({
+      const { created, code } = await createMaterialProposalsFromItems({
         items: validItems,
-        code,
+        code: codePrefix,
         projectId: proj.id,
         projectName: proj.name,
         taskId: quickPropTask || undefined,

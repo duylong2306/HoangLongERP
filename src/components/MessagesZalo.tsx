@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useMessageGestures } from '../hooks/useMessageGestures';
 import * as MT from '../lib/messageTemplates';
 import { createPortal } from 'react-dom';
 import ProjectActivityModal from './ProjectActivityModal';
@@ -11,7 +12,7 @@ import {
   loadMessagesProgressive,
   getConversations, getMessages, addMessage, getOrCreatePersonalConversation, createGroupConversation, deleteConversation,
   markConversationRead, markMessagesReadByUser, updateMessage, softDeleteMessage, togglePinMessage, toggleMessageReaction,
-  addMemberToConversation, loadConversationsFromCloud, loadMessagesFromCloud, subscribeConversations, subscribeMessages,
+  addMemberToConversation, loadConversationsFromCloud, loadOlderMessages, subscribeConversations, subscribeMessages,
   searchMessagesInConversation, sendApprovalDirectMessage, updateConversationAvatar,
 } from '../lib/chatStore';
 import { usePresence } from '../lib/presence';
@@ -31,8 +32,8 @@ import { WorkCardView, SendWorkDialog, CreateTaskDialog, cardOfEntry, type NewTa
 import { canDoTaskAction, loadTaskPermissionMatrix } from './hr/hrTaskPermissions';
 import { can as canProjectAction, loadProjectPermissions } from './hr/hrProjectPermissions';
 import type { InboxItem } from './MyWorkOverview';
-import { buildWorkEntries } from '../lib/workEntries';
-import { workThreadId, isWorkThreadId } from '../lib/workThread';
+import { buildWorkEntries, buildTalkEntries } from '../lib/workEntries';
+import { workThreadId, isWorkThreadId, WORK_CONV_PREFIX } from '../lib/workThread';
 import { todayYmd, type MyWorkItem } from '../lib/myWork';
 import MiniLoader from './MiniLoader';
 import ChatImageEditor from './ChatImageEditor';
@@ -50,7 +51,8 @@ interface Props {
   employees: Employee[];
   onNavigateTab?: (tab: string) => void;
   tasks?: Task[];
-  onUpdateTask?: (taskId: string, updates: any) => void;
+  /** Lưu thay đổi công việc (trả về false nếu lưu hỏng) — thiếu hàm này thì thẻ công việc trong chat KHÔNG có nút "Thêm nhiệm vụ" */
+  onUpdateTask?: (taskId: string, updates: any) => void | Promise<boolean>;
   initialConversationId?: string;
   showBadgeCounts?: boolean;
   onToggleBadgeCounts?: (next: boolean) => void;
@@ -117,12 +119,17 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
     items: workItems, inbox: workInbox, tasks, me, today,
     onReceive: it => onReceiveWork?.(it), onOpenTask: id => onOpenWorkTask?.(id),
   }), [workItems, workInbox, tasks, me, today, onReceiveWork, onOpenWorkTask]);
-  const workSel = useMemo(() => workEntries.find(e => e.key === workKey) || null, [workEntries, workKey]);   // mục đã xử lý xong biến mất khỏi danh sách → tự đóng
+  // Danh sách ở tab Việc của tôi = việc / đề xuất của tôi + các luồng người khác nhắn cho tôi về mục không nằm trong danh sách đó
+  const talkEntries = useMemo(() => buildTalkEntries({ conversations, entries: workEntries, tasks, me, onOpenTask: id => onOpenWorkTask?.(id) }),
+    [conversations, workEntries, tasks, me, onOpenWorkTask]);
+  const listEntries = useMemo(() => [...workEntries, ...talkEntries], [workEntries, talkEntries]);
+  // So theo mã luồng để mở được cả khi đi từ thông báo (chỉ biết mã hội thoại). Mục đã xử lý xong và chưa có trao đổi thì tự đóng.
+  const workSel = useMemo(() => listEntries.find(e => e.key === workKey) || (workKey ? listEntries.find(e => workThreadId(e.key) === workThreadId(workKey)) : undefined) || null, [listEntries, workKey]);
   // Mục có thảo luận chưa đọc (luồng riêng của mục, không lẫn vào Tin nhắn thường)
   const workUnreadKeys = useMemo(() => {
     const unreadIds = new Set(conversations.filter(c => isWorkThreadId(c.id) && (c.unreadCount || 0) > 0).map(c => c.id));
-    return new Set(workEntries.filter(e => unreadIds.has(workThreadId(e.key))).map(e => e.key));
-  }, [conversations, workEntries]);
+    return new Set(listEntries.filter(e => unreadIds.has(workThreadId(e.key))).map(e => e.key));
+  }, [conversations, listEntries]);
 
   // ─── Bộ lọc danh sách ───
   const [tab, setTab] = useState<ListTab>('all');
@@ -154,7 +161,8 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
     return () => { alive = false; clearInterval(timer); window.removeEventListener('focus', refresh); window.removeEventListener('hl-project-seen', refresh); };
   }, [actProjectKey, me]);
   const listed = useMemo(() => sortConversations(filterConversations(conversations, { userId: me, tab, category, query, prefs, nameOf: convName }), prefs), [conversations, me, tab, category, query, prefs, convName]);
-  const unreadTotal = useMemo(() => mine.filter(c => (c.unreadCount || 0) > 0).length, [mine]);
+  // Số trên tab "Chưa đọc" chỉ đếm hội thoại thường — luồng "Việc của tôi" không nằm trong danh sách này (có chấm đỏ riêng ở nút Việc của tôi)
+  const unreadTotal = useMemo(() => mine.filter(c => (c.unreadCount || 0) > 0 && !isWorkThreadId(c.id)).length, [mine]);
 
   // ─── Tải hội thoại + realtime ───
   useEffect(() => {
@@ -176,6 +184,8 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   // Mở hội thoại theo yêu cầu từ nơi khác (thông báo, nhóm công trình…)
   useEffect(() => {
     if (!initialConversationId) return;
+    // Luồng thảo luận "Việc của tôi" (bấm thông báo) → mở đúng tab Việc của tôi, không mở như hội thoại thường
+    if (isWorkThreadId(initialConversationId)) { setLeftMode('work'); setWorkKey(initialConversationId.slice(WORK_CONV_PREFIX.length)); setMobileView('chat'); return; }
     const c = getConversations().find(x => x.id === initialConversationId);
     if (c) { setSelectedId(c.id); setPendingEmpId(null); setMobileView('chat'); }
   }, [initialConversationId]);
@@ -184,6 +194,10 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   const windowRef = useRef<string | null>(null);
   const [hasMoreOlder, setHasMoreOlder] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const loadingOlderRef = useRef(false);   // chặn gọi trùng (cuộn liên tục phát nhiều sự kiện trước khi state kịp đổi)
+  const olderFailedRef = useRef(false);    // lượt tải tin cũ vừa lỗi → KHÔNG tự thử lại (tránh gọi dồn khi mất mạng); người dùng cuộn / bấm nút mới thử
+  // Hội thoại đã tải xong lượt đầu — chỉ sau đó mới tự lấy thêm tin cũ cho đầy khung
+  const [readyConv, setReadyConv] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const applyWindow = useCallback((msgs: ChatMessage[]) => {
@@ -198,7 +212,8 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
     const convId = selected.id;
     const latest = selected.lastMessageAt ? new Date(selected.lastMessageAt).getTime() : Date.now();
     const start = new Date(Math.min(Date.now() - TWO_DAYS, latest - TWO_DAYS)).toISOString();
-    windowRef.current = start; setHasMoreOlder(true);
+    windowRef.current = start; setHasMoreOlder(true); setReadyConv(null);
+    loadingOlderRef.current = false; olderFailedRef.current = false; setLoadingOlder(false);
     let alive = true;
     const refresh = (msgs?: ChatMessage[], kind?: 'insert' | 'update') => {
       if (!alive) return;
@@ -209,7 +224,8 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
     };
     refresh();
     // Tải 2 bước: chữ trước (vẽ ngay), ảnh/tệp sau — mở hội thoại có ảnh vẫn nhanh
-    loadMessagesProgressive(convId, { fromIso: start }, () => refresh(undefined, 'update')).then(msgs => { refresh(undefined, 'update'); setHasMoreOlder(msgs.length > 0); markConversationRead(convId, me); markMessagesReadByUser(convId, me); });
+    // Cửa sổ 2 ngày có thể trống (nhóm dự án lâu không ai nhắn) nên KHÔNG kết luận "hết tin cũ" ở đây — để lượt tải tin cũ tự quyết
+    loadMessagesProgressive(convId, { fromIso: start }, () => refresh(undefined, 'update')).then(() => { if (!alive) return; refresh(undefined, 'update'); setReadyConv(convId); markConversationRead(convId, me); markMessagesReadByUser(convId, me); });
     const unsub = subscribeMessages(convId, (msgs, kind) => {
       if (kind === 'insert') { const last = msgs[msgs.length - 1]; if (last) console.info('[Chat] tin mới qua realtime, trễ', Math.max(0, Date.now() - new Date(last.createdAt).getTime()), 'ms'); }
       refresh(msgs, kind);
@@ -263,16 +279,28 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
     return () => ro.disconnect();
   }, [selectedId, leftMode]);
 
+  // Tải thêm tin cũ theo SỐ TIN (mỗi lượt 30 tin liền trước tin cũ nhất đang hiện) — không bị kẹt ở những khoảng ngày không ai nhắn
   const loadOlder = async () => {
-    if (!selected || !windowRef.current || loadingOlder || !hasMoreOlder) return;
-    const older = new Date(new Date(windowRef.current).getTime() - TWO_DAYS).toISOString();
-    setLoadingOlder(true);
+    if (!selected || !windowRef.current || loadingOlderRef.current || !hasMoreOlder) return;
+    const convId = selected.id;
+    loadingOlderRef.current = true; setLoadingOlder(true);
     const el = listRef.current; const prevH = el?.scrollHeight ?? 0;
-    const fetched = await loadMessagesFromCloud(selected.id, { fromIso: older });
-    windowRef.current = older; setMessages(applyWindow(getMessages(selected.id))); setHasMoreOlder(fetched.length > 0); setLoadingOlder(false);
+    const r = await loadOlderMessages(convId, windowRef.current);
+    if (selectedIdRef.current !== convId) return;   // đã chuyển sang hội thoại khác trong lúc chờ → bỏ qua kết quả
+    loadingOlderRef.current = false; setLoadingOlder(false);
+    olderFailedRef.current = !r.ok;
+    if (!r.ok) { addToast({ title: '⚠️ Chưa tải được tin cũ', message: 'Kiểm tra kết nối rồi bấm "Xem tin nhắn cũ hơn".', type: 'warning' }); return; }
+    if (r.oldest) windowRef.current = r.oldest;
+    setHasMoreOlder(r.hasMore); setMessages(applyWindow(getMessages(convId)));
     // Chỉnh vị trí theo chỗ ĐANG đọc lúc tải xong (không phải lúc bắt đầu tải) → bấm "xuống cuối" khi đang tải tin cũ không bị kéo ngược lại
     requestAnimationFrame(() => { if (!el) return; const t = scrollTopAfterPrepend({ pinned: pinnedRef.current, scrollTop: el.scrollTop, prevHeight: prevH, newHeight: el.scrollHeight }); if (t !== null) el.scrollTop = t; });
   };
+  // Ít tin quá, khung chưa có thanh cuộn (không thể "cuộn lên" được) → tự lấy thêm tin cũ cho tới khi cuộn được hoặc hết
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !selected || readyConv !== selected.id || loadingOlder || !hasMoreOlder || olderFailedRef.current) return;
+    if (el.clientHeight > 0 && el.scrollHeight <= el.clientHeight + 4) loadOlder();   // clientHeight = 0: khung đang ẩn (điện thoại đang ở danh sách)
+  }, [readyConv, messages.length, hasMoreOlder, loadingOlder, mobileView]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Soạn tin ───
   const [text, setText] = useState('');
@@ -550,25 +578,49 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [pinsOpen, setPinsOpen] = useState(false);
-  // Chạm 2 lần nhanh vào 1 tin (điện thoại) → thả/bỏ tim ❤️. Chỉ tính cú chạm 1 ngón gần như không di chuyển (cuộn/vuốt không tính),
-  // và bỏ qua chạm vào nút, liên kết, ảnh, ô nhập bên trong tin.
-  const tapStartRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  const lastTapRef = useRef<{ id: string; t: number } | null>(null);
-  const onMsgTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; tapStartRef.current = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null; };
-  const onMsgTouchEnd = (e: React.TouchEvent, m: ChatMessage) => {
-    const st = tapStartRef.current; tapStartRef.current = null;
-    const t = e.changedTouches[0];
-    if (!st || !t || m.deleted || m.system) return;
-    if ((e.target as HTMLElement).closest('button,a,img,input,textarea,video')) return;
-    const now = Date.now();
-    if (Math.abs(t.clientX - st.x) > 10 || Math.abs(t.clientY - st.y) > 10 || now - st.t > 300) { lastTapRef.current = null; return; }
-    const last = lastTapRef.current;
-    if (last && last.id === m.id && now - last.t < 350) { lastTapRef.current = null; react(m, '❤️'); } else lastTapRef.current = { id: m.id, t: now };
+  // Menu mở bằng chuột phải (máy tính), bảng thao tác mở bằng nhấn giữ (điện thoại), thanh cảm xúc khi rê chuột
+  const [ctxMenu, setCtxMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [sheetFor, setSheetFor] = useState<string | null>(null);
+  const [reactFor, setReactFor] = useState<string | null>(null);
+  const composerRef = useRef<HTMLInputElement>(null);
+  const closeMenus = () => { setMenuFor(null); setCtxMenu(null); setSheetFor(null); setReactFor(null); };
+  useEffect(() => { closeMenus(); }, [selectedId]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Bấm ra ngoài hoặc nhấn Esc → đóng menu
+  useEffect(() => {
+    if (!menuFor && !ctxMenu && !sheetFor) return;
+    const onDown = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest?.('[data-msg-popup]')) { setMenuFor(null); setCtxMenu(null); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMenus(); };
+    document.addEventListener('mousedown', onDown); document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [menuFor, ctxMenu, sheetFor]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Trả lời 1 tin: gắn trích dẫn rồi đặt con trỏ vào ô soạn (đang sửa tin khác thì bỏ chế độ sửa). */
+  const startReply = (m: ChatMessage) => {
+    closeMenus();
+    if (editing) { setEditing(null); setText(''); }
+    setReplyTo({ id: m.id, senderName: m.senderName, content: m.content });
+    composerRef.current?.focus();
   };
-  const react = async (m: ChatMessage, emoji: string) => { await toggleMessageReaction(selected!.id, m.id, me, emoji); setMessages(applyWindow(getMessages(selected!.id))); setMenuFor(null); };
-  const pinMsg = async (m: ChatMessage) => { await togglePinMessage(selected!.id, m.id); setMessages(applyWindow(getMessages(selected!.id))); setMenuFor(null); addToast({ title: m.pinned ? '📌 Đã bỏ ghim' : '📌 Đã ghim tin nhắn', message: '', type: 'info' }); };
-  const recall = async (m: ChatMessage) => { if (!confirm('Thu hồi tin nhắn này với mọi người?')) return; await softDeleteMessage(selected!.id, m.id); setMessages(applyWindow(getMessages(selected!.id))); setConversations(getConversations()); setMenuFor(null); };
-  const copyMsg = async (m: ChatMessage) => { try { await navigator.clipboard.writeText(m.content); addToast({ title: '📋 Đã sao chép', message: '', type: 'info' }); } catch { /* bỏ qua */ } setMenuFor(null); };
+  const react = async (m: ChatMessage, emoji: string) => { closeMenus(); await toggleMessageReaction(selected!.id, m.id, me, emoji); setMessages(applyWindow(getMessages(selected!.id))); };
+  const pinMsg = async (m: ChatMessage) => { closeMenus(); await togglePinMessage(selected!.id, m.id); setMessages(applyWindow(getMessages(selected!.id))); addToast({ title: m.pinned ? '📌 Đã bỏ ghim' : '📌 Đã ghim tin nhắn', message: '', type: 'info' }); };
+  const recall = async (m: ChatMessage) => { closeMenus(); if (!confirm('Thu hồi tin nhắn này với mọi người?')) return; await softDeleteMessage(selected!.id, m.id); setMessages(applyWindow(getMessages(selected!.id))); setConversations(getConversations()); };
+  const copyMsg = async (m: ChatMessage) => { closeMenus(); try { await navigator.clipboard.writeText(m.content); addToast({ title: '📋 Đã sao chép', message: '', type: 'info' }); } catch { /* bỏ qua */ } };
+
+  // Cử chỉ chạm trên điện thoại (xem hooks/useMessageGestures): nhấn giữ → bảng thao tác, vuốt ngang → trả lời, chạm 2 lần → tim
+  const gestures = useMessageGestures<ChatMessage>({
+    longPress: m => { closeMenus(); setSheetFor(m.id); },
+    reply: startReply,
+    doubleTap: m => { react(m, '❤️'); },
+  });
+  /** Chuột phải (máy tính) → menu thao tác ngay tại con trỏ; sự kiện do nhấn giữ trên Android → mở bảng thao tác như điện thoại. */
+  const onMsgContextMenu = (e: React.MouseEvent, m: ChatMessage) => {
+    const t = e.target as HTMLElement;
+    if (m.deleted || t.closest('input,textarea,select')) return;
+    if (gestures.isTouchContext()) { e.preventDefault(); gestures.fireLongPress(m); return; }
+    // Trên liên kết / ảnh, hoặc đang bôi đen chữ → giữ menu của trình duyệt (mở tab mới, lưu ảnh, sao chép đoạn đã chọn)
+    if (t.closest('a,img') || window.getSelection?.()?.toString()) return;
+    e.preventDefault(); closeMenus(); setCtxMenu({ id: m.id, x: e.clientX, y: e.clientY });
+  };
 
   // Chuyển tiếp tin sang các hội thoại khác (tin được gửi như tin của bạn, giữ nguyên nội dung và tệp đính kèm)
   const [fwdTargets, setFwdTargets] = useState<string[]>([]);
@@ -653,6 +705,32 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   const showChat = mobileView === 'chat';
   const inChat = !!selected || !!pendingEmpId;
   const pendingEmp = pendingEmpId ? employees.find(e => e.id === pendingEmpId) : null;
+
+  // ─── Các thao tác trên 1 tin — DÙNG CHUNG cho menu "⋯", menu chuột phải và bảng thao tác điện thoại để ba nơi luôn giống nhau ───
+  type MsgAction = { key: string; label: string; short: string; Icon: typeof Pin; run: () => void; strong?: boolean; danger?: boolean };
+  /** withQuick: kèm Trả lời / Chuyển tiếp (menu "⋯" không cần vì đã có nút riêng bên cạnh tin). */
+  const actionsOf = (m: ChatMessage, withQuick: boolean): MsgAction[] => {
+    const mineMsg = m.senderId === me;
+    const list: (MsgAction | false)[] = [
+      withQuick && { key: 'reply', label: 'Trả lời', short: 'Trả lời', Icon: CornerUpLeft, run: () => startReply(m) },
+      withQuick && { key: 'forward', label: 'Chuyển tiếp', short: 'Chuyển tiếp', Icon: Forward, run: () => { closeMenus(); setForwardMsg(m); setFwdTargets([]); } },
+      { key: 'pin', label: m.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn', short: m.pinned ? 'Bỏ ghim' : 'Ghim', Icon: Pin, run: () => pinMsg(m) },
+      !!(onCreateTask && canCreateTaskHere && m.content && !m.relatedEntity?.card) && { key: 'createtask', label: 'Tạo công việc từ tin nhắn', short: 'Tạo công việc', Icon: ClipboardList, strong: true, run: () => { closeMenus(); setCreateFrom(m); } },
+      workEntries.length > 0 && { key: 'sendwork', label: 'Gửi việc vào hội thoại', short: 'Gửi việc', Icon: Paperclip, strong: true, run: () => { closeMenus(); setSendWorkOpen(true); } },
+      { key: 'copy', label: 'Sao chép', short: 'Sao chép', Icon: Copy, run: () => copyMsg(m) },
+      mineMsg && !m.attachments?.length && { key: 'edit', label: 'Chỉnh sửa', short: 'Chỉnh sửa', Icon: Edit3, run: () => { closeMenus(); setReplyTo(null); setEditing({ id: m.id, text: m.content }); setText(m.content); composerRef.current?.focus(); } },
+      mineMsg && { key: 'recall', label: 'Thu hồi', short: 'Thu hồi', Icon: Trash2, danger: true, run: () => recall(m) },
+    ];
+    return list.filter(Boolean) as MsgAction[];
+  };
+  /** Thân menu thả xuống (máy tính): hàng cảm xúc nhanh + các thao tác. */
+  const menuBody = (m: ChatMessage, withQuick: boolean) => (<>
+    <div className="flex justify-around px-2 py-1.5 border-b border-slate-100">{QUICK_EMOJIS.map(e => <button key={e} type="button" onClick={() => react(m, e)} className="text-lg hover:scale-125 transition cursor-pointer" aria-label={`Thả ${e}`}>{e}</button>)}</div>
+    {actionsOf(m, withQuick).map(a => <button key={a.key} type="button" role="menuitem" onClick={a.run} data-testid={`zalo-menu-${a.key}`}
+      className={`w-full text-left px-3 py-1.5 text-[13px] flex items-center gap-2 cursor-pointer ${a.strong ? 'bg-[#e8efff] text-[#0d47c9] font-bold hover:bg-[#d6e2ff]' : a.danger ? 'text-rose-600 hover:bg-rose-50' : 'hover:bg-slate-50'}`}><a.Icon className="w-4 h-4" />{a.label}</button>)}
+  </>);
+  const ctxMsg = ctxMenu ? messages.find(m => m.id === ctxMenu.id) : undefined;
+  const sheetMsg = sheetFor ? messages.find(m => m.id === sheetFor) : undefined;
 
   const infoPanel = selected && (
     <aside className="bg-white border-l border-slate-200 overflow-y-auto min-h-0 h-full" data-testid="zalo-info">
@@ -746,9 +824,9 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
           {/* Chuyển Tin nhắn | Việc của tôi */}
           <div className="grid grid-cols-2 gap-1.5 mx-3 mb-2" role="group" aria-label="Chọn danh sách" data-testid="zalo-left-switch">
             <button type="button" aria-pressed={leftMode === 'chat'} onClick={() => setLeftMode('chat')} data-testid="zalo-mode-chat" className={`flex items-center justify-center gap-1.5 h-9 rounded-xl border text-[13px] font-bold cursor-pointer ${leftMode === 'chat' ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><MessageSquare className="w-4 h-4" />Tin nhắn</button>
-            <button type="button" aria-pressed={leftMode === 'work'} onClick={() => setLeftMode('work')} data-testid="zalo-mode-work" className={`flex items-center justify-center gap-1.5 h-9 rounded-xl border text-[13px] font-bold cursor-pointer ${leftMode === 'work' ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><ClipboardList className="w-4 h-4" />Việc của tôi{workEntries.length > 0 && <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[10.5px] grid place-items-center" data-testid="zalo-work-badge">{workEntries.length}</span>}</button>
+            <button type="button" aria-pressed={leftMode === 'work'} onClick={() => setLeftMode('work')} data-testid="zalo-mode-work" className={`flex items-center justify-center gap-1.5 h-9 rounded-xl border text-[13px] font-bold cursor-pointer ${leftMode === 'work' ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><ClipboardList className="w-4 h-4" />Việc của tôi{workEntries.length > 0 && <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-[10.5px] grid place-items-center" style={{ color: '#ffffff' }} data-testid="zalo-work-badge">{workEntries.length}</span>}{workUnreadKeys.size > 0 && <i className="w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white" aria-label="Có tin trao đổi mới" data-testid="zalo-work-dot" />}</button>
           </div>
-          {leftMode === 'work' && <div className="flex-1 overflow-y-auto min-h-0" data-testid="zalo-worklist"><WorkList entries={workEntries} selectedKey={workKey} unreadKeys={workUnreadKeys} today={today} query={query} onSelect={k => { setWorkKey(k); setMobileView('chat'); }} /></div>}
+          {leftMode === 'work' && <div className="flex-1 overflow-y-auto min-h-0" data-testid="zalo-worklist"><WorkList entries={listEntries} selectedKey={workSel?.key ?? null} unreadKeys={workUnreadKeys} today={today} query={query} onSelect={k => { setWorkKey(k); setMobileView('chat'); }} /></div>}
           {leftMode === 'chat' && <>
           <div className="relative flex items-center gap-4 px-3.5 border-b border-slate-100">
             {([['all', 'Tất cả'], ['unread', 'Chưa đọc'], ['starred', 'Quan tâm']] as const).map(([k, l]) => (
@@ -853,10 +931,13 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
 
             <div className="relative flex-1 min-h-0 flex flex-col">
             <div ref={listRef} onScroll={e => { const el = e.currentTarget as HTMLDivElement; if (Date.now() < jumpLockUntil.current) return;   // đang cuộn mượt xuống đáy theo nút → bỏ qua
-                const dist = el.scrollHeight - el.scrollTop - el.clientHeight; pinnedRef.current = dist < 120; setShowJump(dist > 320); if (dist < 120) setNewWhileUp(0); if (el.scrollTop < 80) loadOlder(); }} className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-5 py-3 min-h-0 overscroll-contain" data-testid="zalo-messages">
+                const dist = el.scrollHeight - el.scrollTop - el.clientHeight; pinnedRef.current = dist < 120; setShowJump(dist > 320); if (dist < 120) setNewWhileUp(0); if (ctxMenu) setCtxMenu(null); if (el.scrollTop < 80) loadOlder(); }} className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-5 py-3 min-h-0 overscroll-contain" data-testid="zalo-messages">
               <div ref={innerRef}>
               {loadingOlder && <div className="text-center text-[12px] text-slate-600 py-2"><MiniLoader size={16} className="inline mr-1" />Đang tải tin cũ hơn…</div>}
-              {messages.length === 0 && <div className="text-center text-[13px] text-slate-600 py-10">Chưa có tin nhắn. Hãy gửi lời chào 👋</div>}
+              {/* Nút bấm dự phòng: trên điện thoại, khi đã ở đỉnh khung thì vuốt thêm không phát sự kiện cuộn */}
+              {selected && !loadingOlder && hasMoreOlder && readyConv === selected.id && (
+                <div className="flex justify-center py-1.5"><button type="button" onClick={loadOlder} data-testid="zalo-load-older" className="text-[12px] font-bold text-[#0d47c9] bg-white border border-[#bcd0ff] rounded-full px-3.5 py-1 shadow-sm cursor-pointer">Xem tin nhắn cũ hơn</button></div>)}
+              {messages.length === 0 && !loadingOlder && <div className="text-center text-[13px] text-slate-600 py-10">Chưa có tin nhắn. Hãy gửi lời chào 👋</div>}
               {messages.map((m, i) => {
                 const mineMsg = m.senderId === me; const first = isFirstOfRun(messages, i); const newDay = i === 0 || dayKey(messages[i - 1].createdAt) !== dayKey(m.createdAt);
                 const group = selected ? selected.type !== 'personal' : false;
@@ -866,10 +947,13 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
                   <React.Fragment key={m.id}>
                     {newDay && <div className="flex justify-center my-3"><span className="bg-slate-700/50 text-white text-[11.5px] rounded-full px-3 py-0.5">{dayLabel(m.createdAt)}</span></div>}
                     {m.system ? <div className="flex justify-center my-2"><span className="bg-white/60 text-slate-600 text-[12px] rounded-full px-3 py-0.5">{m.content}</span></div> : (
-                      <div id={`zmsg-${m.id}`} data-testid="zalo-msg" onTouchStart={onMsgTouchStart} onTouchEnd={e => onMsgTouchEnd(e, m)} className={`group flex gap-2 items-end ${mineMsg ? 'justify-end' : ''} ${first ? 'mt-3' : 'mt-0.5'} ${reacts.length ? 'mb-3' : ''}`}>
+                      // touch-pan-y: trình duyệt chỉ giành cuộn DỌC, vuốt ngang để mình xử lý. Màn cảm ứng tắt bôi đen / menu hệ thống để nhấn giữ mở bảng thao tác.
+                      <div id={`zmsg-${m.id}`} data-testid="zalo-msg" {...(m.deleted ? {} : gestures.bind(m))} onContextMenu={e => onMsgContextMenu(e, m)} className={`group relative touch-pan-y [@media(hover:none)]:select-none [@media(hover:none)]:[-webkit-touch-callout:none] flex gap-2 items-end ${mineMsg ? 'justify-end' : ''} ${first ? 'mt-3' : 'mt-0.5'} ${reacts.length ? 'mb-3' : ''}`}>
+                        {/* Mũi tên hiện dần khi đang vuốt tin để trả lời */}
+                        <span data-swipe-hint aria-hidden className="pointer-events-none absolute top-1/2 -mt-4 right-1 w-8 h-8 rounded-full bg-white shadow grid place-items-center text-[#0d47c9] opacity-0"><CornerUpLeft className="w-4 h-4" /></span>
                         {!mineMsg && (first ? <UserAvatar employee={employees.find(e => e.id === m.senderId) || null} name={m.senderName} size="sm" noRing className="shrink-0" /> : <span className="w-7 shrink-0" />)}
-                        <div className={`relative max-w-[78%] sm:max-w-[70%] ${mineMsg ? 'order-2' : ''}`}>
-                          <div className={`rounded-xl px-3 py-2 shadow-sm text-[14px] leading-snug break-words [overflow-wrap:anywhere] min-w-0 ${m.deleted ? 'bg-white/55 text-slate-500 italic shadow-none' : mineMsg ? 'bg-[#e8efff] border border-[#bcd0ff]' : 'bg-white'}`}>
+                        <div data-swipe-body className={`relative max-w-[78%] sm:max-w-[70%] ${mineMsg ? 'order-2' : ''}`}>
+                          <div className={`${sheetFor === m.id ? 'ring-2 ring-[#0d47c9]/50 ' : ''}rounded-xl px-3 py-2 shadow-sm text-[14px] leading-snug break-words [overflow-wrap:anywhere] min-w-0 ${m.deleted ? 'bg-white/55 text-slate-500 italic shadow-none' : mineMsg ? 'bg-[#e8efff] border border-[#bcd0ff]' : 'bg-white'}`}>
                             {group && !mineMsg && first && !m.deleted && <div className="text-[12px] text-slate-500 mb-0.5">{m.senderName}</div>}
                             {m.deleted ? 'Tin nhắn đã được thu hồi' : (<>
                               {m.replyTo && <div className="border-l-[3px] border-[#0d47c9] bg-slate-500/10 rounded-md px-2.5 py-1.5 mb-1.5 text-[12.5px]"><b className="block font-semibold">{m.replyTo.senderName}</b><span className="text-slate-600 line-clamp-2">{m.replyTo.content}</span></div>}
@@ -889,22 +973,22 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
                           {reacts.length > 0 && <span className="absolute -bottom-3 right-2 bg-white rounded-full shadow px-2 py-0.5 text-[11.5px] whitespace-nowrap" data-testid="zalo-react">{reacts.map(r => `${r.emoji}${r.users.length > 1 ? r.users.length : ''}`).join(' ')}</span>}
                           {showSeen && <div className="text-right mt-0.5"><span className="inline-flex items-center gap-1 text-[10.5px] text-slate-600 bg-white/60 rounded-full px-2" data-testid="zalo-seen">{(m.readBy || []).length > 0 ? <><CheckCheck className="w-3 h-3" />Đã xem</> : <><Check className="w-3 h-3" />Đã nhận</>}</span></div>}
                         </div>
+                        {/* Nút thao tác khi rê chuột (máy tính). Màn cảm ứng ẩn hẳn — dùng nhấn giữ / vuốt */}
                         {!m.deleted && (
-                          <div className={`self-center flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 ${mineMsg ? 'order-1' : ''}`}>
-                            <button type="button" title="Trả lời" aria-label="Trả lời" onClick={() => setReplyTo({ id: m.id, senderName: m.senderName, content: m.content })} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><CornerUpLeft className="w-3.5 h-3.5" /></button>
-                            <button type="button" title="Chuyển tiếp" aria-label="Chuyển tiếp" onClick={() => { setForwardMsg(m); setFwdTargets([]); }} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><Forward className="w-3.5 h-3.5" /></button>
-                            <div className="relative">
-                              <button type="button" title="Thêm" aria-label="Thêm" onClick={e => toggleMenu(e, m.id)} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><MoreHorizontal className="w-3.5 h-3.5" /></button>
-                              {menuFor === m.id && (
-                                <div className={`absolute z-30 ${menuDown ? 'top-full mt-1' : 'bottom-full mb-1'} ${mineMsg ? 'right-0' : 'left-0'} bg-white rounded-xl shadow-xl border border-slate-200 py-1 w-56`} role="menu" data-testid="zalo-msgmenu">
-                                  <div className="flex justify-around px-2 py-1.5 border-b border-slate-100">{QUICK_EMOJIS.map(e => <button key={e} type="button" onClick={() => react(m, e)} className="text-lg hover:scale-125 transition cursor-pointer" aria-label={`Thả ${e}`}>{e}</button>)}</div>
-                                  <button type="button" role="menuitem" onClick={() => pinMsg(m)} className="w-full text-left px-3 py-1.5 text-[13px] hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><Pin className="w-4 h-4" />{m.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}</button>
-                                  {onCreateTask && canCreateTaskHere && m.content && !m.relatedEntity?.card && <button type="button" role="menuitem" onClick={() => { setCreateFrom(m); setMenuFor(null); }} data-testid="zalo-menu-createtask" className="w-full text-left px-3 py-1.5 text-[13px] bg-[#e8efff] text-[#0d47c9] font-bold hover:bg-[#d6e2ff] flex items-center gap-2 cursor-pointer"><ClipboardList className="w-4 h-4" />Tạo công việc từ tin nhắn</button>}
-                                  {workEntries.length > 0 && <button type="button" role="menuitem" onClick={() => { setSendWorkOpen(true); setMenuFor(null); }} data-testid="zalo-menu-sendwork" className="w-full text-left px-3 py-1.5 text-[13px] bg-[#e8efff] text-[#0d47c9] font-bold hover:bg-[#d6e2ff] flex items-center gap-2 cursor-pointer"><Paperclip className="w-4 h-4" />Gửi việc vào hội thoại</button>}
-                                  <button type="button" role="menuitem" onClick={() => copyMsg(m)} className="w-full text-left px-3 py-1.5 text-[13px] hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><Copy className="w-4 h-4" />Sao chép</button>
-                                  {mineMsg && !m.attachments?.length && <button type="button" role="menuitem" onClick={() => { setEditing({ id: m.id, text: m.content }); setText(m.content); setMenuFor(null); }} className="w-full text-left px-3 py-1.5 text-[13px] hover:bg-slate-50 flex items-center gap-2 cursor-pointer"><Edit3 className="w-4 h-4" />Chỉnh sửa</button>}
-                                  {mineMsg && <button type="button" role="menuitem" onClick={() => recall(m)} className="w-full text-left px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer"><Trash2 className="w-4 h-4" />Thu hồi</button>}
+                          <div data-testid="zalo-msgtools" className={`self-center flex gap-1 [@media(hover:none)]:hidden ${menuFor === m.id || reactFor === m.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'} ${mineMsg ? 'order-1' : ''}`}>
+                            <div className="relative" onMouseEnter={() => setReactFor(m.id)} onMouseLeave={() => setReactFor(null)}>
+                              <button type="button" title="Thả tim" aria-label="Thả tim" onClick={() => react(m, '❤️')} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><Smile className="w-3.5 h-3.5" /></button>
+                              {reactFor === m.id && (
+                                <div className={`absolute z-30 bottom-full pb-1 ${mineMsg ? 'right-0' : 'left-0'}`}>
+                                  <div className="flex gap-1 bg-white rounded-full shadow-xl border border-slate-200 px-2.5 py-1" data-testid="zalo-reactbar">{QUICK_EMOJIS.map(e => <button key={e} type="button" onClick={() => react(m, e)} className="text-lg hover:scale-125 transition cursor-pointer" aria-label={`Thả ${e}`}>{e}</button>)}</div>
                                 </div>)}
+                            </div>
+                            <button type="button" title="Trả lời" aria-label="Trả lời" onClick={() => startReply(m)} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><CornerUpLeft className="w-3.5 h-3.5" /></button>
+                            <button type="button" title="Chuyển tiếp" aria-label="Chuyển tiếp" onClick={() => { setForwardMsg(m); setFwdTargets([]); }} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><Forward className="w-3.5 h-3.5" /></button>
+                            <div className="relative" data-msg-popup>
+                              <button type="button" title="Thêm" aria-label="Thêm" onClick={e => { setCtxMenu(null); toggleMenu(e, m.id); }} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><MoreHorizontal className="w-3.5 h-3.5" /></button>
+                              {menuFor === m.id && (
+                                <div className={`absolute z-30 ${menuDown ? 'top-full mt-1' : 'bottom-full mb-1'} ${mineMsg ? 'right-0' : 'left-0'} bg-white rounded-xl shadow-xl border border-slate-200 py-1 w-56`} role="menu" data-testid="zalo-msgmenu">{menuBody(m, false)}</div>)}
                             </div>
                           </div>)}
                       </div>)}
@@ -966,7 +1050,7 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
                 <input ref={fileRef} type="file" multiple hidden onChange={e => onFiles(e, 'file')} data-testid="zalo-file-input" />
               </div>
               <div className="flex items-center gap-2 mx-3 mb-3 mt-1 pl-3 pr-1.5 border border-slate-200 focus-within:border-[#0d47c9] rounded-xl bg-white">
-                <input value={text} onChange={e => onTextChange(e.target.value)} onPaste={onPasteComposer} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !isImeComposing(e)) { e.preventDefault(); send(); } }}   /* đang ghép chữ tiếng Việt thì Enter chỉ chốt chữ, chưa gửi */
+                <input ref={composerRef} value={text} onChange={e => onTextChange(e.target.value)} onPaste={onPasteComposer} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !isImeComposing(e)) { e.preventDefault(); send(); } }}   /* đang ghép chữ tiếng Việt thì Enter chỉ chốt chữ, chưa gửi */
                   placeholder={`Nhập @, tin nhắn tới ${selected ? convName(selected) : pendingEmp?.name || ''}`} aria-label="Nhập tin nhắn" className="chat-plain-input flex-1 outline-none text-[14px] py-1.5" />
                 {text.trim() || attachments.length || uploading > 0 || editing
                   ? <button type="button" onClick={() => send()} disabled={sending || uploading > 0} aria-label="Gửi" style={{ color: '#ffffff' }} className="w-8 h-8 grid place-items-center rounded-lg bg-[#0d47c9] hover:bg-[#0a3aa8] cursor-pointer disabled:opacity-50"><Send className="w-4 h-4" /></button>
@@ -980,6 +1064,28 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
         {leftMode === 'chat' && isDesktop && infoOpen && selected && <div className="min-h-0">{infoPanel}</div>}
       </div>
       {leftMode === 'chat' && !isDesktop && infoOpen && selected && showChat && <div className="absolute inset-0 z-40 bg-white overflow-y-auto" data-testid="zalo-info-mobile">{infoPanel}</div>}
+
+      {/* Menu chuột phải (máy tính) — đặt theo con trỏ, tự lật lên / sang trái khi sát mép */}
+      {ctxMenu && ctxMsg && createPortal(
+        <div data-msg-popup data-testid="zalo-ctxmenu" role="menu" className="fixed z-[150] bg-white rounded-xl shadow-xl border border-slate-200 py-1 w-60 max-h-[90vh] overflow-y-auto text-slate-900"
+          style={{ left: Math.max(8, Math.min(ctxMenu.x, window.innerWidth - 248)), ...(ctxMenu.y > window.innerHeight / 2 ? { bottom: window.innerHeight - ctxMenu.y } : { top: ctxMenu.y }) }}>
+          {menuBody(ctxMsg, true)}
+        </div>, document.body)}
+      {/* Bảng thao tác khi nhấn giữ tin (điện thoại) — trượt từ dưới lên như Zalo */}
+      {sheetMsg && createPortal(
+        <div className="fixed inset-0 z-[150] bg-black/40 flex items-end justify-center text-slate-900" onClick={closeMenus} role="dialog" aria-label="Thao tác với tin nhắn" data-testid="zalo-msgsheet">
+          <div className="w-full max-w-md bg-white rounded-t-2xl px-3 pt-2.5 select-none" style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }} onClick={e => e.stopPropagation()}>
+            <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-2.5" />
+            <div className="bg-slate-100 rounded-xl px-3 py-2 text-[13px] text-slate-600 line-clamp-2 break-words"><b>{sheetMsg.senderName}:</b> {sheetMsg.content}</div>
+            <div className="flex justify-around py-2.5">{QUICK_EMOJIS.map(e => <button key={e} type="button" onClick={() => react(sheetMsg, e)} className="w-11 h-11 rounded-full text-2xl grid place-items-center active:bg-slate-100 cursor-pointer" aria-label={`Thả ${e}`}>{e}</button>)}</div>
+            <div className="grid grid-cols-4 gap-y-3 border-t border-slate-100 pt-3">
+              {actionsOf(sheetMsg, true).map(a => (
+                <button key={a.key} type="button" onClick={a.run} data-testid={`zalo-sheet-${a.key}`} className={`flex flex-col items-center gap-1 text-[11.5px] leading-tight text-center cursor-pointer ${a.strong ? 'text-[#0d47c9] font-bold' : a.danger ? 'text-rose-600' : 'text-slate-700'}`}>
+                  <span className={`w-12 h-12 rounded-2xl grid place-items-center ${a.strong ? 'bg-[#e8efff]' : a.danger ? 'bg-rose-50' : 'bg-slate-100'}`}><a.Icon className="w-5 h-5" /></span>{a.short}
+                </button>))}
+            </div>
+          </div>
+        </div>, document.body)}
 
       {sendWorkOpen && <SendWorkDialog entries={workEntries} onPick={sendWorkCard} onClose={() => setSendWorkOpen(false)} />}
       {createFrom && <CreateTaskDialog initialName={createFrom.content} employees={employees} me={me} projects={creatableProjects}

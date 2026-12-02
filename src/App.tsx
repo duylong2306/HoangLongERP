@@ -5255,6 +5255,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               }}
               onOpenWorkTask={(id) => { setDeepLinkTaskId(id); setActiveTab('tasks'); }}
               onCreateTask={handleAddTask}
+              onUpdateTask={handleUpdateTask}
               canOpenProject={canOpenProject}
               onOpenProject={openProjectFromChat}
               onExportProjectLog={exportProjectLog}

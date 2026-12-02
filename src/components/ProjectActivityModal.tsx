@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X, Download, Search } from 'lucide-react';
 import { markProjectSeen } from '../lib/projectEventReads';
 import { EVENT_TYPE_META, EVENT_PAGE_DAYS, loadProjectEventsPage, type EventFilters, type ProjectEventRow, type ProjectEventType } from '../lib/projectEvents';
+import { eventGroupKey, loadProjectProposals, loadProposalHistory, type TrackedProposal } from '../lib/proposalTracking';
+import ProposalTracker, { StageBadge, StageBar } from './ProposalTracker';
 import { ListSkeleton } from './Skeleton';
 import MiniLoader from './MiniLoader';
 
@@ -24,6 +26,9 @@ interface Props {
   viewerId?: string;
   /** Dùng cho kiểm thử: thay hàm tải trang */
   loader?: typeof loadProjectEventsPage;
+  /** Dùng cho kiểm thử: thay hàm tải đề xuất và diễn biến */
+  proposalLoader?: typeof loadProjectProposals;
+  historyLoader?: typeof loadProposalHistory;
 }
 
 /** Màu theo loại sự kiện — dùng chung với thẻ "Hôm nay" (ProjectTodayCard) để hai nơi luôn giống nhau */
@@ -39,6 +44,16 @@ export const TONE: Record<string, { dot: string; badge: string }> = {
 };
 const OBJ_LABEL: Record<string, string> = { project: 'Dự án', task: 'Công việc', mission: 'Nhiệm vụ', proposal: 'Đề xuất', payment: 'Phiếu chi', material: 'Vật tư' };
 
+// GOM NHẬT KÝ THEO ĐỀ XUẤT / ĐƠN HÀNG: nhiều hoạt động của cùng 1 đề xuất (tạo → duyệt → đặt hàng → nhận hàng…) gộp vào MỘT thẻ
+// đặt ở vị trí hoạt động mới nhất, đầu thẻ ghi đang đến bước nào, bấm mở xem lại toàn bộ diễn biến. Hoạt động khác giữ nguyên từng dòng.
+// Cách nhận ra sự kiện thuộc đề xuất nào: xem eventGroupKey (lib/proposalTracking).
+/** Tên thẻ gom khi không tìm thấy bản ghi đề xuất (đã xóa, hoặc chưa tải xong) */
+const groupTitle = (key: string) => (key.startsWith('adv:') ? 'Đề xuất thu chi' : key.startsWith('po:') ? 'Đơn hàng' : 'Đề xuất vật tư');
+/** Mã hiện trên đầu thẻ gom = phần sau tiền tố của khóa */
+const groupCode = (key: string) => key.slice(key.indexOf(':') + 1);
+/** Số thanh tiến trình tối đa trên 1 thẻ gom (mã dùng chung cho nhiều đề xuất thì phần còn lại xem ở "Theo đề xuất") */
+const MAX_BARS = 3;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const hhmm = (iso: string) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const dayKey = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -53,7 +68,7 @@ function dayLabel(key: string): string {
   return `${WEEK[date.getDay()]}, ${pad(d)}/${pad(m)}/${y}`;
 }
 
-export default function ProjectActivityModal({ projectId, projectName, taskId, taskName, onClose, onExport, onOpenTask, viewerId, loader = loadProjectEventsPage }: Props) {
+export default function ProjectActivityModal({ projectId, projectName, taskId, taskName, onClose, onExport, onOpenTask, viewerId, loader = loadProjectEventsPage, proposalLoader = loadProjectProposals, historyLoader = loadProposalHistory }: Props) {
   const [rows, setRows] = useState<ProjectEventRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
@@ -74,6 +89,28 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
   const boxRef = useRef<HTMLDivElement>(null);
   const busy = useRef(false); // chặn tải trùng khi cuộn liên tục
   const asked = useRef<string | undefined>(undefined); // mốc `before` đã xin rồi — không bao giờ xin lại cùng một trang (cuộn + tự lấp đầy có thể chạm nhau)
+  // 2 cách xem: theo thời gian, hoặc theo từng đề xuất (đang đến bước nào)
+  const [view, setView] = useState<'timeline' | 'proposals'>('timeline');
+  const [proposals, setProposals] = useState<TrackedProposal[] | null>(null);
+  const [proposalError, setProposalError] = useState('');
+
+  // Trạng thái đề xuất lấy từ bản ghi thật; có thay đổi ở bất kỳ đâu thì tải lại. Lỗi ở đây không ảnh hưởng dòng thời gian.
+  const loadProposals = useCallback(async () => {
+    try { setProposals(await proposalLoader(projectId, taskId)); setProposalError(''); }
+    catch { setProposalError('Không tải được danh sách đề xuất.'); }
+  }, [projectId, taskId, proposalLoader]);
+  useEffect(() => {
+    loadProposals();
+    const names = ['hl-project-events-updated', 'hl-material-proposals-updated', 'hl-purchase-orders-updated', 'hl-subcontractor-advances-updated'];
+    names.forEach(n => window.addEventListener(n, loadProposals));
+    return () => names.forEach(n => window.removeEventListener(n, loadProposals));
+  }, [loadProposals]);
+  const proposalsByGroup = useMemo(() => {
+    const m = new Map<string, TrackedProposal[]>();
+    (proposals || []).forEach(p => { const list = m.get(p.groupKey); if (list) list.push(p); else m.set(p.groupKey, [p]); });
+    return m;
+  }, [proposals]);
+  const openCount = (proposals || []).filter(p => p.state === 'open').length;
 
   useEffect(() => { const t = setTimeout(() => setQDebounced(q), 350); return () => clearTimeout(t); }, [q]);
   const filters = useMemo<EventFilters>(() => ({
@@ -128,12 +165,23 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
   useEffect(() => {
     const el = boxRef.current;
     if (el && hasMore && !loading && el.scrollHeight <= el.clientHeight + 4) loadMore();
-  }, [rows, hasMore, loading, loadMore]);
+  }, [rows, hasMore, loading, loadMore, view]);
 
   const shown = rows; // đã lọc ở máy chủ
   const groups = useMemo(() => {
-    const out: { key: string; items: ProjectEventRow[] }[] = [];
-    shown.forEach(r => { const k = dayKey(r.createdAt); const g = out[out.length - 1]; if (g && g.key === k) g.items.push(r); else out.push({ key: k, items: [r] }); });
+    // rows xếp mới → cũ nên phần tử đầu của mỗi đơn / đề xuất là hoạt động mới nhất; các hoạt động cũ hơn nằm trong `older`
+    // (tải thêm trang cũ thì chúng tự gộp vào đúng thẻ đã có)
+    const byObj = new Map<string, ProjectEventRow[]>();
+    shown.forEach(r => { const k = eventGroupKey(r); if (!k) return; const list = byObj.get(k); if (list) list.push(r); else byObj.set(k, [r]); });
+    const used = new Set<string>();
+    const out: { key: string; items: { ev: ProjectEventRow; objKey: string; older: ProjectEventRow[] }[] }[] = [];
+    shown.forEach(r => {
+      const objKey = eventGroupKey(r);
+      if (objKey) { if (used.has(objKey)) return; used.add(objKey); }
+      const item = { ev: r, objKey, older: objKey ? byObj.get(objKey)!.slice(1) : [] };
+      const k = dayKey(r.createdAt); const g = out[out.length - 1];
+      if (g && g.key === k) g.items.push(item); else out.push({ key: k, items: [item] });
+    });
     return out;
   }, [shown]);
 
@@ -143,6 +191,50 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
     onClose();
   };
   const doExport = async () => { if (!onExport || exporting) return; setExporting(true); try { await onExport(); } finally { setExporting(false); } };
+
+  const toggleOpen = (key: string) => setOpen(prev => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
+  /** Nội dung 1 hoạt động. hideObj: mã đơn đã ghi ở đầu thẻ gom; showDate: dòng diễn biến cũ cần ghi cả ngày;
+   *  compact: nằm trong thẻ đề xuất (thẻ đã có loại đối tượng và nút mở công việc nên không lặp lại). */
+  const renderEvent = (ev: ProjectEventRow, o: { hideObj?: boolean; showDate?: boolean; compact?: boolean } = {}) => {
+    const meta = EVENT_TYPE_META[ev.type]; const tone = TONE[meta.tone] || TONE.slate; const isOpen = open.has(ev.id);
+    return (
+      <div data-testid="activity-event">
+        <div className="text-[13.5px] leading-snug">
+          {ev.actorName && <b>{ev.actorName} </b>}{ev.text}
+          {!o.hideObj && ev.objName && (ev.taskId && !taskId
+            ? <button type="button" onClick={() => openTask(ev.taskId!, ev.missionId)} className="ml-1 text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-1.5 cursor-pointer">{ev.objName}</button>
+            : <span className="ml-1 text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-1.5">{ev.objName}</span>)}
+        </div>
+        {(ev.from || ev.to) && (
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+            {ev.from && <><s className="text-red-600">{ev.from}</s><span>→</span></>}<b className="text-emerald-700">{ev.to}</b>
+          </div>
+        )}
+        {ev.detail && (
+          <div className="mt-1">
+            <button type="button" onClick={() => toggleOpen(ev.id)}
+              className="text-[11.5px] font-bold text-slate-500 cursor-pointer">{isOpen ? 'Thu gọn ▲' : 'Xem chi tiết ▼'}</button>
+            {isOpen && <div className="mt-1 text-[12.5px] text-slate-600 whitespace-pre-line bg-slate-50 border border-slate-200 rounded-lg p-2">{ev.detail}</div>}
+          </div>
+        )}
+        {ev.attachments && (
+          // Ảnh/tệp đính kèm (báo cáo hoàn thành…): ảnh hiện thu nhỏ, bấm mở bản đầy đủ ở tab mới
+          <div className="mt-1.5 flex flex-wrap gap-1.5" data-testid="activity-attachments">
+            {ev.attachments.map((a, i) => (a.type === 'image' || a.type === 'camera'
+              ? <a key={a.id || i} href={a.url} target="_blank" rel="noreferrer" title={a.name}><img src={a.url} alt={a.name || 'Ảnh'} loading="lazy" className="w-16 h-16 object-cover rounded-lg border border-slate-200" /></a>
+              : <a key={a.id || i} href={a.url} target="_blank" rel="noreferrer" className="text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-2 py-1 max-w-[220px] truncate">📎 {a.name || 'Tệp đính kèm'}</a>))}
+          </div>
+        )}
+        <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1 items-center text-[11px] text-slate-500">
+          <span className={`font-bold border rounded-full px-2 ${tone.badge}`}>{meta.label}</span>
+          <span>{o.showDate ? `${dayLabel(dayKey(ev.createdAt))} · ` : ''}{hhmm(ev.createdAt)}</span>
+          {!o.compact && ev.objKind && <span>{OBJ_LABEL[ev.objKind] || ''}</span>}
+          {/* Lối tắt về công việc / nhiệm vụ của sự kiện (không hiện khi đang xem lịch sử của chính công việc đó) */}
+          {!o.compact && ev.taskId && !taskId && <button type="button" onClick={() => openTask(ev.taskId!, ev.missionId)} className="font-bold text-blue-700 cursor-pointer" data-testid="activity-open-task">Mở {ev.objKind === 'mission' ? 'nhiệm vụ' : 'công việc'} ›</button>}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-[200] bg-black/50 flex justify-end" data-testid="activity-modal" onClick={onClose}>
@@ -164,6 +256,21 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
           <button type="button" onClick={onClose} aria-label="Đóng" className="shrink-0 p-1.5 rounded-lg cursor-pointer" style={{ color: '#ffffff' }}><X className="w-5 h-5" /></button>
         </div>
 
+        {/* Chuyển cách xem */}
+        <div className="shrink-0 flex gap-1 px-3 pt-2 bg-white" role="tablist">
+          {([['timeline', 'Dòng thời gian'], ['proposals', 'Theo đề xuất']] as const).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)} data-testid={`activity-view-${k}`}
+              className={`flex-1 py-2 text-[12.5px] font-extrabold border-b-2 cursor-pointer ${view === k ? 'border-[#0d47c9] text-[#0d47c9]' : 'border-transparent text-slate-500'}`}>
+              {label}{k === 'proposals' && openCount > 0 && <span className="ml-1.5 text-[11px] bg-[#e8efff] text-[#0d47c9] rounded-full px-1.5" data-testid="activity-open-count">{openCount} đang xử lý</span>}
+            </button>
+          ))}
+        </div>
+
+        {view === 'proposals' ? (
+          <ProposalTracker proposals={proposals} error={proposalError} onRetry={loadProposals}
+            loadHistory={p => historyLoader(projectId, p)} renderEvent={ev => renderEvent(ev, { hideObj: true, showDate: true, compact: true })}
+            onOpenTask={taskId ? undefined : id => openTask(id)} />
+        ) : (<>
         {/* Bộ lọc (áp dụng trên toàn bộ lịch sử) */}
         <div className="shrink-0 px-3 py-2 bg-slate-50 border-b border-slate-200 space-y-2" data-testid="activity-filters">
           <div className="flex gap-2">
@@ -184,7 +291,7 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
             </select>
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-0.5" data-testid="activity-kinds">
-            {([['', 'Mọi đối tượng'], ...(taskId ? [] : [['project', 'Dự án'], ['task', 'Công việc'], ['mission', 'Nhiệm vụ'], ['proposal', 'Đề xuất']]), ...(taskId ? [['mission', 'Nhiệm vụ'], ['proposal', 'Đề xuất']] : [])] as [string, string][]).map(([k, label]) => (
+            {([['', 'Mọi đối tượng'], ...(taskId ? [] : [['project', 'Dự án'], ['task', 'Công việc'], ['mission', 'Nhiệm vụ'], ['proposal', 'Đề xuất'], ['material', 'Đơn hàng, vật tư']]), ...(taskId ? [['mission', 'Nhiệm vụ'], ['proposal', 'Đề xuất'], ['material', 'Đơn hàng, vật tư']] : [])] as [string, string][]).map(([k, label]) => (
               <button key={k || 'all'} type="button" onClick={() => setKind(k)}
                 className={`shrink-0 text-[11.5px] font-bold rounded-full px-3 py-1 border cursor-pointer ${kind === k ? 'bg-slate-800 border-slate-800' : 'bg-white border-slate-200 text-slate-600'}`}
                 style={kind === k ? { color: '#ffffff' } : undefined}>{label}</button>
@@ -215,44 +322,45 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
                 {dayLabel(g.key)}<span className="flex-1 h-px bg-slate-200" />
               </div>
               <div className="ml-3 border-l-2 border-slate-200 pl-5">
-                {g.items.map(ev => {
-                  const meta = EVENT_TYPE_META[ev.type]; const tone = TONE[meta.tone] || TONE.slate; const isOpen = open.has(ev.id);
+                {g.items.map(({ ev, objKey, older }) => {
+                  const meta = EVENT_TYPE_META[ev.type]; const tone = TONE[meta.tone] || TONE.slate;
+                  const records = objKey ? proposalsByGroup.get(objKey) || [] : [];
+                  // Thẻ gom khi có nhiều hoạt động, hoặc khi biết đề xuất đang ở bước nào (dù mới có 1 hoạt động)
+                  const grouped = older.length > 0 || records.length > 0; const historyOpen = open.has(objKey);
                   return (
-                    <div key={ev.id} className="relative py-2 px-2 rounded-xl hover:bg-slate-50" data-testid="activity-event">
-                      <span className={`absolute -left-[33px] top-2.5 w-6 h-6 rounded-full border-2 grid place-items-center text-[11px] ${tone.dot}`}>{meta.icon}</span>
-                      <div className="text-[13.5px] leading-snug">
-                        {ev.actorName && <b>{ev.actorName} </b>}{ev.text}
-                        {ev.objName && (ev.taskId && !taskId
-                          ? <button type="button" onClick={() => openTask(ev.taskId!, ev.missionId)} className="ml-1 text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-1.5 cursor-pointer">{ev.objName}</button>
-                          : <span className="ml-1 text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-1.5">{ev.objName}</span>)}
-                      </div>
-                      {(ev.from || ev.to) && (
-                        <div className="mt-1 inline-flex items-center gap-1.5 text-[12.5px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
-                          {ev.from && <><s className="text-red-600">{ev.from}</s><span>→</span></>}<b className="text-emerald-700">{ev.to}</b>
+                    <div key={objKey || ev.id} className={`relative py-2 px-2 rounded-xl ${grouped ? 'my-1.5 border border-slate-200 bg-white' : 'hover:bg-slate-50'}`} data-testid={grouped ? 'activity-group' : undefined}>
+                      <span className={`absolute -left-[33px] top-2.5 w-6 h-6 rounded-full border-2 grid place-items-center text-[11px] ${tone.dot} ${grouped ? '-ml-px' : ''}`}>{meta.icon}</span>
+                      {grouped && (
+                        <div className="pb-1.5 mb-1.5 border-b border-slate-100 space-y-1.5" data-testid="activity-group-head">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-[12px] font-extrabold text-slate-800 shrink-0">{records[0]?.title || groupTitle(objKey)}</span>
+                            <span className="text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-1.5 truncate">{groupCode(objKey)}</span>
+                            {older.length > 0 && <span className="ml-auto shrink-0 text-[11px] font-bold text-slate-500 bg-slate-100 rounded-full px-2">{older.length + 1} cập nhật</span>}
+                          </div>
+                          {/* Đề xuất đang đến bước nào (nhiều đề xuất chung mã → mỗi cái 1 dòng) */}
+                          {records.slice(0, MAX_BARS).map(p => (
+                            <div key={p.key} data-testid="activity-group-stage">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="min-w-0 truncate text-[11.5px] text-slate-500">{records.length > 1 ? `${p.code} · ${p.summary}` : p.waiting}</span>
+                                <span className="ml-auto" /><StageBadge p={p} />
+                              </div>
+                              <StageBar p={p} />
+                            </div>
+                          ))}
+                          {records.length > MAX_BARS && <button type="button" onClick={() => setView('proposals')} className="text-[11.5px] font-bold text-blue-700 cursor-pointer">Còn {records.length - MAX_BARS} đề xuất cùng mã, xem ở Theo đề xuất ›</button>}
                         </div>
                       )}
-                      {ev.detail && (
-                        <div className="mt-1">
-                          <button type="button" onClick={() => setOpen(prev => { const n = new Set(prev); n.has(ev.id) ? n.delete(ev.id) : n.add(ev.id); return n; })}
-                            className="text-[11.5px] font-bold text-slate-500 cursor-pointer">{isOpen ? 'Thu gọn ▲' : 'Xem chi tiết ▼'}</button>
-                          {isOpen && <div className="mt-1 text-[12.5px] text-slate-600 whitespace-pre-line bg-slate-50 border border-slate-200 rounded-lg p-2">{ev.detail}</div>}
+                      {renderEvent(ev, { hideObj: grouped })}
+                      {older.length > 0 && (
+                        <div className="mt-1.5">
+                          <button type="button" onClick={() => toggleOpen(objKey)} aria-expanded={historyOpen} data-testid="activity-group-toggle" className="text-[12px] font-bold text-blue-700 cursor-pointer">
+                            {historyOpen ? 'Thu gọn diễn biến ▲' : `Xem ${older.length} cập nhật trước ▼`}</button>
+                          {historyOpen && (
+                            <div className="mt-1 pl-3 border-l-2 border-slate-200">
+                              {older.map(o => <div key={o.id} className="py-1.5 border-t border-slate-100 first:border-t-0">{renderEvent(o, { hideObj: true, showDate: true })}</div>)}
+                            </div>)}
                         </div>
                       )}
-                      {ev.attachments && (
-                        // Ảnh/tệp đính kèm (báo cáo hoàn thành…): ảnh hiện thu nhỏ, bấm mở bản đầy đủ ở tab mới
-                        <div className="mt-1.5 flex flex-wrap gap-1.5" data-testid="activity-attachments">
-                          {ev.attachments.map((a, i) => (a.type === 'image' || a.type === 'camera'
-                            ? <a key={a.id || i} href={a.url} target="_blank" rel="noreferrer" title={a.name}><img src={a.url} alt={a.name || 'Ảnh'} loading="lazy" className="w-16 h-16 object-cover rounded-lg border border-slate-200" /></a>
-                            : <a key={a.id || i} href={a.url} target="_blank" rel="noreferrer" className="text-[11.5px] font-bold text-blue-700 bg-blue-50 rounded px-2 py-1 max-w-[220px] truncate">📎 {a.name || 'Tệp đính kèm'}</a>))}
-                        </div>
-                      )}
-                      <div className="mt-1 flex gap-2 items-center text-[11px] text-slate-500">
-                        <span className={`font-bold border rounded-full px-2 ${tone.badge}`}>{meta.label}</span>
-                        <span>{hhmm(ev.createdAt)}</span>
-                        {ev.objKind && <span>{OBJ_LABEL[ev.objKind] || ''}</span>}
-                        {/* Lối tắt về công việc / nhiệm vụ của sự kiện (không hiện khi đang xem lịch sử của chính công việc đó) */}
-                        {ev.taskId && !taskId && <button type="button" onClick={() => openTask(ev.taskId!, ev.missionId)} className="font-bold text-blue-700 cursor-pointer" data-testid="activity-open-task">Mở {ev.objKind === 'mission' ? 'nhiệm vụ' : 'công việc'} ›</button>}
-                      </div>
                     </div>
                   );
                 })}
@@ -269,6 +377,7 @@ export default function ProjectActivityModal({ projectId, projectName, taskId, t
           )}
           {!loading && !hasMore && rows.length > 0 && <div className="text-center text-[11.5px] text-slate-400 py-3">— Đã hiện toàn bộ lịch sử —</div>}
         </div>
+        </>)}
       </div>
     </div>
   );
