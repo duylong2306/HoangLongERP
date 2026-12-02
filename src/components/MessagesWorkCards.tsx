@@ -86,8 +86,8 @@ function MissionBlock({ task, employees, onAdd }: { task: Task; employees: Emplo
             const st = MISSION_STATUS[m.status] || MISSION_STATUS.todo;
             const owner = nameOf(m.mainAssigneeId);
             return (
-              <div key={m.id} className="flex items-center gap-2 py-1.5 border-t border-slate-100 first:border-t-0" data-testid="mission-row">
-                <span className={`flex-1 min-w-0 text-[12.5px] break-words ${m.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-800'}`}>{m.name}</span>
+              <div key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 border-t border-slate-100 first:border-t-0" data-testid="mission-row">
+                <span className={`flex-1 min-w-[8rem] text-[12.5px] break-words ${m.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-800'}`}>{m.name}</span>
                 <span className="w-6 h-6 rounded-full bg-[#e8efff] text-[#0d47c9] text-[9.5px] font-bold grid place-items-center shrink-0" title={owner || 'Chưa có người phụ trách'}>{initials(owner)}</span>
                 <span className="text-[11px] text-slate-500 shrink-0">{dmy(m.deadline)}</span>
                 <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.cls}`}>{st.label}</span>
