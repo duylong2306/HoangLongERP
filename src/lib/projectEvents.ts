@@ -191,7 +191,8 @@ export interface EventFilters {
 }
 
 /** Làm sạch từ khóa để ghép vào bộ lọc PostgREST .or(...) (bỏ dấu phẩy, ngoặc, % _ — các ký tự đặc biệt của cú pháp) */
-export const cleanSearch = (q: string) => q.replace(/[,()%_*\\]/g, ' ').replace(/\s+/g, ' ').trim();
+// Giữ dấu gạch dưới "_": mã đề xuất / dự án hay có (DX-DA_SCKV1_57…); trong ilike nó chỉ là "1 ký tự bất kỳ" nên vẫn khớp đúng ký tự "_", không làm hỏng cú pháp.
+export const cleanSearch = (q: string) => q.replace(/[,()%*\\]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export async function loadProjectEventsPage(projectId: string, opts: { taskId?: string; before?: string; filters?: EventFilters } = {}): Promise<LoadEventsPage> {
   try {

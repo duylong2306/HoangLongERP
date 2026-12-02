@@ -161,7 +161,8 @@ describe('tải theo cụm 3 ngày', () => {
     expect(r).toMatchObject({ ok: false, notEnabled: true, rows: [], hasMore: false });
   });
   it('làm sạch từ khóa tìm kiếm (không để ký tự đặc biệt phá bộ lọc)', () => {
-    expect(cleanSearch('a,b(c)%_*')).toBe('a b c');
+    expect(cleanSearch('a,b(c)%*')).toBe('a b c');
+    expect(cleanSearch('DX-DA_SCKV1THA_57-20261130')).toBe('DX-DA_SCKV1THA_57-20261130');   // mã có gạch dưới không bị cắt rời
   });
 });
 
