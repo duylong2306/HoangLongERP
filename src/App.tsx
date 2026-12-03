@@ -212,6 +212,13 @@ const getEmployeePermissionGroupName = (emp: any): string => {
  * @param emp Nhân viên hiện tại
  * @returns Mảng các tab code được phép (view = true trên bất kỳ group nào)
  */
+// ─── Phòng Tổng Hợp: ánh xạ tab con ↔ tab App ↔ mã phân quyền (RolesTab) ───
+type DirectorSub = 'projects' | 'hr' | 'accounting' | 'warehouse' | 'subcontractor' | 'summary';
+const DIRECTOR_SUBS: DirectorSub[] = ['summary', 'projects', 'hr', 'accounting', 'warehouse', 'subcontractor'];
+const DIRECTOR_TAB_OF: Record<DirectorSub, string> = { summary: 'director-summary', projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor' };
+// Mã quyền của từng tab ("Tổng Hợp" dùng lại mã director_dashboard có sẵn nên nhóm đã tick từ trước vẫn xem được)
+const DIRECTOR_CODE_OF_TAB: Record<string, string> = { 'director-summary': 'director_dashboard', 'director-projects': 'director_projects', 'director-hr': 'director_hr', 'director-finance': 'director_finance', 'director-warehouse': 'director_warehouse', 'director-subcontractor': 'director_subcontractor' };
+
 const getAllowedTabsFromRoleGroups = (emp: Employee | null): string[] => {
   if (!emp) return [];
   try {
@@ -3461,9 +3468,12 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     // Giám đốc luôn giữ quyền Cài đặt hệ thống để không tự khóa mình ra ngoài
     if (isAdminGroup && (tab === 'settings' || tab === 'settings-accounts' || tab === 'settings-roles' || tab === 'display-settings')) return true;
 
-    // Các tab thuộc phòng giám đốc chỉ có Giám đốc được xem
+    // Các tab của Phòng Tổng Hợp: Giám đốc/admin luôn xem được; người khác theo quyền Xem của nhóm vai trò.
+    // Dùng hasModulePermission (quyền riêng của tab thắng quyền menu cha; chưa cấu hình riêng thì kế thừa cha).
     if (tab.startsWith('director-') && tab !== 'director-office' && tab !== 'director-dashboard') {
-      return isAdminGroup;
+      if (isAdminGroup) return true;
+      const code = DIRECTOR_CODE_OF_TAB[tab];
+      return !!code && hasModulePermission(currentUser.id, code, 'view');
     }
 
     return allowedSet.has(tab);
@@ -3621,9 +3631,12 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       if (kids.length > 0) out.push({ id, label, icon, children: kids, active: kids.some(k => k.active) });
     };
     // Giám đốc: 1 mục, mở bảng điều hành theo phòng ban đang chọn (đúng như menu cũ)
-    if (isRoleAdmin(currentUser.id)) {
-      const subTabMap: Record<string, string> = { projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor', summary: 'director-summary' };
-      add('director', 'Phòng Giám Đốc', <BarChart3 className="lx-i" />, [leaf('director-dash', 'Dashboard Tổng Hợp', activeTab.startsWith('director-'), () => setActiveTab(subTabMap[directorSubDept] || 'director-summary'))]);
+    // Đổi tên "Phòng Giám Đốc" → "Phòng Tổng Hợp": admin phân quyền xem từng tab tổng hợp theo nhóm vai trò (Phân Quyền Và Vai Trò).
+    // Menu hiện khi người dùng xem được ÍT NHẤT 1 tab; bấm vào mở tab đang chọn nếu được phép, không thì tab được phép đầu tiên.
+    const allowedDirSubs = DIRECTOR_SUBS.filter(s => isAccessible(DIRECTOR_TAB_OF[s]));
+    if (allowedDirSubs.length > 0) {
+      const target = allowedDirSubs.includes(directorSubDept) ? directorSubDept : allowedDirSubs[0];
+      add('director', 'Phòng Tổng Hợp', <BarChart3 className="lx-i" />, [leaf('director-dash', 'Dashboard Tổng Hợp', activeTab.startsWith('director-'), () => setActiveTab(DIRECTOR_TAB_OF[target]))]);
     }
     if (isAccessible('projects-construction') || isAccessible('projects-furniture') || isAccessible('projects-mechanical')) {
       add('projects', 'Phòng Dự Án', <Folder className="lx-i" />, [
@@ -3772,7 +3785,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'employees' && (hrSubTab === 'hr_data' ? 'Dữ Liệu Nhân Sự' : 'Danh Sách Nhân Sự')}
               {activeTab === 'settings' && '⚙️ Cấu Hình Hệ Thống'}
               {activeTab === 'messages' && '💬 Tin Nhắn'}
-              {activeTab.startsWith('director-') && '🛡️ PHÒNG GIÁM ĐỐC - BẢNG ĐIỀU HÀNH TỔNG HỢP'}
+              {activeTab.startsWith('director-') && '🛡️ PHÒNG TỔNG HỢP - BẢNG ĐIỀU HÀNH TỔNG HỢP'}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -5211,6 +5224,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               customers={customers}
               currentUser={currentUser}
               activeSubDepartment={directorSubDept}
+              canViewSub={(sub) => isAccessible(DIRECTOR_TAB_OF[sub])}
               onChangeSubDepartment={(sub) => {
                 setDirectorSubDept(sub);
                 const tabMap: Record<string, string> = {

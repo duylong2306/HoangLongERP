@@ -902,7 +902,7 @@ export function isUserInAnyRoleGroup(empId: string | undefined, groupIds: string
  * Ánh xạ parent-child cho module permissions
  */
 const MODULE_PARENT_CHILDREN: Record<string, string[]> = {
-  director_office: ['director_dashboard'],
+  director_office: ['director_dashboard', 'director_projects', 'director_hr', 'director_finance', 'director_warehouse', 'director_subcontractor'],
   project_office: ['projects_construction', 'projects_furniture', 'projects_mechanical'],
   hr_office: ['employees', 'hr_data'],
   accounting_office: ['finance', 'finance_data'],

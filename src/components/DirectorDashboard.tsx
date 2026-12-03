@@ -25,6 +25,8 @@ interface DirectorDashboardProps {
   currentUser: Employee;
   activeSubDepartment: SubDept;
   onChangeSubDepartment: (sub: SubDept) => void;
+  /** Phân quyền xem từng tab tổng hợp theo nhóm vai trò: tab không được xem thì ẩn khỏi thanh chuyển. Không truyền = xem hết */
+  canViewSub?: (sub: SubDept) => boolean;
   onNavigateTab: (tabId: string) => void;
   onUpdateTask?: (id: string, updates: Partial<Task>) => void;
   onApprovePayment?: (id: string, status: 'approved' | 'rejected') => void;
@@ -42,7 +44,7 @@ const NAV_TABS = [
 
 export default function DirectorDashboard({
   projects: rawProjects = [], tasks = [], receipts = [], payments = [], employees = [], customers = [],
-  activeSubDepartment, onChangeSubDepartment, onNavigateTab,
+  activeSubDepartment, onChangeSubDepartment, onNavigateTab, canViewSub,
 }: DirectorDashboardProps) {
   // Giá trị hợp đồng của công trình: cộng các hợp đồng ĐÃ DUYỆT (cùng cách tính với Kế toán và bảng Kanban dự án), thay cho trường
   // project.contractValue lưu cứng — trường này không được cập nhật khi duyệt hợp đồng nên Phòng Giám Đốc từng hiện 0 dù Kế toán đã thấy.
@@ -61,7 +63,7 @@ export default function DirectorDashboard({
   return (
     <div className="space-y-4" id="director_office_dashboard">
       <div className="flex flex-wrap gap-2 p-1 bg-white border border-slate-200 rounded-xl" role="tablist" aria-label="Phòng ban">
-        {NAV_TABS.map(tab => {
+        {NAV_TABS.filter(tab => !canViewSub || canViewSub(tab.id)).map(tab => {
           const Icon = tab.icon;
           const isActive = activeSubDepartment === tab.id;
           return (

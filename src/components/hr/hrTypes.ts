@@ -28,7 +28,8 @@ export interface Role {
  * không tồn tại (VD: 'tasks', 'reports'). Nếu thêm/bớt phân hệ trong RolesTab.tsx, hãy cập nhật cả ở đây.
  */
 export const ERP_MODULE_CODES: string[] = [
-  'director_office', 'director_dashboard',
+  // Phòng Tổng Hợp: director_dashboard = tab "Tổng Hợp"; 5 mã còn lại = các tab phòng ban (cho phép phân quyền xem riêng từng tab)
+  'director_office', 'director_dashboard', 'director_projects', 'director_hr', 'director_finance', 'director_warehouse', 'director_subcontractor',
   'project_office', 'projects_construction', 'projects_furniture', 'projects_mechanical',
   'hr_office', 'employees', 'hr_data',
   'accounting_office', 'finance', 'finance_data',

@@ -580,7 +580,7 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
 
   const handleSyncSystemModules = () => {
     const allModulesList = [
-      'director_office', 'director_dashboard',
+      'director_office', 'director_dashboard', 'director_projects', 'director_hr', 'director_finance', 'director_warehouse', 'director_subcontractor',
       'project_office', 'projects_construction', 'projects_furniture', 'projects_mechanical', 'tasks',
       'hr_office', 'employees', 'hr_data',
       'accounting_office', 'finance', 'finance_data',
@@ -606,7 +606,7 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
           return;
         }
 
-        if (code === 'director_office' || code === 'director_dashboard') {
+        if (code.startsWith('director_')) {
           const base = r.permissions['settings'] || r.permissions['reports'] || { view: false };
           if (base.view) newPerms[code] = { view: true, create: isDirectorOrAdmin, edit: isDirectorOrAdmin, delete: isDirectorOrAdmin };
         }

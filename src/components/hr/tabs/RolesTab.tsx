@@ -738,7 +738,7 @@ export default function RolesTab(props: RolesTabProps) {
 
         // Ánh xạ cha-con cho logic "chọn cha tự động chọn hết con"
         const parentChildrenMap: Record<string, string[]> = {
-          director_office: ['director_dashboard'],
+          director_office: ['director_dashboard', 'director_projects', 'director_hr', 'director_finance', 'director_warehouse', 'director_subcontractor'],
           project_office: ['projects_construction', 'projects_furniture', 'projects_mechanical'],
           hr_office: ['employees', 'hr_data'],
           accounting_office: ['finance', 'finance_data'],
@@ -750,11 +750,16 @@ export default function RolesTab(props: RolesTabProps) {
 
         const groupedModules = [
           {
-            department: 'PHÒNG GIÁM ĐỐC',
+            department: 'PHÒNG TỔNG HỢP',
             color: 'border-[#bcd0ff] text-[#0d47c9] bg-[#e8efff]',
             modules: [
-              { code: 'director_office', name: 'Menu Cha: Phòng Giám Đốc', desc: 'Phòng Giám Đốc - Dashboard Tổng Hợp' },
-              { code: 'director_dashboard', name: '↳ Dashboard Tổng Hợp', desc: 'Bảng điều hành tổng hợp các chỉ số doanh nghiệp' }
+              { code: 'director_office', name: 'Menu Cha: Phòng Tổng Hợp', desc: 'Bảng điều hành tổng hợp — tick cha để xem tất cả các tab bên dưới' },
+              { code: 'director_dashboard', name: '↳ Tổng Hợp', desc: 'Bảng điều hành tổng hợp các chỉ số doanh nghiệp' },
+              { code: 'director_projects', name: '↳ Tổng hợp Phòng Dự Án', desc: 'Tổng hợp công trình, tiến độ, doanh thu theo dự án' },
+              { code: 'director_hr', name: '↳ Tổng hợp Phòng Nhân Sự', desc: 'Tổng hợp nhân sự, chấm công' },
+              { code: 'director_finance', name: '↳ Tổng hợp Phòng Kế Toán', desc: 'Tổng hợp thu chi, công nợ' },
+              { code: 'director_warehouse', name: '↳ Tổng hợp Kho & Vật Tư', desc: 'Tổng hợp tồn kho, vật tư' },
+              { code: 'director_subcontractor', name: '↳ Tổng hợp Nhà Thầu Phụ', desc: 'Tổng hợp công nợ, hợp đồng thầu phụ' }
             ]
           },
           {
