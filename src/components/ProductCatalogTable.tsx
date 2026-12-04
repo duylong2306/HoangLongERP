@@ -950,7 +950,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               setSelectedCategory(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-white text-xs font-bold text-slate-800 border border-slate-200 rounded-lg px-3 py-1.5 outline-none cursor-pointer focus:border-orange-500 transition-colors"
+            className="bg-white text-xs font-bold text-slate-800 border border-slate-200 rounded-lg px-3 py-1.5 outline-none cursor-pointer focus:border-[#0d47c9] transition-colors"
           >
             {uniqueCategories.map(cat => (
               <option key={cat} value={cat} className="bg-white text-slate-800">
@@ -970,7 +970,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-transparent text-xs font-extrabold text-orange-600 outline-none cursor-pointer"
+              className="bg-transparent text-xs font-extrabold text-[#0d47c9] outline-none cursor-pointer"
             >
               <option value={5} className="bg-white text-slate-800">5 dòng</option>
               <option value={10} className="bg-white text-slate-800">10 dòng</option>
@@ -982,7 +982,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
 
           <button
             onClick={handleOpenAdd}
-            className="flex items-center gap-1 bg-orange-600 hover:bg-orange-550 text-white font-extrabold text-xs px-3.5 py-2 rounded-lg transition-all shadow hover:shadow-orange-600/10 active:scale-[0.98]"
+            className="flex items-center gap-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs px-3.5 py-2 rounded-lg transition-all shadow hover:shadow-[#0d47c9]/10 active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Thêm sản phẩm</span>
@@ -1000,7 +1000,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isImporting}
-            className="flex items-center gap-1 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs px-3 py-2 rounded-lg transition-all shadow hover:shadow-amber-600/10 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs px-3 py-2 rounded-lg transition-all shadow hover:shadow-[#0d47c9]/10 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             title="Nhập Excel danh mục sản phẩm"
           >
             <Upload className="w-3.5 h-3.5" />
@@ -1045,14 +1045,14 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       className={`border-b border-slate-200 hover:bg-slate-100/40 transition-colors ${rowBgClass}`}
                     >
                       {/* ID - Mã SP */}
-                      <td className="px-3 py-3 font-mono font-bold text-orange-600 text-[11px] border-r border-slate-100">{p.id}</td>
+                      <td className="px-3 py-3 font-mono font-bold text-[#0d47c9] text-[11px] border-r border-slate-100">{p.id}</td>
 
                       {/* Lĩnh vực */}
                       <td className="px-3 py-3 font-semibold text-slate-700">{p.linhVuc}</td>
                       
                       {/* Danh mục */}
                       <td className="px-3 py-3">
-                        <span className="bg-orange-50 font-extrabold text-orange-700 text-[9.5px] px-2 py-0.5 rounded border border-orange-200">
+                        <span className="bg-[#e8efff] font-extrabold text-[#0a3aa8] text-[9.5px] px-2 py-0.5 rounded border border-[#bcd0ff]">
                           {p.danhMuc}
                         </span>
                       </td>
@@ -1072,7 +1072,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                     <button
                                       key={m.id}
                                       onClick={() => handleOpenMaterialManager(p, m)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-extrabold transition-all duration-150 cursor-pointer shadow-sm text-sky-850 bg-sky-50 hover:bg-sky-100 border-sky-200/85 max-w-[240px] text-left leading-normal"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[10px] font-extrabold transition-all duration-150 cursor-pointer shadow-sm text-[#0a3aa8] bg-[#e8efff] hover:bg-[#d6e2ff] border-[#bcd0ff] max-w-[240px] text-left leading-normal"
                                       title={m.ghiChu || `Chất liệu ${m.tenChatLieu}. Nhấn để nhanh chóng sửa.`}
                                     >
                                       <span>{m.tenChatLieu}</span>
@@ -1085,7 +1085,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                               
                               <button
                                 onClick={() => handleOpenMaterialManager(p, null)}
-                                className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-lg border border-dashed border-orange-300 bg-orange-50/50 hover:bg-orange-50 text-orange-750 text-[10px] font-extrabold cursor-pointer transition-colors"
+                                className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-lg border border-dashed border-[#bcd0ff] bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] text-[10px] font-extrabold cursor-pointer transition-colors"
                               >
                                 <span>+ Thêm chất liệu</span>
                               </button>
@@ -1107,8 +1107,8 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                 productPrices.map(pr => {
                                   let badgeClass = "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300";
                                   if (pr.tenGia === "Thái Lan") badgeClass = "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200";
-                                  else if (pr.tenGia === "An Cường") badgeClass = "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200";
-                                  else if (pr.tenGia === "Plywood") badgeClass = "bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200";
+                                  else if (pr.tenGia === "An Cường") badgeClass = "bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] border-[#bcd0ff]";
+                                  else if (pr.tenGia === "Plywood") badgeClass = "bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] border-[#bcd0ff]";
                                   
                                   return (
                                     <button
@@ -1128,7 +1128,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                               
                               <button
                                 onClick={() => handleOpenPriceManager(p, null)}
-                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded border border-dashed border-orange-300 bg-orange-50/50 hover:bg-orange-50 text-orange-700 text-[10px] font-extrabold cursor-pointer transition-colors animate-pulse"
+                                className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded border border-dashed border-[#bcd0ff] bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] text-[10px] font-extrabold cursor-pointer transition-colors animate-pulse"
                               >
                                 <span>+ Thêm</span>
                               </button>
@@ -1160,7 +1160,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                           <div className="flex items-center justify-center gap-2">
                             <button
                               onClick={() => handleOpenEdit(p)}
-                              className="p-1 text-slate-500 hover:text-orange-600 hover:bg-slate-100 rounded transition-all cursor-pointer"
+                              className="p-1 text-slate-500 hover:text-[#0a3aa8] hover:bg-slate-100 rounded transition-all cursor-pointer"
                               title="Sửa thông tin"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -1199,7 +1199,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </span>{' '}
               trong tổng số <span className="font-bold text-slate-900">{totalItems}</span> sản phẩm 
               {selectedCategory !== 'all' && (
-                <span> thuộc <span className="text-orange-600 font-bold">{selectedCategory}</span></span>
+                <span> thuộc <span className="text-[#0d47c9] font-bold">{selectedCategory}</span></span>
               )}
             </div>
 
@@ -1229,7 +1229,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                         onClick={() => setCurrentPage(pageNum)}
                         className={`w-6 h-6 text-center text-[10.5px] font-bold rounded transition cursor-pointer ${
                           activePage === pageNum
-                            ? 'bg-orange-600 text-white font-black border border-orange-600 shadow-sm'
+                            ? 'bg-[#0d47c9] text-white font-black border border-[#0d47c9] shadow-sm'
                             : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                         }`}
                       >
@@ -1270,7 +1270,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
             {/* Modal Header */}
             <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0d47c9] animate-pulse"></span>
                 <h3 className="font-extrabold text-slate-800 text-sm tracking-wide uppercase">
                   {modalMode === 'add' ? '✨ Thêm Sản Phẩm Nội Thất Mới' : '⚙️ Cập Nhật Sản Phẩm Nội Thất'}
                 </h3>
@@ -1288,10 +1288,10 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               
               {/* Product Code if editing */}
               {modalMode === 'edit' && (
-                <div className="bg-amber-50/50 p-2.5 rounded-lg border border-amber-200/60 mb-1 flex items-center gap-1.5 font-mono text-[10px]">
-                  <Info className="w-3.5 h-3.5 text-orange-600 mr-0.5" />
+                <div className="bg-[#e8efff] p-2.5 rounded-lg border border-[#bcd0ff] mb-1 flex items-center gap-1.5 font-mono text-[10px]">
+                  <Info className="w-3.5 h-3.5 text-[#0d47c9] mr-0.5" />
                   <span className="text-slate-600">Đang hiệu chỉnh hóa sản phẩm:</span>
-                  <span className="font-extrabold text-orange-600 text-xs">{currentEditingId}</span>
+                  <span className="font-extrabold text-[#0d47c9] text-xs">{currentEditingId}</span>
                 </div>
               )}
  
@@ -1302,7 +1302,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                   <select
                     value={fLinhVuc}
                     onChange={(e) => setFLinhVuc(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none cursor-pointer"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none cursor-pointer"
                   >
                     <option value="Nội thất">Nội thất</option>
                     <option value="Cơ khí">Cơ khí</option>
@@ -1314,7 +1314,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                   <select
                     value={fDanhMuc}
                     onChange={(e) => setFDanhMuc(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none cursor-pointer"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none cursor-pointer"
                   >
                     <option value="Phòng Bếp">Phòng Bếp</option>
                     <option value="Phòng Ngủ">Phòng Ngủ</option>
@@ -1335,7 +1335,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                   value={fTenSanPham}
                   onChange={(e) => setFTenSanPham(e.target.value)}
                   placeholder="Ví dụ: Tủ bếp gỗ Melamine phủ bóng mờ"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none"
                 />
               </div>
  
@@ -1347,7 +1347,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                   onChange={(e) => setFChatLieu(e.target.value)}
                   rows={2.5}
                   placeholder="Ví dụ: Gỗ CN MDF lõi xanh chống ẩm THÁI LAN, AN CƯỜNG phủ Melamin cả trên cả dưới..."
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none resize-none"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none resize-none"
                 />
               </div>
  
@@ -1357,7 +1357,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                 <select
                   value={fDonVi}
                   onChange={(e) => setFDonVi(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none cursor-pointer"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-900 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none cursor-pointer"
                 >
                   <option value="Mét dài kép">Mét dài kép</option>
                   <option value="Mét dài">Mét dài</option>
@@ -1368,7 +1368,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
 
               {/* Hướng dẫn đơn giá riêng biệt */}
-              <div className="bg-orange-50 border border-orange-200/80 p-3.5 rounded-xl text-xs text-orange-850 leading-relaxed font-medium">
+              <div className="bg-[#e8efff] border border-[#bcd0ff] p-3.5 rounded-xl text-xs text-[#0a3aa8] leading-relaxed font-medium">
                 ⚡ <strong>Cấu hình đơn giá riêng:</strong> Sau khi sản phẩm được lưu, bạn có thể tự do thêm, sửa, xóa vô hạn các mức đơn giá liên kết phù hợp với từng chất liệu (như Thái Lan, An Cường, Plywood, Vân gỗ...) bằng cách click nút <strong>"+ Thêm"</strong> hoặc click trực tiếp vào nhãn đơn giá trên dòng sản phẩm ngoài bảng chính.
               </div>
 
@@ -1383,7 +1383,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                 </button>
                 <button
                   type="submit"
-                  className="bg-orange-600 hover:bg-orange-550 text-white font-black px-5 py-2.5 rounded-xl transition shadow shadow-orange-600/10 cursor-pointer"
+                  className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-black px-5 py-2.5 rounded-xl transition shadow shadow-[#0d47c9]/10 cursor-pointer"
                 >
                   {modalMode === 'add' ? '✨ Nạp thêm mới' : '✅ Áp dụng thay đổi'}
                 </button>
@@ -1423,7 +1423,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
               <div className="text-right">
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Đơn vị</div>
-                <div className="text-xs font-bold text-orange-600 mt-0.5">{priceModalProduct.donVi}</div>
+                <div className="text-xs font-bold text-[#0d47c9] mt-0.5">{priceModalProduct.donVi}</div>
               </div>
             </div>
 
@@ -1463,8 +1463,8 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                             <td className="px-3 py-2.5 font-extrabold text-slate-800">
                               <span className={`px-2 py-0.5 rounded text-[10px] inline-block ${
                                 pr.tenGia === "Thái Lan" ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
-                                pr.tenGia === "An Cường" ? 'bg-amber-50 text-amber-800 border border-amber-200' :
-                                pr.tenGia === "Plywood" ? 'bg-blue-50 text-blue-800 border border-blue-200' :
+                                pr.tenGia === "An Cường" ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff]' :
+                                pr.tenGia === "Plywood" ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff]' :
                                 'bg-slate-100 text-slate-800 border border-slate-200'
                               }`}>
                                 {pr.tenGia}
@@ -1481,7 +1481,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                 <button
                                   type="button"
                                   onClick={() => handleOpenPriceManager(priceModalProduct, pr)}
-                                  className="p-1 hover:bg-slate-100 text-slate-500 hover:text-orange-600 rounded transition cursor-pointer"
+                                  className="p-1 hover:bg-slate-100 text-slate-500 hover:text-[#0a3aa8] rounded transition cursor-pointer"
                                   title="Sửa"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -1521,7 +1521,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                             key={tag}
                             type="button"
                             onClick={() => setFTenGia(tag)}
-                            className="px-2 py-0.5 text-[9.5px] font-bold bg-white border border-slate-200 rounded hover:border-orange-500 hover:text-orange-600 transition cursor-pointer"
+                            className="px-2 py-0.5 text-[9.5px] font-bold bg-white border border-slate-200 rounded hover:border-[#0d47c9] hover:text-[#0a3aa8] transition cursor-pointer"
                           >
                             + {tag}
                           </button>
@@ -1538,7 +1538,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       value={fTenGia}
                       onChange={(e) => setFTenGia(e.target.value)}
                       placeholder="Ví dụ: Thái Lan, An Cường, Plywood..."
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none"
                     />
                   </div>
 
@@ -1550,7 +1550,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       value={fDonGia}
                       onChange={(e) => setFDonGia(e.target.value)}
                       placeholder="Ví dụ: 5400000"
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold text-right font-mono text-emerald-700 focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold text-right font-mono text-emerald-700 focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none"
                     />
                   </div>
 
@@ -1561,14 +1561,14 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       value={fPriceGhiChu}
                       onChange={(e) => setFPriceGhiChu(e.target.value)}
                       placeholder="Ví dụ: MDF lõi xanh..."
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none"
                     />
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="submit"
-                      className="flex-1 bg-orange-600 hover:bg-orange-550 text-white font-extrabold p-2 rounded-lg text-center transition cursor-pointer text-xs"
+                      className="flex-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold p-2 rounded-lg text-center transition cursor-pointer text-xs"
                     >
                       {priceFormMode === 'add' ? '✨ Nạp đơn giá' : '✅ Lưu thay đổi'}
                     </button>
@@ -1616,7 +1616,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
             {/* Header */}
             <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0d47c9] animate-pulse"></span>
                 <h3 className="font-extrabold text-slate-800 text-sm tracking-wide uppercase">
                   🛠️ Quản lý bảng chất liệu liên kết
                 </h3>
@@ -1637,7 +1637,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
               <div className="text-right">
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-450">Đơn vị</div>
-                <div className="text-xs font-bold text-orange-600 mt-0.5">{materialModalProduct.donVi}</div>
+                <div className="text-xs font-bold text-[#0d47c9] mt-0.5">{materialModalProduct.donVi}</div>
               </div>
             </div>
 
@@ -1686,7 +1686,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                 <button
                                   type="button"
                                   onClick={() => handleOpenMaterialManager(materialModalProduct, m)}
-                                  className="p-1 hover:bg-slate-100 text-slate-500 hover:text-orange-600 rounded transition cursor-pointer"
+                                  className="p-1 hover:bg-slate-100 text-slate-500 hover:text-[#0a3aa8] rounded transition cursor-pointer"
                                   title="Sửa"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -1738,7 +1738,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                             onClick={() => {
                               setFTenChatLieu(prev => prev ? prev + ', ' + tag : tag);
                             }}
-                            className="px-2 py-0.5 text-[9px] font-bold bg-white border border-slate-200 rounded hover:border-orange-500 hover:text-orange-600 transition cursor-pointer"
+                            className="px-2 py-0.5 text-[9px] font-bold bg-white border border-slate-200 rounded hover:border-[#0d47c9] hover:text-[#0a3aa8] transition cursor-pointer"
                           >
                             + {tag}
                           </button>
@@ -1755,7 +1755,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       value={fTenChatLieu}
                       onChange={(e) => setFTenChatLieu(e.target.value)}
                       placeholder="Mô tả chất liệu chi tiết cụ thể tủ trên/dưới, vách ngăn..."
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-950 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none resize-none leading-relaxed"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-950 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none resize-none leading-relaxed"
                     />
                   </div>
 
@@ -1766,14 +1766,14 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                       value={fMaterialGhiChu}
                       onChange={(e) => setFMaterialGhiChu(e.target.value)}
                       placeholder="Ví dụ: Chỉ áp dụng cho tủ cao tiêu chuẩn"
-                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 transition-all outline-none"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-950 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] transition-all outline-none"
                     />
                   </div>
 
                   <div className="flex items-center gap-2 pt-1 font-bold">
                     <button
                       type="submit"
-                      className="flex-1 bg-orange-600 hover:bg-orange-550 text-white font-extrabold p-2 rounded-lg text-center transition cursor-pointer text-xs"
+                      className="flex-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold p-2 rounded-lg text-center transition cursor-pointer text-xs"
                     >
                       {materialFormMode === 'add' ? '✨ Nạp chất liệu' : '✅ Lưu thay đổi'}
                     </button>

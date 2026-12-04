@@ -151,17 +151,17 @@ export default function QuickCostCalculator() {
 
   return (
     // Viền gradient amber→cam để công cụ nổi bật ngay cả khi đang thu gọn
-    <div className="rounded-2xl p-[1.5px] bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 shadow-md shadow-amber-500/20 mb-4 text-left">
+    <div className="rounded-2xl p-[1.5px] bg-gradient-to-r from-[#0d47c9] via-[#0d47c9] to-[#0d47c9] shadow-md shadow-[#0d47c9]/10 mb-4 text-left">
       <div className="bg-white rounded-[15px] overflow-hidden">
         {/* THANH TIÊU ĐỀ — bấm để mở rộng / thu gọn */}
         <button
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 transition-all cursor-pointer"
+          className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-[#e8efff] to-[#e8efff] hover:from-[#d6e2ff] hover:to-[#d6e2ff] transition-all cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-slate-900 flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0d47c9] to-[#0d47c9] text-slate-900 flex items-center justify-center shadow-md shadow-[#0d47c9]/10 shrink-0">
               <Calculator className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -189,10 +189,10 @@ export default function QuickCostCalculator() {
             {!open && hasData && (
               <div className="text-right hidden sm:block">
                 <div className="text-[9px] font-bold text-slate-500 uppercase">Giá bán</div>
-                <div className="text-sm font-black text-orange-600 font-mono">{fmt(calc.total)} đ</div>
+                <div className="text-sm font-black text-[#0d47c9] font-mono">{fmt(calc.total)} đ</div>
               </div>
             )}
-            <span className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-white border border-amber-300 rounded-full px-2.5 py-1">
+            <span className="flex items-center gap-1 text-[10px] font-bold text-[#0a3aa8] bg-white border border-[#bcd0ff] rounded-full px-2.5 py-1">
               {open ? <>Thu gọn <ChevronUp className="w-3.5 h-3.5" /></> : <>Mở rộng <ChevronDown className="w-3.5 h-3.5" /></>}
             </span>
           </div>
@@ -200,7 +200,7 @@ export default function QuickCostCalculator() {
 
         {/* NỘI DUNG CÔNG CỤ */}
         {open && (
-          <div className="p-4 space-y-4 border-t border-amber-200">
+          <div className="p-4 space-y-4 border-t border-[#bcd0ff]">
             {/* BẢNG VẬT TƯ */}
             <div className="overflow-x-auto" ref={tableRef}>
               <div className="min-w-[620px]">
@@ -223,7 +223,7 @@ export default function QuickCostCalculator() {
                         data-calc-name={r.id}
                         onChange={(e) => updateRow(r.id, { name: e.target.value })}
                         placeholder="Tên vật tư..."
-                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-slate-800 outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs text-slate-800 outline-none focus:border-[#0d47c9]"
                       />
                       <input
                         type="number"
@@ -232,14 +232,14 @@ export default function QuickCostCalculator() {
                         value={r.qty}
                         onChange={(e) => updateRow(r.id, { qty: e.target.value })}
                         placeholder="0"
-                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-right text-slate-800 outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-right text-slate-800 outline-none focus:border-[#0d47c9]"
                       />
                       <input
                         type="text"
                         value={r.unit}
                         onChange={(e) => updateRow(r.id, { unit: e.target.value })}
                         placeholder="ĐVT"
-                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-slate-800 outline-none focus:border-amber-500"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-slate-800 outline-none focus:border-[#0d47c9]"
                       />
                       {/* Đơn giá: hiển thị có dấu chấm phân cách nghìn, chỉ nhận chữ số */}
                       <input
@@ -248,7 +248,7 @@ export default function QuickCostCalculator() {
                         value={r.price ? r.price.toLocaleString('vi-VN') : ''}
                         onChange={(e) => updateRow(r.id, { price: parseInt(e.target.value.replace(/\D/g, ''), 10) || 0 })}
                         placeholder="0"
-                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-right text-slate-800 outline-none focus:border-amber-500 font-mono"
+                        className="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-[11px] text-right text-slate-800 outline-none focus:border-[#0d47c9] font-mono"
                       />
                       <div className="text-right text-[11px] font-bold text-slate-700 font-mono px-1">
                         {calc.lineTotals[i] > 0 ? fmt(calc.lineTotals[i]) : '—'}
@@ -272,7 +272,7 @@ export default function QuickCostCalculator() {
               <button
                 type="button"
                 onClick={addRow}
-                className="flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg px-3 py-1.5 cursor-pointer transition-all"
+                className="flex items-center gap-1 text-[11px] font-bold text-[#0a3aa8] bg-[#e8efff] hover:bg-[#d6e2ff] border border-[#bcd0ff] rounded-lg px-3 py-1.5 cursor-pointer transition-all"
               >
                 <Plus className="w-3.5 h-3.5" /> Thêm dòng vật tư
               </button>
@@ -303,7 +303,7 @@ export default function QuickCostCalculator() {
                         step="any"
                         value={rates[l.key]}
                         onChange={(e) => setRates(prev => ({ ...prev, [l.key]: e.target.value }))}
-                        className="w-16 bg-white border border-slate-300 rounded-lg p-1 text-[11px] text-right text-slate-800 outline-none focus:border-amber-500"
+                        className="w-16 bg-white border border-slate-300 rounded-lg p-1 text-[11px] text-right text-slate-800 outline-none focus:border-[#0d47c9]"
                       />
                       <span className="text-[10px] text-slate-500">% {l.hint}</span>
                     </div>
@@ -322,7 +322,7 @@ export default function QuickCostCalculator() {
                       step="any"
                       value={rates.profit}
                       onChange={(e) => setRates(prev => ({ ...prev, profit: e.target.value }))}
-                      className="w-16 bg-white border border-slate-300 rounded-lg p-1 text-[11px] text-right text-slate-800 outline-none focus:border-amber-500"
+                      className="w-16 bg-white border border-slate-300 rounded-lg p-1 text-[11px] text-right text-slate-800 outline-none focus:border-[#0d47c9]"
                     />
                     <span className="text-[10px] text-slate-500">% trên (NVL + nhân công + phụ kiện + hao hụt)</span>
                   </div>
@@ -332,7 +332,7 @@ export default function QuickCostCalculator() {
 
               <div className="flex items-center justify-between pt-2 border-t border-slate-300">
                 <span className="font-black text-slate-800 text-xs uppercase">Tổng cộng / Giá bán</span>
-                <span className="font-black text-lg text-orange-600 font-mono">{fmt(calc.total)} đ</span>
+                <span className="font-black text-lg text-[#0d47c9] font-mono">{fmt(calc.total)} đ</span>
               </div>
             </div>
           </div>

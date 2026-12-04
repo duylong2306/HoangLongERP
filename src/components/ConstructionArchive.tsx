@@ -503,13 +503,13 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                             statusLabel: item.isApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: item.isApproved 
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm' 
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'contract' as const,
                             label: 'Hợp Đồng',
                             code: item.code ? 'HĐ-' + item.code.replace('BGXD-', '') : 'HỒ SƠ HỢP ĐỒNG',
-                            color: 'text-sky-600 bg-sky-50 border-sky-200',
+                            color: 'text-[#0d47c9] bg-[#e8efff] border-[#bcd0ff]',
                             // Nguồn xác định "Đã Duyệt" DUY NHẤT là contractApproved — KHÔNG
                             // điều kiện thêm theo contractHtml có tồn tại hay không, vì hồ sơ
                             // có thể đã duyệt (contractApproved=true) mà contractHtml vẫn rỗng
@@ -519,17 +519,17 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                             statusLabel: itemAny.contractApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: itemAny.contractApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'acceptance' as const,
                             label: 'Nghiệm Thu',
                             code: item.code ? 'NT-' + item.code.replace('BGXD-', '') : 'BIÊN BẢN NGHIỆM THU',
-                            color: 'text-amber-600 bg-amber-50 border-amber-200',
+                            color: 'text-[#0d47c9] bg-[#e8efff] border-[#bcd0ff]',
                             statusLabel: itemAny.acceptanceApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: itemAny.acceptanceApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'liquidation' as const,
@@ -539,7 +539,7 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                             statusLabel: itemAny.liquidationApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: itemAny.liquidationApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'legal' as const,
@@ -549,7 +549,7 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                             statusLabel: itemAny.legalApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: itemAny.legalApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           }
                         ];
 
@@ -630,7 +630,7 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                                           }
                                           onEditQuote(item);
                                         }}
-                                        className="p-1.5 bg-amber-50 text-amber-700 hover:text-amber-800 rounded border border-amber-200 hover:bg-amber-100 transition shadow cursor-pointer"
+                                        className="p-1.5 bg-[#e8efff] text-[#0a3aa8] hover:text-[#0a3aa8] rounded border border-[#bcd0ff] hover:bg-[#d6e2ff] transition shadow cursor-pointer"
                                         title="Sửa Báo Giá"
                                       >
                                         <Pencil className="w-3.5 h-3.5" />
@@ -831,7 +831,7 @@ export default function ConstructionArchive({ currentUser, canEdit = true, canDe
                         }
                         onEditQuote(selectedQuote);
                       }}
-                      className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
+                      className="px-5 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Sửa Báo Giá

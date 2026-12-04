@@ -211,9 +211,9 @@ export default function QuoteArchive({ currentUser }: QuoteArchiveProps) {
 
   const getSectorLabel = (sector?: string) => {
     switch (sector) {
-      case 'furniture': return { label: 'Nội Thất Gỗ', color: 'bg-amber-100 text-amber-800 border-amber-200' };
+      case 'furniture': return { label: 'Nội Thất Gỗ', color: 'bg-[#e8efff] text-[#0a3aa8] border-[#bcd0ff]' };
       case 'construction': return { label: 'Xây Dựng', color: 'bg-[#e8efff] text-[#0d47c9] border-[#bcd0ff]' };
-      case 'mechanical': return { label: 'Cơ Khí Hàn', color: 'bg-pink-100 text-pink-800 border-pink-200' };
+      case 'mechanical': return { label: 'Cơ Khí Hàn', color: 'bg-[#e8efff] text-[#0a3aa8] border-[#bcd0ff]' };
       default: return { label: 'Chưa phân loại', color: 'bg-slate-100 text-slate-800 border-slate-200' };
     }
   };
@@ -294,7 +294,7 @@ export default function QuoteArchive({ currentUser }: QuoteArchiveProps) {
           <button
             type="button"
             onClick={() => setSectorFilter('furniture')}
-            className={`flex-1 py-1.5 px-2 rounded text-[10px] font-extrabold uppercase transition-all tracking-wider ${sectorFilter === 'furniture' ? 'bg-amber-50 text-amber-600 border border-amber-200' : 'text-slate-500 hover:text-slate-900'}`}
+            className={`flex-1 py-1.5 px-2 rounded text-[10px] font-extrabold uppercase transition-all tracking-wider ${sectorFilter === 'furniture' ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff]' : 'text-slate-500 hover:text-slate-900'}`}
           >
             Nội Thất Gỗ
           </button>
@@ -308,7 +308,7 @@ export default function QuoteArchive({ currentUser }: QuoteArchiveProps) {
           <button
             type="button"
             onClick={() => setSectorFilter('mechanical')}
-            className={`flex-1 py-1.5 px-2 rounded text-[10px] font-extrabold uppercase transition-all tracking-wider ${sectorFilter === 'mechanical' ? 'bg-pink-50 text-pink-600 border border-pink-200' : 'text-slate-500 hover:text-slate-900'}`}
+            className={`flex-1 py-1.5 px-2 rounded text-[10px] font-extrabold uppercase transition-all tracking-wider ${sectorFilter === 'mechanical' ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff]' : 'text-slate-500 hover:text-slate-900'}`}
           >
             Cơ Khí Hàn
           </button>

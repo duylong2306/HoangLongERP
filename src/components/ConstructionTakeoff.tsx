@@ -443,10 +443,10 @@ export default function ConstructionTakeoff({
                   <Plus className="w-3 h-3" /> Thêm hạng mục
                 </button>
               </td>
-              <td className="px-3 py-1.5 border border-slate-200 text-right font-mono font-bold text-sky-800">
+              <td className="px-3 py-1.5 border border-slate-200 text-right font-mono font-bold text-[#0a3aa8]">
                 {fmt(row.ttVatTu || 0, 0)}
               </td>
-              <td className="px-3 py-1.5 border border-slate-200 text-right font-mono font-bold text-amber-700">
+              <td className="px-3 py-1.5 border border-slate-200 text-right font-mono font-bold text-[#0a3aa8]">
                 {fmt(row.ttNhanCong || 0, 0)}
               </td>
               <td className="px-3 py-1.5 border border-slate-200 text-right font-mono font-black text-indigo-900">
@@ -512,18 +512,18 @@ export default function ConstructionTakeoff({
               </td>
               <td className="px-2 py-1 border border-slate-200"></td>
               <td className="px-2 py-1 border border-slate-200 text-right font-mono font-black text-emerald-800">{fmt(row.kl)}</td>
-              <td className="p-1 border border-slate-200 bg-amber-50/60">
+              <td className="p-1 border border-slate-200 bg-[#e8efff]">
                 <NumCell value={row.vatTu} onChange={(v) => updateRow(row.id, { vatTu: v })} disabled={isLocked} step="500" className="font-bold text-[#1e40af]" />
               </td>
-              <td className="p-1 border border-slate-200 bg-amber-50/60">
+              <td className="p-1 border border-slate-200 bg-[#e8efff]">
                 <NumCell value={row.nhanCong} onChange={(v) => updateRow(row.id, { nhanCong: v })} disabled={isLocked} step="500" className="font-bold text-[#1e40af]" />
               </td>
-              <td className="p-1 border border-slate-200 bg-amber-50/60">
+              <td className="p-1 border border-slate-200 bg-[#e8efff]">
                 <NumCell value={row.heSo} onChange={(v) => updateRow(row.id, { heSo: v })} disabled={isLocked} step="0.01" className="text-center" />
               </td>
               <td className="px-2 py-1 border border-slate-200 text-right font-mono">{fmt(row.donGia || 0, 0)}</td>
-              <td className="px-3 py-1 border border-slate-200 text-right font-mono text-sky-800 bg-sky-50/50">{fmt(row.ttVatTu || 0, 0)}</td>
-              <td className="px-3 py-1 border border-slate-200 text-right font-mono text-amber-700 bg-amber-50/50">{fmt(row.ttNhanCong || 0, 0)}</td>
+              <td className="px-3 py-1 border border-slate-200 text-right font-mono text-[#0a3aa8] bg-[#e8efff]">{fmt(row.ttVatTu || 0, 0)}</td>
+              <td className="px-3 py-1 border border-slate-200 text-right font-mono text-[#0a3aa8] bg-[#e8efff]">{fmt(row.ttNhanCong || 0, 0)}</td>
               <td className="px-3 py-1 border border-slate-200 text-right font-mono font-black text-[#1e40af]">{fmt(row.thanhTien || 0, 0)}</td>
               <td className="px-1 py-1 text-center border border-slate-200">
                 <div className="flex items-center justify-center gap-1">
@@ -577,7 +577,7 @@ export default function ConstructionTakeoff({
             <td className="p-1 border border-slate-200">
               {hasRef ? (
                 // Dài lấy theo KL hạng mục được liên kết (chỉ đọc)
-                <div className="px-1 py-1 text-right font-mono text-[11px] bg-sky-50 border border-sky-200 rounded text-sky-800" title="Lấy theo khối lượng hạng mục được liên kết">
+                <div className="px-1 py-1 text-right font-mono text-[11px] bg-[#e8efff] border border-[#bcd0ff] rounded text-[#0a3aa8]" title="Lấy theo khối lượng hạng mục được liên kết">
                   {fmt(row.daiHieuLuc || 0)}
                 </div>
               ) : (
@@ -698,8 +698,8 @@ export default function ConstructionTakeoff({
               <th rowSpan={2} className="px-2 py-2 w-[100px] text-right border border-slate-300">Đơn giá nhân công (đ)</th>
               <th rowSpan={2} className="px-2 py-2 w-[60px] text-center border border-slate-300">Hệ số</th>
               <th rowSpan={2} className="px-2 py-2 w-[100px] text-right border border-slate-300">Đơn giá (đ)</th>
-              <th rowSpan={2} className="px-3 py-2 w-[120px] text-right border border-slate-300 bg-sky-700">Thành tiền vật tư (đ)</th>
-              <th rowSpan={2} className="px-3 py-2 w-[120px] text-right border border-slate-300 bg-amber-600">Thành tiền nhân công (đ)</th>
+              <th rowSpan={2} className="px-3 py-2 w-[120px] text-right border border-slate-300 bg-[#0d47c9]">Thành tiền vật tư (đ)</th>
+              <th rowSpan={2} className="px-3 py-2 w-[120px] text-right border border-slate-300 bg-[#0d47c9]">Thành tiền nhân công (đ)</th>
               <th rowSpan={2} className="px-3 py-2 w-[130px] text-right border border-slate-300">Thành tiền (đ)</th>
               <th rowSpan={2} className="px-2 py-2 w-[90px] text-center border border-slate-300">Thao tác</th>
             </tr>
@@ -741,8 +741,8 @@ export default function ConstructionTakeoff({
             <tr className="bg-[#047857] text-white text-[11px] font-black uppercase tracking-wider border-t-2 border-slate-300">
               <td colSpan={11} className="px-3.5 py-2.5 text-left border border-emerald-700">TỔNG CỘNG ({totals.itemCount} hạng mục)</td>
               <td colSpan={4} className="border border-emerald-700"></td>
-              <td className="px-3 py-2.5 text-right border border-emerald-700 font-mono bg-sky-900/40" title="Tổng thành tiền vật tư (đã gồm hệ số)">{fmt(totals.vatTu, 0)}</td>
-              <td className="px-3 py-2.5 text-right border border-emerald-700 font-mono bg-amber-800/40" title="Tổng thành tiền nhân công (đã gồm hệ số)">{fmt(totals.nhanCong, 0)}</td>
+              <td className="px-3 py-2.5 text-right border border-emerald-700 font-mono bg-[#e8efff]" title="Tổng thành tiền vật tư (đã gồm hệ số)">{fmt(totals.vatTu, 0)}</td>
+              <td className="px-3 py-2.5 text-right border border-emerald-700 font-mono bg-[#e8efff]" title="Tổng thành tiền nhân công (đã gồm hệ số)">{fmt(totals.nhanCong, 0)}</td>
               <td className="px-3 py-2.5 text-right border border-emerald-700 bg-[#022c22]/30 font-mono text-sm">{fmt(totals.total, 0)}</td>
               <td className="border border-emerald-700"></td>
             </tr>
@@ -767,7 +767,7 @@ export default function ConstructionTakeoff({
           type="button"
           onClick={() => setIsLocked && setIsLocked(false)}
           disabled={!isConstructionSaved || !isLocked}
-          className="bg-amber-550 hover:bg-amber-600 text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+          className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
           title={!isConstructionSaved ? "Nút Chỉnh sửa chỉ mở khi hồ sơ Đã Lưu" : !isLocked ? "Đang trong chế độ chỉnh sửa" : "Chỉnh sửa số liệu báo giá"}
         >
           <Edit className="w-4 h-4" /> Chỉnh sửa

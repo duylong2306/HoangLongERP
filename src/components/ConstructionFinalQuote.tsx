@@ -260,8 +260,8 @@ export default function ConstructionFinalQuote({
             </div>
 
             {/* SELECTION MECHANISM */}
-            <div className="mt-4 pt-4 border-t-2 border-dashed border-blue-300 bg-white rounded-xl p-4">
-              <h4 className="text-[11px] font-black uppercase text-blue-700 tracking-wider mb-3 flex items-center gap-2">
+            <div className="mt-4 pt-4 border-t-2 border-dashed border-[#bcd0ff] bg-white rounded-xl p-4">
+              <h4 className="text-[11px] font-black uppercase text-[#0a3aa8] tracking-wider mb-3 flex items-center gap-2">
                 🎯 CHỌN KẾT QUẢ BÁO GIÁ CUỐI CÙNG
               </h4>
               <p className="text-[10px] text-slate-500 mb-3 leading-relaxed">
@@ -275,20 +275,20 @@ export default function ConstructionFinalQuote({
                   disabled={isLocked}
                   className={`p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${
                     selectedFinalResult === 'preEstimate'
-                      ? 'border-blue-500 bg-blue-50 shadow-md ring-2 ring-blue-200'
-                      : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'
+                      ? 'border-[#0d47c9] bg-[#e8efff] shadow-md ring-2 ring-[#0d47c9]'
+                      : 'border-slate-200 bg-white hover:border-[#bcd0ff] hover:bg-[#d6e2ff]'
                   } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      selectedFinalResult === 'preEstimate' ? 'border-blue-500' : 'border-slate-300'
+                      selectedFinalResult === 'preEstimate' ? 'border-[#0d47c9]' : 'border-slate-300'
                     }`}>
-                      {selectedFinalResult === 'preEstimate' && <div className="w-2 h-2 rounded-full bg-blue-500" />}
+                      {selectedFinalResult === 'preEstimate' && <div className="w-2 h-2 rounded-full bg-[#0d47c9]" />}
                     </div>
-                    <span className="text-[11px] font-black text-blue-700 uppercase">Khái Toán Sơ Bộ</span>
+                    <span className="text-[11px] font-black text-[#0a3aa8] uppercase">Khái Toán Sơ Bộ</span>
                   </div>
                   <p className="text-[10px] text-slate-500">Từ tab Lập Báo Giá (Kết cấu móng, cột dầm)</p>
-                  <p className="text-[11px] font-mono font-bold text-blue-600 mt-1">
+                  <p className="text-[11px] font-mono font-bold text-[#0d47c9] mt-1">
                     {preEstimateAmount.toLocaleString('vi-VN')} đ
                   </p>
                 </button>
@@ -331,8 +331,8 @@ export default function ConstructionFinalQuote({
               )}
 
               {!selectedFinalResult && (
-                <div className="mt-3 p-2.5 bg-amber-50 rounded-lg border border-amber-200">
-                  <span className="text-[10px] font-bold text-amber-700">⚠️ Vui lòng chọn kết quả báo giá cuối cùng trước khi Lưu!</span>
+                <div className="mt-3 p-2.5 bg-[#e8efff] rounded-lg border border-[#bcd0ff]">
+                  <span className="text-[10px] font-bold text-[#0a3aa8]">⚠️ Vui lòng chọn kết quả báo giá cuối cùng trước khi Lưu!</span>
                 </div>
               )}
             </div>
@@ -348,7 +348,7 @@ export default function ConstructionFinalQuote({
           type="button"
           onClick={() => setIsLocked && setIsLocked(false)}
           disabled={!isConstructionSaved || !isLocked}
-          className="bg-amber-550 hover:bg-amber-600 text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+          className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
           title={!isConstructionSaved ? "Nút Chỉnh sửa chỉ mở khi hồ sơ Đã Lưu" : !isLocked ? "Đang trong chế độ chỉnh sửa" : "Chỉnh sửa số liệu báo giá"}
         >
           <Edit className="w-4 h-4" /> Chỉnh sửa

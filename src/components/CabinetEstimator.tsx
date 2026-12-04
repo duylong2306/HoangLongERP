@@ -1582,7 +1582,7 @@ export default function CabinetEstimator({
               onClick={() => setActiveTemplateTab('quote')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'quote' 
-                  ? 'text-amber-500 border-b-2 border-amber-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1593,7 +1593,7 @@ export default function CabinetEstimator({
               onClick={() => setActiveTemplateTab('contract')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'contract' 
-                  ? 'text-amber-500 border-b-2 border-amber-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1604,7 +1604,7 @@ export default function CabinetEstimator({
               onClick={() => setActiveTemplateTab('acceptance')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'acceptance' 
-                  ? 'text-amber-500 border-b-2 border-amber-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1615,7 +1615,7 @@ export default function CabinetEstimator({
               onClick={() => setActiveTemplateTab('liquidation')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'liquidation' 
-                  ? 'text-amber-500 border-b-2 border-amber-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1626,7 +1626,7 @@ export default function CabinetEstimator({
               onClick={() => setActiveTemplateTab('legal')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'legal' 
-                  ? 'text-amber-500 border-b-2 border-amber-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1644,7 +1644,7 @@ export default function CabinetEstimator({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
                   ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
-                  : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 cursor-pointer active:scale-95'
+                  : 'bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] border-[#bcd0ff] cursor-pointer active:scale-95'
               }`}
             >
               ⭐ Đặt làm mặc định
@@ -1669,8 +1669,8 @@ export default function CabinetEstimator({
           <>
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
               <div className="mb-6">
-                <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-amber-500 animate-pulse"></span>
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[#0d47c9] animate-pulse"></span>
                   Cấu hình Header Báo giá (Logo & Doanh nghiệp) - Nội Thất
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1710,7 +1710,7 @@ export default function CabinetEstimator({
                       />
                       <label 
                         htmlFor={isTemplateEditable ? "company-logo-input-cabinet-tmpl" : undefined}
-                        className={`px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
+                        className={`px-4 py-2 bg-[#e8efff] text-[#0a3aa8] hover:bg-[#d6e2ff] border border-[#bcd0ff] rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
                           !isTemplateEditable ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
                         }`}
                       >
@@ -1742,7 +1742,7 @@ export default function CabinetEstimator({
                       value={companyLogoText}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanyLogoText(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-amber-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: HOANG LONG"
                     />
                   </div>
@@ -1753,7 +1753,7 @@ export default function CabinetEstimator({
                       value={companySlogan}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanySlogan(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-amber-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: Construction - Furniture - Doors"
                     />
                   </div>
@@ -1786,7 +1786,7 @@ export default function CabinetEstimator({
             {/* Thông tin điều khoản và lưu ý tùy biến */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
               <div className="mb-4">
-                <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider flex items-center gap-2">
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
                   📝 Điều khoản & Ghi chú Báo giá Nội Thất
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1807,7 +1807,7 @@ export default function CabinetEstimator({
         {activeTemplateTab === 'contract' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📜 Soạn thảo Mẫu Hợp đồng Thi công Nội thất
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1828,7 +1828,7 @@ export default function CabinetEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-amber-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1836,55 +1836,55 @@ export default function CabinetEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{CONG_TRINH}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{CONG_TRINH}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{HANG_MUC}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{HANG_MUC}}"}</code>
                     <span className="text-slate-500 text-[10px]">Loại công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{DIA_DIEM}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_DIEM}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{NGAY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày lập (ngày/tháng/năm)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{DIA_CHI_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_CHI_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{DIEN_THOAI_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIEN_THOAI_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">SĐT khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TONG_CONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng cộng (số)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng tiền bằng chữ</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_TIEN_TAM_UNG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_TIEN_TAM_UNG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số tiền tạm ứng (50%)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_TIEN_CONG_LAI}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_TIEN_CONG_LAI}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số tiền còn lại (50%)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
                     <span className="text-slate-500 text-[10px]">Bảng phụ lục nội thất</span>
                   </div>
                 </div>
@@ -1896,7 +1896,7 @@ export default function CabinetEstimator({
         {activeTemplateTab === 'acceptance' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📋 Soạn thảo Mẫu Biên bản Nghiệm thu Bàn giao Nội thất
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1915,7 +1915,7 @@ export default function CabinetEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-amber-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1923,35 +1923,35 @@ export default function CabinetEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_NGHIEM_THU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_NGHIEM_THU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số nghiệm thu (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{CONG_TRINH}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{CONG_TRINH}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{HANG_MUC}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{HANG_MUC}}"}</code>
                     <span className="text-slate-500 text-[10px]">Hạng mục nghiệm thu</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{DIA_DIEM}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_DIEM}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{NGAY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày lập (ngày/tháng/năm)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
                     <span className="text-slate-500 text-[10px]">Bảng phụ lục bàn giao</span>
                   </div>
                 </div>
@@ -1963,7 +1963,7 @@ export default function CabinetEstimator({
         {activeTemplateTab === 'liquidation' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 🤝 Soạn thảo Mẫu Biên bản Thanh lý Hợp đồng Nội thất
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1982,7 +1982,7 @@ export default function CabinetEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-amber-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1990,31 +1990,31 @@ export default function CabinetEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_THANH_LY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_THANH_LY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số biên bản thanh lý</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{SO_NGHIEM_THU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_NGHIEM_THU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số nghiệm thu</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{NGAY_NGHIEM_THU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY_NGHIEM_THU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày nghiệm thu bàn giao</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TONG_CONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Khối lượng thanh toán thực tế</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-amber-600 select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng tiền thanh lý bằng chữ</span>
                   </div>
                 </div>
@@ -2034,11 +2034,11 @@ export default function CabinetEstimator({
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl shadow-xl">
           <div className="flex items-center gap-3 text-xs text-slate-600">
             <span className="flex h-2.5 w-2.5 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0d47c9] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0d47c9]"></span>
             </span>
             <div>
-              <span className="font-bold text-amber-600">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
+              <span className="font-bold text-[#0d47c9]">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
             </div>
           </div>
           
@@ -2052,7 +2052,7 @@ export default function CabinetEstimator({
               className={`w-full sm:w-auto px-5 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95 ${
                 isTemplateEditable
                   ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-200'
-                  : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
+                  : 'bg-[#e8efff] text-[#0a3aa8] hover:bg-[#d6e2ff] border border-[#bcd0ff]'
               }`}
             >
               {isTemplateEditable ? '🔒 Khóa' : '✍️ Chỉnh sửa'}
@@ -2086,7 +2086,7 @@ export default function CabinetEstimator({
                   setDbSaving(false);
                 }
               }}
-              className="w-full sm:w-auto px-5 py-3 bg-amber-600 hover:bg-amber-500 disabled:bg-amber-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs uppercase tracking-wider rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+              className="w-full sm:w-auto px-5 py-3 bg-[#0d47c9] hover:bg-[#0a3aa8] disabled:bg-[#0d47c9] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs uppercase tracking-wider rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
             >
               {dbSaving ? <MiniLoader size={16} /> : <Save className="w-4 h-4" />}
               {dbSaving ? 'Đang lưu...' : 'Lưu'}
@@ -2149,7 +2149,7 @@ export default function CabinetEstimator({
                         return activeProj ? `${activeProj.name}` : selectedProjectId;
                       })()
                     ) : (
-                      <span className="text-amber-600 font-bold">Báo giá Độc lập</span>
+                      <span className="text-[#0d47c9] font-bold">Báo giá Độc lập</span>
                     )}
                   </span>
                   <Sliders className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-2" />
@@ -2388,14 +2388,14 @@ export default function CabinetEstimator({
               {/* Header của form */}
               <div className="bg-slate-100 px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-orange-50 flex items-center justify-center border border-orange-200">
-                    <Calculator className="w-3.5 h-3.5 text-orange-600 animate-pulse" />
+                  <div className="w-6 h-6 rounded-lg bg-[#e8efff] flex items-center justify-center border border-[#bcd0ff]">
+                    <Calculator className="w-3.5 h-3.5 text-[#0d47c9] animate-pulse" />
                   </div>
                   <div>
                     <h3 className="font-extrabold text-xs text-slate-900 uppercase tracking-wider flex items-center gap-2">
                       Thêm sản phẩm báo giá
                       {editingItemId && (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-black text-amber-700 bg-amber-100 border border-amber-300 rounded-full px-2 py-0.5 normal-case tracking-normal">
+                        <span className="inline-flex items-center gap-1 text-[9px] font-black text-[#0a3aa8] bg-[#e8efff] border border-[#bcd0ff] rounded-full px-2 py-0.5 normal-case tracking-normal">
                           <Edit className="w-3 h-3" /> ĐANG SỬA DÒNG #{quoteItems.findIndex(i => i.id === editingItemId) + 1}
                         </span>
                       )}
@@ -2422,7 +2422,7 @@ export default function CabinetEstimator({
                     onClick={() => { if (editingItemId && editingSource !== 'catalog') handleCancelEditItem(); setAddMethod('catalog'); }}
                     className={`px-3 py-1.5 text-[10.5px] font-bold transition-all rounded cursor-pointer flex items-center gap-1.5 ${
                       addMethod === 'catalog'
-                        ? 'bg-orange-600 text-white shadow-md font-extrabold'
+                        ? 'bg-[#0d47c9] text-white shadow-md font-extrabold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
@@ -2433,7 +2433,7 @@ export default function CabinetEstimator({
                     onClick={() => { if (editingItemId && editingSource !== 'other') handleCancelEditItem(); setAddMethod('other'); }}
                     className={`px-3 py-1.5 text-[10.5px] font-bold transition-all rounded cursor-pointer flex items-center gap-1.5 ${
                       addMethod === 'other'
-                        ? 'bg-orange-600 text-white shadow-md font-extrabold'
+                        ? 'bg-[#0d47c9] text-white shadow-md font-extrabold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
@@ -2455,7 +2455,7 @@ export default function CabinetEstimator({
                     {/* Danh mục */}
                     <div className="relative md:col-span-5">
                       <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Danh Mục {isCatDropdownOpen ? "(Đang tìm)" : ""}
                       </label>
                       <button
@@ -2465,10 +2465,10 @@ export default function CabinetEstimator({
                           setIsProdDropdownOpen(false);
                           setSearchCategoryQuery('');
                         }}
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-3 text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-orange-500/20"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-3 text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-[#0d47c9]"
                       >
                         <span className="truncate font-semibold">{selectedCategory || "--- Chọn danh mục ---"}</span>
-                        <Sliders className="w-3.5 h-3.5 text-orange-500 shrink-0 ml-2" />
+                        <Sliders className="w-3.5 h-3.5 text-[#0d47c9] shrink-0 ml-2" />
                       </button>
                       
                       {isCatDropdownOpen && (
@@ -2479,7 +2479,7 @@ export default function CabinetEstimator({
                               value={searchCategoryQuery}
                               onChange={(e) => setSearchCategoryQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-orange-500 transition-all font-medium placeholder-slate-400"
+                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] transition-all font-medium placeholder-slate-400"
                               placeholder="Tìm nhanh danh mục..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2497,7 +2497,7 @@ export default function CabinetEstimator({
                                   }}
                                   className={`w-full text-left px-3 py-2 rounded-lg text-xs cursor-pointer block transition-all ${
                                     selectedCategory === cat 
-                                      ? 'bg-orange-50 text-orange-700 border border-orange-200 font-extrabold' 
+                                      ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff] font-extrabold' 
                                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
@@ -2515,7 +2515,7 @@ export default function CabinetEstimator({
                     {/* Sản phẩm */}
                     <div className="relative md:col-span-7 text-left font-sans">
                       <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Sản phẩm {isProdDropdownOpen ? "(Đang tìm)" : ""}
                       </label>
                       <button
@@ -2525,13 +2525,13 @@ export default function CabinetEstimator({
                           setIsCatDropdownOpen(false);
                           setSearchProductQuery('');
                         }}
-                        className={`w-full bg-white text-slate-800 border rounded-xl p-3 text-xs text-left transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-orange-500/20 ${
+                        className={`w-full bg-white text-slate-800 border rounded-xl p-3 text-xs text-left transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-[#0d47c9] ${
                           selectedCategory ? 'border-slate-200 hover:border-slate-350' : 'border-slate-200 opacity-50 cursor-not-allowed'
                         }`}
                         disabled={!selectedCategory}
                       >
                         <span className="truncate font-semibold">{selectedProduct ? selectedProduct.tenSanPham : "--- Chọn sản phẩm ---"}</span>
-                        <Sliders className="w-3.5 h-3.5 text-orange-500 shrink-0 ml-2" />
+                        <Sliders className="w-3.5 h-3.5 text-[#0d47c9] shrink-0 ml-2" />
                       </button>
                       
                       {isProdDropdownOpen && (
@@ -2542,7 +2542,7 @@ export default function CabinetEstimator({
                               value={searchProductQuery}
                               onChange={(e) => setSearchProductQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-orange-500 transition-all font-medium placeholder-slate-400"
+                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] transition-all font-medium placeholder-slate-400"
                               placeholder="Tìm nhanh sản phẩm..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2557,7 +2557,7 @@ export default function CabinetEstimator({
                                   onClick={() => handleProductSelect(prod)}
                                   className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     selectedProduct?.id === prod.id
-                                      ? 'bg-orange-50 text-orange-700 border border-orange-200 font-extrabold' 
+                                      ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff] font-extrabold' 
                                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
@@ -2602,7 +2602,7 @@ export default function CabinetEstimator({
                           const num = parseFloat(raw);
                           setProductQty(isNaN(num) ? raw : Math.round(num * 1000) / 1000);
                         }}
-                        className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl p-3 text-xs font-bold font-mono outline-none focus:border-orange-500 text-center"
+                        className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl p-3 text-xs font-bold font-mono outline-none focus:border-[#0d47c9] text-center"
                         placeholder="VD: 3,555"
                       />
                     </div>
@@ -2612,7 +2612,7 @@ export default function CabinetEstimator({
                       <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-1.5">
-                            <ImageIcon className="w-3.5 h-3.5 text-orange-500" />
+                            <ImageIcon className="w-3.5 h-3.5 text-[#0d47c9]" />
                             <label className="text-slate-600 font-bold uppercase tracking-wider text-[9px]">
                               Hình ảnh minh họa dòng sản phẩm (1 ảnh)
                             </label>
@@ -2622,7 +2622,7 @@ export default function CabinetEstimator({
                               type="button"
                               onClick={() => draftImageInputRef.current?.click()}
                               disabled={isUploadingDraftImage}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-600 hover:bg-orange-550 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0d47c9] hover:bg-[#0a3aa8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
                             >
                               <Upload className="w-3 h-3" />
                               {isUploadingDraftImage ? 'Đang tải...' : 'Tải ảnh lên'}
@@ -2657,7 +2657,7 @@ export default function CabinetEstimator({
                               type="button"
                               onClick={() => draftImageInputRef.current?.click()}
                               disabled={isUploadingDraftImage}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-orange-300 text-orange-600 hover:bg-orange-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#bcd0ff] text-[#0d47c9] hover:bg-[#d6e2ff] disabled:opacity-40 disabled:cursor-not-allowed font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
                             >
                               <Upload className="w-3 h-3" />
                               {isUploadingDraftImage ? 'Đang tải...' : 'Thay ảnh khác'}
@@ -2701,7 +2701,7 @@ export default function CabinetEstimator({
                                 onClick={() => handleMaterialOptionChange(mat.tenChatLieu)}
                                 className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer leading-normal max-w-[170px] truncate ${
                                   isSelected 
-                                    ? 'bg-orange-50 border-orange-500 text-orange-700 font-extrabold' 
+                                    ? 'bg-[#e8efff] border-[#0d47c9] text-[#0a3aa8] font-extrabold' 
                                     : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                                 }`}
                                 title={mat.tenChatLieu + (mat.ghiChu ? ` (${mat.ghiChu})` : '')}
@@ -2715,7 +2715,7 @@ export default function CabinetEstimator({
                             onClick={() => handleMaterialOptionChange('Tự nhập')}
                             className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
                               selectedMaterialOption === 'Tự nhập' 
-                                ? 'bg-orange-50 border-orange-500 text-orange-700 font-extrabold' 
+                                ? 'bg-[#e8efff] border-[#0d47c9] text-[#0a3aa8] font-extrabold' 
                                 : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                             }`}
                           >
@@ -2731,7 +2731,7 @@ export default function CabinetEstimator({
                           setCustomMaterial(e.target.value);
                           setSelectedMaterialOption('Tự nhập');
                         }}
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 text-xs outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 resize-none font-semibold leading-relaxed"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 text-xs outline-none focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] resize-none font-semibold leading-relaxed"
                         placeholder="Hãy chọn mẫu có sẵn của sản phẩm ở trên hoặc tự do ghi chú chi tiết kết cấu tại đây..."
                       />
                     </div>
@@ -2758,7 +2758,7 @@ export default function CabinetEstimator({
                               key={pr.id} 
                               className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-all text-left ${
                                 isSelected 
-                                  ? 'bg-orange-50 border-orange-500 text-orange-750 shadow-sm ring-1 ring-orange-500/10' 
+                                  ? 'bg-[#e8efff] border-[#0d47c9] text-[#0a3aa8] shadow-sm ring-1 ring-[#0d47c9]' 
                                   : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                               }`}
                             >
@@ -2771,14 +2771,14 @@ export default function CabinetEstimator({
                               />
                               <div className="pt-0.5">
                                 <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
-                                  isSelected ? 'border-orange-500 bg-orange-600' : 'border-slate-300 bg-white'
+                                  isSelected ? 'border-[#0d47c9] bg-[#0d47c9]' : 'border-slate-300 bg-white'
                                 }`}>
                                   {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white"></div>}
                                 </div>
                               </div>
                               <div className="flex flex-col">
                                 <span className="font-extrabold text-[11px] text-slate-800 transition-colors">{pr.tenGia}</span>
-                                <span className="font-bold font-mono text-[11px] text-orange-600 mt-1">
+                                <span className="font-bold font-mono text-[11px] text-[#0d47c9] mt-1">
                                   {(pr.donGia).toLocaleString('vi-VN')} đ <span className="text-[9px] text-slate-500 font-normal shadow-none">/{selectedProduct?.donVi || 'đơn vị'}</span>
                                 </span>
                               </div>
@@ -2790,7 +2790,7 @@ export default function CabinetEstimator({
                         <label 
                           className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-all text-left ${
                             selectedPriceOption === 'Tự chọn' 
-                              ? 'bg-orange-50 border-orange-500 text-orange-750 shadow-sm ring-1 ring-orange-500/10' 
+                              ? 'bg-[#e8efff] border-[#0d47c9] text-[#0a3aa8] shadow-sm ring-1 ring-[#0d47c9]' 
                               : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                           }`}
                         >
@@ -2803,7 +2803,7 @@ export default function CabinetEstimator({
                           />
                           <div className="pt-0.5">
                             <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
-                              selectedPriceOption === 'Tự chọn' ? 'border-orange-500 bg-orange-600' : 'border-slate-300 bg-white'
+                              selectedPriceOption === 'Tự chọn' ? 'border-[#0d47c9] bg-[#0d47c9]' : 'border-slate-300 bg-white'
                             }`}>
                               {selectedPriceOption === 'Tự chọn' && <div className="w-1.5 h-1.5 rounded-full bg-white"></div>}
                             </div>
@@ -2820,7 +2820,7 @@ export default function CabinetEstimator({
                                 }}
                                 disabled={selectedPriceOption !== 'Tự chọn'}
                                 placeholder="Gõ đơn giá..."
-                                className="w-full bg-white text-orange-600 border border-slate-200 rounded px-2 py-0.5 text-[11px] font-bold font-mono focus:border-orange-500 outline-none"
+                                className="w-full bg-white text-[#0d47c9] border border-slate-200 rounded px-2 py-0.5 text-[11px] font-bold font-mono focus:border-[#0d47c9] outline-none"
                               />
                             </div>
                           </div>
@@ -2844,13 +2844,13 @@ export default function CabinetEstimator({
 
                 {/* BƯỚC 3: TỔNG HỢP & NẠP VÀO BẢNG BÁO GIÁ */}
                 {selectedProduct && (
-                  <div className="bg-orange-50 border border-orange-200/60 rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4 animate-scale-up text-left">
+                  <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4 animate-scale-up text-left">
                     <div className="space-y-1 text-center md:text-left">
                       <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
                         BÁO CÁO TỔNG HỢP KIỂM SOÁT NHANH
                       </div>
                       <div className="text-xs text-slate-850 leading-relaxed">
-                        Đang soạn: <span className="font-extrabold text-orange-600">{selectedProduct.tenSanPham}</span> ({selectedProduct.id})
+                        Đang soạn: <span className="font-extrabold text-[#0d47c9]">{selectedProduct.tenSanPham}</span> ({selectedProduct.id})
                       </div>
                       <div className="text-[11px] text-slate-600 font-medium font-sans">
                         Phương án: <span className="font-bold text-slate-800">{selectedPriceOption}</span> — Đơn giá: <span className="font-extrabold font-mono text-slate-900">{(typeof chosenPrice === 'number' ? chosenPrice : parseFloat(String(chosenPrice).replace(/,/g, '.')) || 0).toLocaleString('vi-VN')} đ/{selectedProduct.donVi}</span> x <span className="font-extrabold font-mono text-slate-900">{productQty || 0}</span>
@@ -2860,7 +2860,7 @@ export default function CabinetEstimator({
                     <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
                       <div className="text-center sm:text-right">
                         <div className="text-[9px] uppercase font-bold tracking-widest text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
-                        <div className="text-lg font-black font-mono text-orange-600 tracking-tight">
+                        <div className="text-lg font-black font-mono text-[#0d47c9] tracking-tight">
                           {(normalizeQty(productQty) * (typeof chosenPrice === 'number' ? chosenPrice : parseFloat(String(chosenPrice).replace(/,/g, '.')) || 0)).toLocaleString('vi-VN')} <span className="text-xs font-normal text-slate-500">đ</span>
                         </div>
                       </div>
@@ -2868,7 +2868,7 @@ export default function CabinetEstimator({
                       <button
                         type="button"
                         onClick={handleAddProductToQuote}
-                        className="w-full sm:w-auto bg-orange-600 hover:bg-orange-550 active:bg-orange-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-orange-700/20"
+                        className="w-full sm:w-auto bg-[#0d47c9] hover:bg-[#0a3aa8] active:bg-[#0d47c9] text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-[#0d47c9]/10"
                       >
                         <Plus className="w-4 h-4 shrink-0" />
                         {editingItemId ? 'Cập nhật dòng' : 'Thêm sản phẩm'}
@@ -2895,7 +2895,7 @@ export default function CabinetEstimator({
                         type="text"
                         value={customProductOtherName}
                         onChange={(e) => setCustomProductOtherName(e.target.value)}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-orange-500 outline-none font-semibold transition-all placeholder-slate-400"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-semibold transition-all placeholder-slate-400"
                         placeholder="Ví dụ: Thiết kế bổ sung vườn ban công, lót gạch..."
                       />
                     </div>
@@ -2909,7 +2909,7 @@ export default function CabinetEstimator({
                         type="text"
                         value={customProductOtherMaterial}
                         onChange={(e) => setCustomProductOtherMaterial(e.target.value)}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-orange-500 outline-none font-semibold transition-all placeholder-slate-400"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-semibold transition-all placeholder-slate-400"
                         placeholder="Ví dụ: Gỗ công nghiệp An Cường, Nhựa Picomat..."
                       />
                     </div>
@@ -2923,7 +2923,7 @@ export default function CabinetEstimator({
                         type="text"
                         value={customProductOtherUnit}
                         onChange={(e) => setCustomProductOtherUnit(e.target.value)}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-orange-500 outline-none font-semibold transition-all placeholder-slate-400"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-semibold transition-all placeholder-slate-400"
                         placeholder="Ví dụ: bộ, m2, cái..."
                       />
                     </div>
@@ -2944,7 +2944,7 @@ export default function CabinetEstimator({
                           const num = parseFloat(raw);
                           setCustomProductOtherQty(isNaN(num) ? raw : Math.round(num * 1000) / 1000);
                         }}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-orange-500 outline-none font-bold font-mono transition-all text-center"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-bold font-mono transition-all text-center"
                         placeholder="VD: 2,342"
                       />
                     </div>
@@ -2959,7 +2959,7 @@ export default function CabinetEstimator({
                         min="0"
                         value={customProductOtherUnitPrice}
                         onChange={(e) => setCustomProductOtherUnitPrice(e.target.value)}
-                        className="w-full bg-white text-orange-600 border border-slate-200 rounded-xl p-3 text-xs focus:border-orange-500 outline-none font-bold font-mono transition-all"
+                        className="w-full bg-white text-[#0d47c9] border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-bold font-mono transition-all"
                         placeholder="Nhập giá mỗi sản phẩm..."
                       />
                     </div>
@@ -2969,7 +2969,7 @@ export default function CabinetEstimator({
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-orange-500" />
+                        <ImageIcon className="w-3.5 h-3.5 text-[#0d47c9]" />
                         <label className="text-slate-600 font-bold uppercase tracking-wider text-[9px]">
                           Hình ảnh minh họa dòng sản phẩm (1 ảnh)
                         </label>
@@ -2979,7 +2979,7 @@ export default function CabinetEstimator({
                           type="button"
                           onClick={() => draftImageInputRef.current?.click()}
                           disabled={isUploadingDraftImage}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-orange-600 hover:bg-orange-550 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0d47c9] hover:bg-[#0a3aa8] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
                         >
                           <Upload className="w-3 h-3" />
                           {isUploadingDraftImage ? 'Đang tải...' : 'Tải ảnh lên'}
@@ -3010,7 +3010,7 @@ export default function CabinetEstimator({
                           type="button"
                           onClick={() => draftImageInputRef.current?.click()}
                           disabled={isUploadingDraftImage}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-orange-300 text-orange-600 hover:bg-orange-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#bcd0ff] text-[#0d47c9] hover:bg-[#d6e2ff] disabled:opacity-40 disabled:cursor-not-allowed font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
                         >
                           <Upload className="w-3 h-3" />
                           {isUploadingDraftImage ? 'Đang tải...' : 'Thay ảnh khác'}
@@ -3024,7 +3024,7 @@ export default function CabinetEstimator({
                   </div>
 
                   {/* Summary row */}
-                  <div className="bg-orange-50 border border-orange-200/60 rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center md:text-left">
                       <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
                         BÁO CÁO TỔNG HỢP SẢN PHẨM KHÁC
@@ -3040,7 +3040,7 @@ export default function CabinetEstimator({
                     <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
                       <div className="text-center sm:text-right">
                         <div className="text-[9px] uppercase font-bold tracking-widest text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
-                        <div className="text-lg font-black font-mono text-orange-600 tracking-tight">
+                        <div className="text-lg font-black font-mono text-[#0d47c9] tracking-tight">
                           {(normalizeQty(customProductOtherQty) * (typeof customProductOtherUnitPrice === 'number' ? customProductOtherUnitPrice : parseFloat(String(customProductOtherUnitPrice).replace(/,/g, '.')) || 0)).toLocaleString('vi-VN')} <span className="text-xs font-normal text-slate-500">đ</span>
                         </div>
                       </div>
@@ -3048,7 +3048,7 @@ export default function CabinetEstimator({
                       <button
                         type="button"
                         onClick={handleAddCustomOtherProduct}
-                        className="w-full sm:w-auto bg-orange-600 hover:bg-orange-550 active:bg-orange-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-orange-700/20"
+                        className="w-full sm:w-auto bg-[#0d47c9] hover:bg-[#0a3aa8] active:bg-[#0d47c9] text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-[#0d47c9]/10"
                       >
                         <Plus className="w-4 h-4 shrink-0" />
                         {editingItemId && editingSource === 'other' ? 'Cập nhật dòng' : 'Thêm sản phẩm'}
@@ -3092,10 +3092,10 @@ export default function CabinetEstimator({
                       return (
                         <tr
                           key={item.id}
-                          className={`border-b border-slate-100 transition-colors ${editingItemId === item.id ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-slate-50'}`}
+                          className={`border-b border-slate-100 transition-colors ${editingItemId === item.id ? 'bg-[#e8efff] hover:bg-[#d6e2ff]' : 'hover:bg-slate-50'}`}
                         >
                           <td className="px-3 py-2.5 text-center text-slate-500 font-semibold">
-                            {editingItemId === item.id && <span className="text-amber-600">✏️</span>} {idx + 1}
+                            {editingItemId === item.id && <span className="text-[#0d47c9]">✏️</span>} {idx + 1}
                           </td>
                           <td className="px-3 py-2.5">
                             <div className="font-semibold text-slate-900">{item.productName}</div>
@@ -3125,7 +3125,7 @@ export default function CabinetEstimator({
                               <button
                                 onClick={() => !isLocked && handleEditItem(item, (item as any).productType === 'Sản phẩm khác' ? 'other' : 'catalog')}
                                 disabled={isLocked}
-                                className={`text-sky-600 hover:text-sky-700 hover:bg-sky-50 p-1 rounded transition-colors ${
+                                className={`text-[#0d47c9] hover:text-[#0a3aa8] hover:bg-[#d6e2ff] p-1 rounded transition-colors ${
                                   isLocked ? 'opacity-35 cursor-not-allowed' : 'cursor-pointer'
                                 }`}
                                 title={isLocked ? 'Không thể sửa khi hồ sơ đang bị khóa' : 'Sửa dòng này'}
@@ -3189,7 +3189,7 @@ export default function CabinetEstimator({
                 type="button"
                 onClick={() => setIsLocked && setIsLocked(false)}
                 disabled={!isCabinetSaved || !isLocked}
-                className="bg-amber-500 hover:bg-amber-600 text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+                className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
                 title={!isCabinetSaved ? "Nút Chỉnh sửa chỉ mở khi hồ sơ Đã Lưu" : !isLocked ? "Đang trong chế độ chỉnh sửa" : "Chỉnh sửa số liệu báo giá"}
               >
                 <Edit className="w-4 h-4" />
@@ -3389,8 +3389,8 @@ export default function CabinetEstimator({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[250] p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 text-slate-800 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-amber-500" />
+              <div className="w-12 h-12 rounded-full bg-[#e8efff] border border-[#bcd0ff] flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6 text-[#0d47c9]" />
               </div>
               <h4 className="font-extrabold text-base uppercase text-slate-900 tracking-wide">
                 Hồ Sơ Đã Tồn Tại!
@@ -3401,7 +3401,7 @@ export default function CabinetEstimator({
               <button
                 type="button"
                 onClick={() => setShowExistsAlert(false)}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
+                className="w-full bg-[#0d47c9] hover:bg-[#0a3aa8] text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
               >
                 Đồng ý
               </button>

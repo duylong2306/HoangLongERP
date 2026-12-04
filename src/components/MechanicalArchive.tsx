@@ -617,7 +617,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
     <div className="bg-white text-slate-800 rounded-2xl border border-slate-200 p-6 space-y-6 text-left" id="mechanical_archive_workspace">
       <div>
         <h3 className="font-black text-lg text-slate-800 uppercase tracking-wider flex items-center gap-2">
-          <span className="p-1 px-2.5 bg-pink-50 text-pink-700 rounded-lg border border-pink-200 text-xs">⚙️ MECHANICAL ARCHIVE</span>
+          <span className="p-1 px-2.5 bg-[#e8efff] text-[#0a3aa8] rounded-lg border border-[#bcd0ff] text-xs">⚙️ MECHANICAL ARCHIVE</span>
           Hồ Sơ Lưu Trữ Báo Giá Cơ Khí Hàn
         </h3>
       </div>
@@ -630,7 +630,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
             placeholder="Tìm theo Mã hồ sơ, Tên khách hàng, SĐT..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2.5 rounded-lg text-xs outline-none focus:border-pink-500 text-slate-800 placeholder-slate-400 font-medium"
+            className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2.5 rounded-lg text-xs outline-none focus:border-[#0d47c9] text-slate-800 placeholder-slate-400 font-medium"
           />
         </div>
       </div>
@@ -703,13 +703,13 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                             statusLabel: item.isApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: item.isApproved 
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm' 
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'contract' as const,
                             label: 'Hợp Đồng',
                             code: item.code ? 'HĐ-' + item.code.replace('BGCK-', '') : 'HỒ SƠ HỢP ĐỒNG',
-                            color: 'text-sky-600 bg-sky-50 border-sky-200',
+                            color: 'text-[#0d47c9] bg-[#e8efff] border-[#bcd0ff]',
                             // Nguồn xác định "Đã Duyệt" DUY NHẤT là contractApproved — KHÔNG
                             // điều kiện thêm theo contractHtml có tồn tại hay không, vì hồ sơ
                             // có thể đã duyệt (contractApproved=true) mà contractHtml vẫn rỗng
@@ -719,17 +719,17 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                             statusLabel: (item as any).contractApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).contractApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'acceptance' as const,
                             label: 'Nghiệm Thu',
                             code: item.code ? 'NT-' + item.code.replace('BGCK-', '') : 'BIÊN BẢN NGHIỆM THU',
-                            color: 'text-amber-600 bg-amber-50 border-amber-200',
+                            color: 'text-[#0d47c9] bg-[#e8efff] border-[#bcd0ff]',
                             statusLabel: (item as any).acceptanceApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).acceptanceApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'liquidation' as const,
@@ -739,7 +739,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                             statusLabel: (item as any).liquidationApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).liquidationApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           },
                           {
                             type: 'legal' as const,
@@ -749,7 +749,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                             statusLabel: (item as any).legalApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).legalApproved
                               ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
+                              : 'bg-white text-[#0d47c9] border-[#bcd0ff] shadow-sm'
                           }
                         ];
 
@@ -767,7 +767,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                               <td className="px-4 py-3 text-center font-mono text-slate-500 font-bold border-r border-slate-200">
                                 {globalIndex}
                               </td>
-                              <td className="px-4 py-3 font-bold font-mono text-pink-500 uppercase">
+                              <td className="px-4 py-3 font-bold font-mono text-[#0d47c9] uppercase">
                                 {doc.code}
                               </td>
                               <td className="px-4 py-3">
@@ -784,7 +784,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                               <td className="px-4 py-3 max-w-[200px] truncate text-[11px] text-slate-500" title={itemSummary}>
                                 {itemSummary}
                               </td>
-                              <td className="px-4 py-3 text-right font-mono font-semibold text-pink-600">
+                              <td className="px-4 py-3 text-right font-mono font-semibold text-[#0d47c9]">
                                 {totalWeight > 0 ? `${totalWeight.toLocaleString('vi-VN')} kg` : 'N/A'}
                               </td>
                               <td className="px-4 py-3 text-slate-450 font-medium">
@@ -830,7 +830,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                                           }
                                           onEditQuote(item);
                                         }}
-                                        className="p-1.5 bg-amber-50 text-amber-700 hover:text-amber-800 rounded border border-amber-200 hover:bg-amber-100 transition shadow cursor-pointer"
+                                        className="p-1.5 bg-[#e8efff] text-[#0a3aa8] hover:text-[#0a3aa8] rounded border border-[#bcd0ff] hover:bg-[#d6e2ff] transition shadow cursor-pointer"
                                         title="Sửa Báo Giá"
                                       >
                                         <Pencil className="w-3.5 h-3.5" />
@@ -895,8 +895,8 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-4xl text-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 print-portal-card">
             <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between print-hide">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-pink-50 flex items-center justify-center border border-pink-200">
-                  <FileText className="w-4 h-4 text-pink-600" />
+                <div className="w-8 h-8 rounded-xl bg-[#e8efff] flex items-center justify-center border border-[#bcd0ff]">
+                  <FileText className="w-4 h-4 text-[#0d47c9]" />
                 </div>
                 <div>
                   <h4 className="font-extrabold text-sm text-slate-900 uppercase tracking-wider">
@@ -1028,7 +1028,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                         }
                         onEditQuote(selectedQuote);
                       }}
-                      className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
+                      className="px-5 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Sửa Báo Giá
@@ -1055,7 +1055,7 @@ export default function MechanicalArchive({ currentUser, canEdit = true, canDele
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-5 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
+                  className="px-5 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all hover:scale-[1.01]"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   In Hồ Sơ

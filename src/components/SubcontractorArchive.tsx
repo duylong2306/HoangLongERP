@@ -328,7 +328,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
     if (isApproved || statusNormalized === 'hoàn thành') {
       return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
     }
-    return 'bg-amber-50 text-amber-700 border border-amber-200';
+    return 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff]';
   };
 
   const selectedSupplier = suppliers.find(s => s.id === selectedQuote?.subcontractorId);
@@ -682,7 +682,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                     Mã HĐ: {tempQuote.code} {(tempQuote.isApproved || (tempQuote.status || '').trim().toLowerCase() === 'hoàn thành') ? (
                       <span className="ml-2 text-emerald-600 font-bold">● ĐÃ DUYỆT</span>
                     ) : (
-                      <span className="ml-2 text-amber-500 font-bold">● CHƯA DUYỆT</span>
+                      <span className="ml-2 text-[#0d47c9] font-bold">● CHƯA DUYỆT</span>
                     )}
                   </p>
                 </div>
@@ -789,7 +789,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                         addToast({ title: '❌ Lỗi', message: 'Có lỗi xảy ra khi phê duyệt hợp đồng.', type: 'error' });
                       }
                     }}
-                    style={{ color: '#ffffff' }} className="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white transition-colors rounded-xl text-[10px] font-bold font-sans flex items-center gap-1.5 cursor-pointer shadow-sm animate-pulse"
+                    style={{ color: '#ffffff' }} className="px-3.5 py-1.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white transition-colors rounded-xl text-[10px] font-bold font-sans flex items-center gap-1.5 cursor-pointer shadow-sm animate-pulse"
                   >
                     <FileCheck className="w-3.5 h-3.5" />
                     Duyệt Hợp Đồng
@@ -812,7 +812,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300 shadow-sm">
-                    <span className="text-[9px] font-bold font-sans text-amber-600 px-1.5">🔓 ĐANG SỬA</span>
+                    <span className="text-[9px] font-bold font-sans text-[#0d47c9] px-1.5">🔓 ĐANG SỬA</span>
                     <button
                       onClick={handleSaveSubcontractorDoc}
                       disabled={savingDoc}

@@ -1453,7 +1453,7 @@ export default function MechanicalEstimator({
               onClick={() => setActiveTemplateTab('quote')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'quote' 
-                  ? 'text-pink-500 border-b-2 border-pink-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1464,7 +1464,7 @@ export default function MechanicalEstimator({
               onClick={() => setActiveTemplateTab('contract')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'contract' 
-                  ? 'text-pink-500 border-b-2 border-pink-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1475,7 +1475,7 @@ export default function MechanicalEstimator({
               onClick={() => setActiveTemplateTab('acceptance')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'acceptance' 
-                  ? 'text-pink-500 border-b-2 border-pink-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1486,7 +1486,7 @@ export default function MechanicalEstimator({
               onClick={() => setActiveTemplateTab('liquidation')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'liquidation' 
-                  ? 'text-pink-500 border-b-2 border-pink-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1497,7 +1497,7 @@ export default function MechanicalEstimator({
               onClick={() => setActiveTemplateTab('legal')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'legal' 
-                  ? 'text-pink-500 border-b-2 border-pink-500' 
+                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1515,7 +1515,7 @@ export default function MechanicalEstimator({
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
                   ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
-                  : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200 cursor-pointer active:scale-95'
+                  : 'bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] border-[#bcd0ff] cursor-pointer active:scale-95'
               }`}
             >
               ⭐ Đặt làm mặc định
@@ -1540,8 +1540,8 @@ export default function MechanicalEstimator({
           <>
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
               <div className="mb-6">
-                <h4 className="font-extrabold text-base text-pink-500 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-pink-500 animate-pulse"></span>
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[#0d47c9] animate-pulse"></span>
                   Cấu hình Header Báo giá (Logo & Doanh nghiệp) - Cơ khí
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1592,7 +1592,7 @@ export default function MechanicalEstimator({
                       />
                       <label 
                         htmlFor={isTemplateEditable ? "company-logo-input-mechanical-tmpl" : undefined}
-                        className={`px-4 py-2 bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
+                        className={`px-4 py-2 bg-[#e8efff] text-[#0a3aa8] hover:bg-[#d6e2ff] border border-[#bcd0ff] rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
                           !isTemplateEditable ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
                         }`}
                       >
@@ -1624,7 +1624,7 @@ export default function MechanicalEstimator({
                       value={companyLogoText}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanyLogoText(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-pink-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: HOANG LONG"
                     />
                   </div>
@@ -1635,7 +1635,7 @@ export default function MechanicalEstimator({
                       value={companySlogan}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanySlogan(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-pink-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: Construction - Furniture - Doors"
                     />
                   </div>
@@ -1668,7 +1668,7 @@ export default function MechanicalEstimator({
             {/* Thông tin điều khoản và lưu ý tùy biến */}
             <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
               <div className="mb-4">
-                <h4 className="font-extrabold text-base text-pink-500 uppercase tracking-wider flex items-center gap-2">
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
                   📝 Điều khoản & Ghi chú Báo giá Cơ khí
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1689,7 +1689,7 @@ export default function MechanicalEstimator({
         {activeTemplateTab === 'contract' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-pink-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📜 Soạn thảo Mẫu Hợp đồng Thi công Cơ khí
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1710,7 +1710,7 @@ export default function MechanicalEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-pink-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1718,47 +1718,47 @@ export default function MechanicalEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{CONG_TRINH}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{CONG_TRINH}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{HANG_MUC}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{HANG_MUC}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên sản phẩm đầu tiên</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{DIA_DIEM}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_DIEM}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{NGAY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày lập (ngày/tháng/năm)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{DIA_CHI_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_CHI_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{DIEN_THOAI_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIEN_THOAI_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">SĐT khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TONG_CONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng cộng (số)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng tiền bằng chữ</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
                     <span className="text-slate-500 text-[10px]">Bảng phụ lục cơ khí</span>
                   </div>
                 </div>
@@ -1770,7 +1770,7 @@ export default function MechanicalEstimator({
         {activeTemplateTab === 'acceptance' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-pink-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📋 Soạn thảo Mẫu Biên bản Nghiệm thu Bàn giao Cơ khí
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1789,7 +1789,7 @@ export default function MechanicalEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-pink-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1797,35 +1797,35 @@ export default function MechanicalEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_BIEN_BAN_NT}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_BIEN_BAN_NT}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số biên bản nghiệm thu</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{CONG_TRINH}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{CONG_TRINH}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{HANG_MUC}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{HANG_MUC}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên sản phẩm đầu tiên</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{DIA_DIEM}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{DIA_DIEM}}"}</code>
                     <span className="text-slate-500 text-[10px]">Địa chỉ công trình</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{NGAY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày lập (ngày/tháng/năm)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{BANG_CHI_TIET_BÁO_GIÁ}}"}</code>
                     <span className="text-slate-500 text-[10px]">Bảng phụ lục cơ khí</span>
                   </div>
                 </div>
@@ -1837,7 +1837,7 @@ export default function MechanicalEstimator({
         {activeTemplateTab === 'liquidation' && (
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-pink-500 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 🤝 Soạn thảo Mẫu Biên bản Thanh lý Hợp đồng Cơ khí
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1856,7 +1856,7 @@ export default function MechanicalEstimator({
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-pink-600 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1864,31 +1864,31 @@ export default function MechanicalEstimator({
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_THANH_LY}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_THANH_LY}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số biên bản thanh lý</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_HOP_DONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số hợp đồng (mã dự án)</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{SO_BIEN_BAN_NT}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{SO_BIEN_BAN_NT}}"}</code>
                     <span className="text-slate-500 text-[10px]">Số nghiệm thu</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{NGAY_NGHIEM_THU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{NGAY_NGHIEM_THU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Ngày nghiệm thu bàn giao</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TEN_KHACH_HANG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tên khách hàng</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TONG_CONG}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG}}"}</code>
                     <span className="text-slate-500 text-[10px]">Khối lượng thanh toán thực tế</span>
                   </div>
                   <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                    <code className="text-pink-600 select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
+                    <code className="text-[#0d47c9] select-all font-mono">{"{{TONG_CONG_CHU}}"}</code>
                     <span className="text-slate-500 text-[10px]">Tổng tiền thanh lý bằng chữ</span>
                   </div>
                 </div>
@@ -1908,11 +1908,11 @@ export default function MechanicalEstimator({
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl shadow-xl">
           <div className="flex items-center gap-3 text-xs text-slate-600">
             <span className="flex h-2.5 w-2.5 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-pink-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0d47c9] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0d47c9]"></span>
             </span>
             <div>
-              <span className="font-bold text-pink-600">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
+              <span className="font-bold text-[#0d47c9]">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
             </div>
           </div>
           
@@ -1926,7 +1926,7 @@ export default function MechanicalEstimator({
               className={`w-full sm:w-auto px-5 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95 ${
                 isTemplateEditable
                   ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-200'
-                  : 'bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200'
+                  : 'bg-[#e8efff] text-[#0a3aa8] hover:bg-[#d6e2ff] border border-[#bcd0ff]'
               }`}
             >
               {isTemplateEditable ? '🔒 Khóa' : '✍️ Chỉnh sửa'}
@@ -1971,7 +1971,7 @@ export default function MechanicalEstimator({
               className={`w-full sm:w-auto px-5 py-3 font-extrabold text-xs uppercase tracking-wider rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 ${
                 dbSaving || !isTemplateEditable
                   ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed pointer-events-none'
-                  : 'bg-pink-600 hover:bg-pink-500 text-white'
+                  : 'bg-[#0d47c9] hover:bg-[#0a3aa8] text-white'
               }`}
             >
               {dbSaving ? <MiniLoader size={16} /> : <Save className="w-4 h-4" />}
@@ -2030,7 +2030,7 @@ export default function MechanicalEstimator({
                   type="button"
                   onClick={() => !isLockedVal && setIsProjDropdownOpen(!isProjDropdownOpen)}
                   disabled={isLockedVal}
-                  className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-left hover:border-slate-300 focus:border-pink-500 transition-all flex items-center justify-between shadow-sm cursor-pointer ${isLockedVal ? 'opacity-65 cursor-not-allowed bg-slate-50 border-dashed' : ''}`}
+                  className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-left hover:border-slate-300 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm cursor-pointer ${isLockedVal ? 'opacity-65 cursor-not-allowed bg-slate-50 border-dashed' : ''}`}
                 >
                   <span className="truncate">
                     {selectedProjectId ? (
@@ -2039,10 +2039,10 @@ export default function MechanicalEstimator({
                         return activeProj ? `${activeProj.name}` : selectedProjectId;
                       })()
                     ) : (
-                      <span className="text-pink-600 font-bold">Báo giá Độc lập</span>
+                      <span className="text-[#0d47c9] font-bold">Báo giá Độc lập</span>
                     )}
                   </span>
-                  <Sliders className="w-3.5 h-3.5 text-pink-500 shrink-0 ml-2" />
+                  <Sliders className="w-3.5 h-3.5 text-[#0d47c9] shrink-0 ml-2" />
                 </button>
 
                 {/* Dropdown Popup Panel */}
@@ -2055,7 +2055,7 @@ export default function MechanicalEstimator({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onClick={(e) => e.stopPropagation()} // stop close dropdown
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-pink-500 font-medium placeholder-slate-400 transition-all"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                         placeholder="Tìm dự án theo tên hoặc mã..."
                       />
                       <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2108,14 +2108,14 @@ export default function MechanicalEstimator({
                               }}
                               className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                 selectedProjectId === p.id
-                                  ? 'bg-pink-50 text-pink-700 border border-pink-200 font-bold'
+                                  ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff] font-bold'
                                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                               }`}
                             >
                               <div className="font-bold text-slate-800 flex items-center justify-between">
                                 <span>{p.name}</span>
                                 {hasArchive && (
-                                  <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-pink-50 text-pink-700 px-1.5 py-0.5 rounded font-black border border-pink-200 animate-pulse">
+                                  <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-[#e8efff] text-[#0a3aa8] px-1.5 py-0.5 rounded font-black border border-[#bcd0ff] animate-pulse">
                                     📁 ĐÃ CÓ HS
                                   </span>
                                 )}
@@ -2141,7 +2141,7 @@ export default function MechanicalEstimator({
                   className={`w-full rounded-lg p-2.5 border text-xs font-semibold shadow-sm transition-all outline-none ${
                     selectedProjectId || isLockedVal
                       ? "bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed border-dashed" 
-                      : "bg-white border-slate-200 text-slate-800 focus:border-pink-500"
+                      : "bg-white border-slate-200 text-slate-800 focus:border-[#0d47c9]"
                   }`}
                   placeholder={selectedProjectId ? "" : isLockedVal ? "" : "Nhập tên Dự án cơ khí... *"}
                 />
@@ -2155,7 +2155,7 @@ export default function MechanicalEstimator({
                   type="button"
                   onClick={() => !isLockedVal && setIsCustDropdownOpen(!isCustDropdownOpen)}
                   disabled={isLockedVal}
-                  className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 focus:border-pink-500 transition-all flex items-center justify-between shadow-sm cursor-pointer ${isLockedVal ? 'opacity-65 cursor-not-allowed bg-slate-50 border-dashed' : ''}`}
+                  className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm cursor-pointer ${isLockedVal ? 'opacity-65 cursor-not-allowed bg-slate-50 border-dashed' : ''}`}
                 >
                   <span className="truncate">
                     {customerName || <span className="text-slate-500 font-normal">Chọn khách hàng từ danh sách *</span>}
@@ -2172,7 +2172,7 @@ export default function MechanicalEstimator({
                         value={custSearchQuery}
                         onChange={(e) => setCustSearchQuery(e.target.value)}
                         onClick={(e) => e.stopPropagation()} // stop close dropdown
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-pink-500 font-medium placeholder-slate-400 transition-all"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                         placeholder="Tìm khách hàng theo tên hoặc SĐT..."
                       />
                       <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2200,7 +2200,7 @@ export default function MechanicalEstimator({
                             onClick={() => handleSelectCustomer(c)}
                             className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                               selectedCustomerId === c.id
-                                ? 'bg-pink-50 text-pink-700 border border-pink-200 font-bold'
+                                ? 'bg-[#e8efff] text-[#0a3aa8] border border-[#bcd0ff] font-bold'
                                 : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                             }`}
                           >
@@ -2221,7 +2221,7 @@ export default function MechanicalEstimator({
                     <button
                       type="button"
                       onClick={() => setShowQuickCreateCust(true)}
-                      className="text-[10px] text-pink-600 hover:text-pink-700 font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
+                      className="text-[10px] text-[#0d47c9] hover:text-[#0a3aa8] font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
                     >
                       ➕ Tạo khách hàng nhanh
                     </button>
@@ -2239,7 +2239,7 @@ export default function MechanicalEstimator({
                   value={customerRepresentative}
                   disabled={isLockedVal}
                   onChange={(e) => setCustomerRepresentative(e.target.value)}
-                  className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-xs focus:border-pink-500 transition-all disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
+                  className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-xs focus:border-[#0d47c9] transition-all disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
                   placeholder="Mặc định theo Tên khách hàng"
                 />
               </div>
@@ -2274,10 +2274,10 @@ export default function MechanicalEstimator({
               <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4 mb-4" id="mech_add_item_form">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-3 gap-2">
                   <div className="flex items-center gap-2">
-                    <Calculator className="w-4 h-4 text-pink-500" />
+                    <Calculator className="w-4 h-4 text-[#0d47c9]" />
                     <span className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
                       {editingItemId ? (
-                        <>✏️ Cập nhật hạng mục báo giá <span className="text-pink-600 normal-case tracking-normal">(đang sửa dòng #{quoteItems.findIndex(i => i.id === editingItemId) + 1})</span></>
+                        <>✏️ Cập nhật hạng mục báo giá <span className="text-[#0d47c9] normal-case tracking-normal">(đang sửa dòng #{quoteItems.findIndex(i => i.id === editingItemId) + 1})</span></>
                       ) : (
                         <>Thêm hạng mục báo giá cơ khí (Cửa Nhôm Kính & Sắt CNC)</>
                       )}
@@ -2304,7 +2304,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={sign}
                         onChange={(e) => setSign(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Nhập ký hiệu..."
                       />
                     </div>
@@ -2315,7 +2315,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: Cửa đi 4 cánh Xingfa nhập khẩu..."
                       />
                     </div>
@@ -2326,7 +2326,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={drawingType}
                         onChange={(e) => setDrawingType(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-semibold"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-semibold"
                         placeholder="Cửa đi 1 cánh mở quay..."
                       />
                     </div>
@@ -2340,7 +2340,7 @@ export default function MechanicalEstimator({
                         inputMode="decimal"
                         value={ngang}
                         onChange={(e) => setNgang(round3Str(e.target.value))}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: 0.915"
                       />
                     </div>
@@ -2353,7 +2353,7 @@ export default function MechanicalEstimator({
                         inputMode="decimal"
                         value={cao}
                         onChange={(e) => setCao(round3Str(e.target.value))}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: 2.765"
                       />
                     </div>
@@ -2364,7 +2364,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={unit}
                         onChange={(e) => setUnit(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Bộ hoặc M2..."
                       />
                     </div>
@@ -2377,7 +2377,7 @@ export default function MechanicalEstimator({
                         inputMode="decimal"
                         value={qty}
                         onChange={(e) => setQty(round3Str(e.target.value))}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: 1"
                       />
                     </div>
@@ -2390,7 +2390,7 @@ export default function MechanicalEstimator({
                         inputMode="decimal"
                         value={unitPrice}
                         onChange={(e) => setUnitPrice(round3Str(e.target.value))}
-                        className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-pink-500 font-extrabold text-xs"
+                        className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-extrabold text-xs"
                         placeholder="Ví dụ: 2200000"
                       />
                     </div>
@@ -2414,7 +2414,7 @@ export default function MechanicalEstimator({
                         rows={2}
                         value={quyCach}
                         onChange={(e) => setQuyCach(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium resize-none leading-relaxed"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium resize-none leading-relaxed"
                         placeholder="Ví dụ: XINGFA hệ 55 • màu ghi xám • kính cường lực 8mm • phụ kiện Kinlong..."
                       />
                     </div>
@@ -2426,7 +2426,7 @@ export default function MechanicalEstimator({
                         rows={2}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium resize-none leading-relaxed"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium resize-none leading-relaxed"
                         placeholder="Ví dụ: Khoan lỗ thoát nước đáy cửa chính..."
                       />
                     </div>
@@ -2453,7 +2453,7 @@ export default function MechanicalEstimator({
                           type="button"
                           onClick={() => itemImageInputRef.current?.click()}
                           disabled={isUploadingItemImage}
-                          className="w-full bg-slate-100 border border-slate-300 text-slate-600 hover:text-slate-900 hover:border-pink-500 rounded-lg p-2 flex items-center justify-center gap-1.5 cursor-pointer text-[10px] font-bold transition-all disabled:opacity-50"
+                          className="w-full bg-slate-100 border border-slate-300 text-slate-600 hover:text-slate-900 hover:border-[#0d47c9] rounded-lg p-2 flex items-center justify-center gap-1.5 cursor-pointer text-[10px] font-bold transition-all disabled:opacity-50"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           {isUploadingItemImage ? 'Đang tải...' : 'Chọn ảnh'}
@@ -2477,7 +2477,7 @@ export default function MechanicalEstimator({
                       <select
                         value={group}
                         onChange={(e) => setGroup(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-semibold"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-semibold"
                       >
                         <option value="iron_frame">1. Khung kèo thép vững chịu lực</option>
                         <option value="roofing">2. Mái che Poly, mái kính an toàn</option>
@@ -2494,7 +2494,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: Giàn hoa sắt hộp mạ kẽm..."
                       />
                     </div>
@@ -2505,14 +2505,14 @@ export default function MechanicalEstimator({
                         <button
                           type="button"
                           onClick={() => setPricingMethod('quick')}
-                          className={`flex-1 py-1 px-2 rounded-md text-[9px] font-bold transition-all cursor-pointer ${pricingMethod === 'quick' ? 'bg-slate-100 text-pink-600 font-black' : 'text-slate-500 hover:text-slate-800'}`}
+                          className={`flex-1 py-1 px-2 rounded-md text-[9px] font-bold transition-all cursor-pointer ${pricingMethod === 'quick' ? 'bg-slate-100 text-[#0d47c9] font-black' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                           Gia công Kg/M
                         </button>
                         <button
                           type="button"
                           onClick={() => setPricingMethod('detail')}
-                          className={`flex-1 py-1 px-2 rounded-md text-[9px] font-bold transition-all cursor-pointer ${pricingMethod === 'detail' ? 'bg-slate-100 text-pink-600 font-black' : 'text-slate-500 hover:text-slate-800'}`}
+                          className={`flex-1 py-1 px-2 rounded-md text-[9px] font-bold transition-all cursor-pointer ${pricingMethod === 'detail' ? 'bg-slate-100 text-[#0d47c9] font-black' : 'text-slate-500 hover:text-slate-800'}`}
                         >
                           Bốc tách Thép
                         </button>
@@ -2530,7 +2530,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={weightKg}
                             onChange={(e) => setWeightKg(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 1200"
                           />
                         </div>
@@ -2543,7 +2543,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={unitPricePerKg}
                             onChange={(e) => setUnitPricePerKg(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 38000"
                           />
                         </div>
@@ -2556,7 +2556,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={qty}
                             onChange={(e) => setQty(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 1"
                           />
                         </div>
@@ -2567,7 +2567,7 @@ export default function MechanicalEstimator({
                             type="text"
                             value={materials}
                             onChange={(e) => setMaterials(e.target.value)}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: Thép hộp Hòa Phát mạ kẽm..."
                           />
                         </div>
@@ -2583,7 +2583,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={steelTons}
                             onChange={(e) => setSteelTons(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 1.8"
                           />
                         </div>
@@ -2595,7 +2595,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={steelPricePerTon}
                             onChange={(e) => setSteelPricePerTon(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-emerald-600 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 18500000"
                           />
                         </div>
@@ -2607,7 +2607,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={qty}
                             onChange={(e) => setQty(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 1"
                           />
                         </div>
@@ -2619,7 +2619,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={directWelderLabor}
                             onChange={(e) => setDirectWelderLabor(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 14000000"
                           />
                         </div>
@@ -2631,7 +2631,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={zincCoatLiters}
                             onChange={(e) => setZincCoatLiters(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 35"
                           />
                         </div>
@@ -2643,7 +2643,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={zincCoatPricePerLiter}
                             onChange={(e) => setZincCoatPricePerLiter(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 165000"
                           />
                         </div>
@@ -2655,7 +2655,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={weldingRodBoxes}
                             onChange={(e) => setWeldingRodBoxes(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 12"
                           />
                         </div>
@@ -2667,7 +2667,7 @@ export default function MechanicalEstimator({
                             inputMode="decimal"
                             value={weldingRodPricePerBox}
                             onChange={(e) => setWeldingRodPricePerBox(round3Str(e.target.value))}
-                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                             placeholder="Ví dụ: 240000"
                           />
                         </div>
@@ -2681,7 +2681,7 @@ export default function MechanicalEstimator({
                         type="text"
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-pink-500 font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 outline-none focus:border-[#0d47c9] font-medium"
                         placeholder="Ví dụ: Bản mã dày 8ly khoan neo 4 lỗ..."
                       />
                     </div>
@@ -2717,7 +2717,7 @@ export default function MechanicalEstimator({
                   const areaVal = estimatorMode === 'door' ? round3(parseNum(ngang) * parseNum(cao)) : 0;
 
                   return (
-                    <div className="bg-white border border-pink-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in zoom-in-95 duration-200 text-left shadow-lg">
+                    <div className="bg-white border border-[#bcd0ff] rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in zoom-in-95 duration-200 text-left shadow-lg">
                       <div className="space-y-1 text-center md:text-left min-w-0">
                         <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
                           BÁO CÁO TỔNG HỢP KIỂM SOÁT NHANH
@@ -2725,7 +2725,7 @@ export default function MechanicalEstimator({
                         {hasPreview ? (
                           <>
                             <div className="text-xs text-slate-800 leading-relaxed truncate">
-                              Đang soạn: <span className="font-extrabold text-pink-600">{name.trim()}</span>
+                              Đang soạn: <span className="font-extrabold text-[#0d47c9]">{name.trim()}</span>
                               {sign.trim() && <span className="text-slate-500"> (Ký hiệu: <span className="font-bold text-slate-600">{sign.trim()}</span>)</span>}
                             </div>
                             {estimatorMode === 'door' ? (
@@ -2761,7 +2761,7 @@ export default function MechanicalEstimator({
                         <button
                           type="button"
                           onClick={handleAddItem}
-                          className={`w-full sm:w-auto ${editingItemId ? 'bg-amber-600 hover:bg-amber-500' : 'bg-pink-600 hover:bg-pink-500'} text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-[0.98]`}
+                          className={`w-full sm:w-auto ${editingItemId ? 'bg-[#0d47c9] hover:bg-[#0a3aa8]' : 'bg-[#0d47c9] hover:bg-[#0a3aa8]'} text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-[0.98]`}
                         >
                           <Plus className="w-4 h-4" />
                           {editingItemId ? 'Cập nhật dòng hạng mục' : 'Thêm vào bảng'}
@@ -2773,7 +2773,7 @@ export default function MechanicalEstimator({
               </div>
             ) : (
               <div className="p-4 mb-4 bg-slate-50 border border-dashed border-slate-200 text-slate-500 rounded-xl text-center text-xs font-semibold">
-                🔒 Hồ sơ báo giá đang ở chế độ <strong>Khóa số liệu</strong>. Vui lòng bấm nút <strong className="text-pink-600 font-black">"Chỉnh sửa"</strong> ở thanh hành động bên dưới để cập nhật lại số liệu.
+                🔒 Hồ sơ báo giá đang ở chế độ <strong>Khóa số liệu</strong>. Vui lòng bấm nút <strong className="text-[#0d47c9] font-black">"Chỉnh sửa"</strong> ở thanh hành động bên dưới để cập nhật lại số liệu.
               </div>
             )}
 
@@ -2807,10 +2807,10 @@ export default function MechanicalEstimator({
                       return (
                         <tr
                           key={item.id}
-                          className={`border-b border-slate-200 transition-colors ${editingItemId === item.id ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-slate-50'}`}
+                          className={`border-b border-slate-200 transition-colors ${editingItemId === item.id ? 'bg-[#e8efff] hover:bg-[#d6e2ff]' : 'hover:bg-slate-50'}`}
                         >
                           <td className="px-3 py-2.5 text-center font-mono text-slate-500">
-                            {editingItemId === item.id && <span className="text-amber-600">✏️</span>} {isDoor ? (item.sign || `C${idx + 1}`) : `STT ${idx + 1}`}
+                            {editingItemId === item.id && <span className="text-[#0d47c9]">✏️</span>} {isDoor ? (item.sign || `C${idx + 1}`) : `STT ${idx + 1}`}
                           </td>
                           <td className="px-3 py-2.5">
                             <div className="font-semibold text-slate-800">{item.name}</div>
@@ -2835,7 +2835,7 @@ export default function MechanicalEstimator({
                                 )}
                               </div>
                             )}
-                            {item.notes && <div className="text-[10px] text-pink-600 italic mt-1">Ghi chú: *{item.notes}</div>}
+                            {item.notes && <div className="text-[10px] text-[#0d47c9] italic mt-1">Ghi chú: *{item.notes}</div>}
                           </td>
                           <td className="px-3 py-2.5 text-center">
                             {item.imageUrl ? (
@@ -2877,7 +2877,7 @@ export default function MechanicalEstimator({
                               <button
                                 disabled={isLockedVal}
                                 onClick={() => !isLockedVal && handleEditItem(item)}
-                                className="text-sky-600 hover:text-sky-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer p-1 rounded hover:bg-slate-100 transition-colors"
+                                className="text-[#0d47c9] hover:text-[#0a3aa8] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer p-1 rounded hover:bg-slate-100 transition-colors"
                                 title={isLockedVal ? "Hồ sơ đã khóa" : "Sửa dòng này"}
                               >
                                 <Edit className="w-4 h-4" />
@@ -2946,7 +2946,7 @@ export default function MechanicalEstimator({
                   className="bg-slate-100 hover:bg-slate-100 text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 border border-slate-300 shadow-md"
                   title={!isMechSavedVal ? "Nút Chỉnh sửa chỉ mở khi hồ sơ Đã Lưu" : !isLockedVal ? "Đang trong chế độ chỉnh sửa" : "Chỉnh sửa số liệu báo giá"}
                 >
-                  <Edit className="w-4 h-4 text-pink-600" />
+                  <Edit className="w-4 h-4 text-[#0d47c9]" />
                   Chỉnh sửa
                 </button>
 
@@ -2955,7 +2955,7 @@ export default function MechanicalEstimator({
                   type="button"
                   onClick={handleSaveQuote}
                   disabled={(isMechSavedVal && isLockedVal) || quoteItems.length === 0 || (!selectedProjectId && !projectName.trim()) || !customerName.trim() || !customerPhone.trim() || !customerAddress.trim()}
-                  className={`${isMechSavedVal && isLockedVal ? 'bg-slate-100 hover:bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed' : 'bg-pink-600 hover:bg-pink-500 text-white'} disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md`}
+                  className={`${isMechSavedVal && isLockedVal ? 'bg-slate-100 hover:bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed' : 'bg-[#0d47c9] hover:bg-[#0a3aa8] text-white'} disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md`}
                   title={(!selectedProjectId && !projectName.trim()) || !customerName.trim() || !customerPhone.trim() || !customerAddress.trim() ? "Vui lòng nhập đầy đủ Dự án/Tên Dự án và Khách hàng" : isMechSavedVal && isLockedVal ? "Hồ sơ đã được lưu" : "Lưu hồ sơ báo giá"}
                 >
                   {isMechSavedVal && isLockedVal ? (
@@ -3030,7 +3030,7 @@ export default function MechanicalEstimator({
               <div className="bg-slate-50 px-6 py-4.5 border-b border-slate-200 flex items-center justify-between print-hide">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-[#fff0f6] flex items-center justify-center border border-[#ffd8e8]">
-                    <FileText className="w-4 h-4 text-pink-600" />
+                    <FileText className="w-4 h-4 text-[#0d47c9]" />
                   </div>
                   <div>
                     <h4 className="font-extrabold text-sm text-slate-900 uppercase tracking-wider">
@@ -3220,8 +3220,8 @@ export default function MechanicalEstimator({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[250] p-4 select-none">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 text-slate-800 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-amber-500" />
+              <div className="w-12 h-12 rounded-full bg-[#e8efff] border border-[#bcd0ff] flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6 text-[#0d47c9]" />
               </div>
               <h4 className="font-extrabold text-base uppercase text-slate-900 tracking-wide">
                 Hồ Sơ Đã Tồn Tại!
@@ -3232,7 +3232,7 @@ export default function MechanicalEstimator({
               <button
                 type="button"
                 onClick={() => setShowExistsAlert(false)}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
+                className="w-full bg-[#0d47c9] hover:bg-[#0a3aa8] text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
               >
                 Đồng ý
               </button>

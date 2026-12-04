@@ -1692,7 +1692,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
                   ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
-                  : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 cursor-pointer active:scale-95'
+                  : 'bg-[#e8efff] hover:bg-[#d6e2ff] text-[#0a3aa8] border-[#bcd0ff] cursor-pointer active:scale-95'
               }`}
             >
               🔄 Khôi phục mặc định
@@ -2205,7 +2205,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           return activeProj ? `${activeProj.name}` : selectedProjectId;
                         })()
                       ) : (
-                        <span className="text-amber-600 font-bold">Báo giá Độc lập</span>
+                        <span className="text-[#0d47c9] font-bold">Báo giá Độc lập</span>
                       )}
                     </span>
                     <Sliders className="w-3.5 h-3.5 text-indigo-600 shrink-0 ml-2" />
@@ -3238,7 +3238,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 type="button"
                 onClick={() => setIsLocked && setIsLocked(false)}
                 disabled={!isConstructionSaved || !isLocked}
-                className="bg-amber-550 hover:bg-amber-600 text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+                className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
                 title={!isConstructionSaved ? "Nút Chỉnh sửa chỉ mở khi hồ sơ Đã Lưu" : !isLocked ? "Đang trong chế độ chỉnh sửa" : "Chỉnh sửa số liệu báo giá"}
               >
                 <Edit className="w-4 h-4" />
@@ -3444,8 +3444,8 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[250] p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 text-slate-800 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-amber-500" />
+              <div className="w-12 h-12 rounded-full bg-[#e8efff] border border-[#bcd0ff] flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6 text-[#0d47c9]" />
               </div>
               <h4 className="font-extrabold text-base uppercase text-slate-900 tracking-wide">
                 Hồ Sơ Đã Tồn Tại!
@@ -3456,7 +3456,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               <button
                 type="button"
                 onClick={() => setShowExistsAlert(false)}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
+                className="w-full bg-[#0d47c9] hover:bg-[#0a3aa8] text-slate-950 font-black text-xs uppercase tracking-wider py-3 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
               >
                 Đồng ý
               </button>
