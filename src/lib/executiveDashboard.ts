@@ -107,7 +107,7 @@ export interface ProjectSpendOverride { paid: number; pending: number }
  *   Có truyền → "Đã chi" khớp từng đồng với bảng Tổng chi phí của Phòng Dự án. Nếu KHÔNG truyền thì chỉ cộng phiếu chi gắn
  *   công trình — bỏ sót tiền đã trả nhà cung cấp theo đơn mua hàng (phiếu chi NCC thường không gắn công trình) nên thấp hơn thực tế.
  */
-export function buildProjectFinance(projects: Project[], receipts: Receipt[], payments: Payment[], today: string, spendByProject?: Map<string, ProjectSpendOverride>): ProjectFinanceRow[] {
+export function buildProjectFinance(projects: Project[], receipts: Receipt[], payments: Payment[], today: string, spendByProject?: Map<string, ProjectSpendOverride>, noDeadline?: (p: Project) => boolean): ProjectFinanceRow[] {
   return projects
     .filter(p => p.status !== 'cancelled')
     .map(p => {
@@ -125,7 +125,8 @@ export function buildProjectFinance(projects: Project[], receipts: Receipt[], pa
       if (contractValue > 0 && spent > contractValue) flags.push('overBudget');
       else if (contractValue > 0 && spentPct >= 80) flags.push('nearBudget');
       const end = toDay(p.endDate);
-      if (end && end < today && p.status !== 'completed') flags.push('late');
+      // Dự án ở cột đặt "Không tính thời hạn" (VD HOÀN THÀNH) không bị coi là trễ tiến độ
+      if (end && end < today && p.status !== 'completed' && !noDeadline?.(p)) flags.push('late');
       return {
         project: p, contractValue, collected, spent, pendingSpent, spentPct, collectedPct,
         cashMargin: collected - spent,

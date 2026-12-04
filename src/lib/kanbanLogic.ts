@@ -36,6 +36,8 @@ export interface KanbanColumnAutomation {
   textStyleStyleBold?: boolean;
   textStyleStyleStrike?: boolean;
   textStyleStyleColor?: string;
+  /** Bật = thẻ dự án nằm ở cột này thì KHÔNG tính thời hạn (không hiện "Trễ n ngày"/"Còn n ngày", không đẩy lên đầu cột). VD cột HOÀN THÀNH. */
+  noDeadline?: boolean;
 }
 
 export interface KanbanColumn {

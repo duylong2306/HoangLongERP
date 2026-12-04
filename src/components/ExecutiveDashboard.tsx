@@ -16,6 +16,7 @@ import {
   materialByDay, proposalStatusCounts, supplierPayable, summarizeAttendance, buildAlerts, type ProjectFinanceRow,
 } from '../lib/executiveDashboard';
 import MiniLoader from './MiniLoader';
+import { isNoDeadlineProject } from '../lib/projectDeadline';
 import { computeProjectProgress, columnsForProject } from '../lib/projectProgress';
 import { useKanbanColumnsBySector } from '../hooks/useKanbanColumnsBySector';
 
@@ -179,7 +180,7 @@ export default function ExecutiveDashboard({ projects, tasks, receipts, payments
   // mua hàng và thầu phụ. Trước đây chỉ cộng phiếu chi gắn công trình nên thấp hơn thực tế (phiếu chi NCC thường không gắn công trình).
   const costs = useMemo(() => buildProjectCosts(projects.map(p => p.id), { payments, orders, advances, contracts, proposals: matProposals }), [projects, payments, orders, advances, contracts, matProposals]);
   const spend = useMemo(() => new Map([...costs].map(([id, c]) => [id, { paid: c.paid, pending: c.pending }] as const)), [costs]);
-  const rows = useMemo(() => buildProjectFinance(projects, receipts, payments, today, spend), [projects, receipts, payments, today, spend]);
+  const rows = useMemo(() => buildProjectFinance(projects, receipts, payments, today, spend, p => isNoDeadlineProject(p, colsBySector)), [projects, receipts, payments, today, spend, colsBySector]);
   const totals = useMemo(() => sumFinance(rows), [rows]);
   const flow = useMemo(() => cashflowByDay(receipts, payments, today, 14), [receipts, payments, today]);
   const categories = useMemo(() => spendByCategory(payments), [payments]);

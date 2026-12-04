@@ -67,7 +67,7 @@ export function buildProjectHealth(
 
     // ── CHẬM so với kế hoạch ──
     const start = parseYmd(p.startDate), end = parseYmd(p.endDate);
-    if (p.status === 'processing' && start !== null && end !== null && end > start && todayMs >= start && todayMs <= end) {
+    if (p.status === 'processing' && !col?.automation?.noDeadline && start !== null && end !== null && end > start && todayMs >= start && todayMs <= end) {
       const expected = Math.round(((todayMs - start) / (end - start)) * 100);
       if (expected >= 20 && pg.value + BEHIND_GAP < expected) alerts.push({ kind: 'behind', text: `Tiến độ ${pg.value}% thấp hơn kế hoạch ${expected}%` });
     }

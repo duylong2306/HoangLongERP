@@ -513,7 +513,7 @@ export default function ProjectKanbanBoard({
   const [activeWorkflowColId, setActiveWorkflowColId] = useState<string>('col_design');
   const [openColMenuId, setOpenColMenuId] = useState<string | null>(null);
   const [selectedActionType, setSelectedActionType] = useState<
-    'assignee' | 'statusSet' | 'status' | 'approval' | 'subtask' | 'textStyle'
+    'assignee' | 'statusSet' | 'status' | 'approval' | 'subtask' | 'textStyle' | 'noDeadline'
   >('assignee');
   const [activeSubtaskRuleIndex, setActiveSubtaskRuleIndex] = useState<number | null>(null);
 
@@ -3122,7 +3122,7 @@ export default function ProjectKanbanBoard({
             // dự án đã hoàn thành / chưa có hạn xuống cuối (sort ổn định nên giữ thứ tự cũ giữa các thẻ bằng nhau).
             const colProjects = sectorProjects
               .filter(p => getProjectColumnId(p, columns) === col.id)
-              .map(p => ({ p, left: getProjectDaysLeft(p) }))
+              .map(p => ({ p, left: col.automation?.noDeadline ? null : getProjectDaysLeft(p) })) // cột đặt "không tính thời hạn" → không xếp theo hạn
               .sort((a, b) => compareByDaysLeft(a.left, b.left))
               .map(x => x.p);
             const kbSize = getKbColPageSize(col.id);
@@ -3136,6 +3136,7 @@ export default function ProjectKanbanBoard({
               col.automation?.assignId,
               col.automation?.statusSet,
               col.automation?.statusUpdate,
+              col.automation?.noDeadline,
               (col.automation?.textStyleStyleItalic || col.automation?.textStyleStyleBold || col.automation?.textStyleStyleStrike || col.automation?.textStyleStyleColor),
               col.automation?.approvalRole && col.automation.approvalRole !== 'none',
               col.automation?.subtaskTitle || (col.automation?.subtaskTitles && col.automation.subtaskTitles.some(t => !!t))
@@ -3245,7 +3246,8 @@ export default function ProjectKanbanBoard({
                       const projTasks = tasksByProjectId.get(p.id) || [];
                       const doneTasks = projTasks.filter(t => t.status === 'completed');
                       const isSelected = selectedProjectId === p.id;
-                      const daysLeft = getProjectDaysLeft(p); // null = đã hoàn thành / chưa có hạn
+                      // null = đã hoàn thành / chưa có hạn / cột đang đặt "không tính thời hạn" (VD cột HOÀN THÀNH) → thẻ không hiện trễ hẹn
+                      const daysLeft = col.automation?.noDeadline ? null : getProjectDaysLeft(p);
 
                       return (
                         <div
@@ -3676,6 +3678,9 @@ export default function ProjectKanbanBoard({
                       <div className="flex justify-between items-center">
                         <span>⏳ Số ngày còn lại:</span>
                         {(() => {
+                          // Dự án đang ở cột đặt "Không tính thời hạn" (VD HOÀN THÀNH) → không đếm ngày, không báo trễ hạn
+                          const curCol = columns.find(c => c.id === getProjectColumnId(selectedProject, columns));
+                          if (curCol?.automation?.noDeadline) return <span className="text-slate-500 italic">Không tính thời hạn (cột {curCol.name})</span>;
                           if (!editStartDate || !editDuration) {
                             return <span className="text-slate-650 italic">-</span>;
                           }
@@ -5263,6 +5268,7 @@ export default function ProjectKanbanBoard({
           ? (alwaysOnAutomation ? true
             : selectedActionType === 'assignee' ? !!activeCol.automation.assignId
             : selectedActionType === 'status' ? !!activeCol.automation.statusUpdate
+            : selectedActionType === 'noDeadline' ? !!activeCol.automation.noDeadline
             : selectedActionType === 'approval' ? (!!activeCol.automation.approvalRole && activeCol.automation.approvalRole !== 'none')
             : selectedActionType === 'subtask' ? (!!activeCol.automation.subtaskTitle || (activeCol.automation.subtaskTitles && activeCol.automation.subtaskTitles.some(t => !!t)))
             : false)
@@ -5295,6 +5301,15 @@ export default function ProjectKanbanBoard({
             iconBg: 'bg-emerald-500/10 border border-emerald-500/30',
             iconColor: 'text-emerald-450 text-emerald-400',
             isActive: (auto: any) => !!auto?.statusUpdate,
+          },
+          noDeadline: {
+            title: 'Không tính thời hạn',
+            description: 'Thẻ ở cột này không hiện trễ hẹn / số ngày còn lại.',
+            helpText: 'Dùng cho cột đã xong việc (VD: Hoàn thành). Khi bật, thẻ dự án nằm trong cột này sẽ không còn hiện "Trễ n ngày" hay "Còn n ngày" dù đã quá thời hạn.',
+            icon: Clock,
+            iconBg: 'bg-slate-500/10 border border-slate-500/30',
+            iconColor: 'text-slate-400',
+            isActive: (auto: any) => !!auto?.noDeadline,
           },
           textStyle: {
             title: 'Kiểu văn bản',
@@ -5352,6 +5367,7 @@ export default function ProjectKanbanBoard({
           if (isActionActive) {
             // Deactivate
             if (selectedActionType === 'assignee') updates.assignId = undefined;
+            else if (selectedActionType === 'noDeadline') updates.noDeadline = false;
             else if (selectedActionType === 'status') updates.statusUpdate = undefined;
             else if (selectedActionType === 'approval') updates.approvalRole = 'none';
             else if (selectedActionType === 'subtask') {
@@ -5361,6 +5377,7 @@ export default function ProjectKanbanBoard({
           } else {
             // Activate with default value
             if (selectedActionType === 'assignee') updates.assignId = employees[0]?.id || 'emp_3';
+            else if (selectedActionType === 'noDeadline') updates.noDeadline = true;
             else if (selectedActionType === 'status') updates.statusUpdate = findDoneColumnId() || columns[columns.length - 1]?.id || 'col_done';
             else if (selectedActionType === 'approval') updates.approvalRole = 'director';
             else if (selectedActionType === 'subtask') {
@@ -5459,6 +5476,18 @@ export default function ProjectKanbanBoard({
                   <p className="text-[10px] text-slate-500">
                     Khi tất cả các công việc con của dự án đạt mốc hoàn thành (Ví dụ: 2/2, 3/3... việc con hoàn tất), hệ thống sẽ tự động dời thẻ sang Cột phân đoạn được chọn trên.
                   </p>
+                </div>
+              );
+
+            case 'noDeadline':
+              return (
+                <div className="space-y-2 text-left">
+                  <p className="text-[11px] text-slate-300">
+                    {auto.noDeadline
+                      ? 'Đang BẬT: thẻ dự án ở cột này không hiện trễ hẹn hay số ngày còn lại.'
+                      : 'Đang TẮT: thẻ dự án ở cột này vẫn hiện số ngày còn lại / trễ hẹn như bình thường.'}
+                  </p>
+                  <p className="text-[10px] text-slate-500">Bấm nút Bật/Tắt phía trên để đổi. Thời hạn của dự án vẫn được giữ nguyên, chỉ không hiển thị khi thẻ nằm ở cột này.</p>
                 </div>
               );
 

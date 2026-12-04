@@ -2,6 +2,9 @@
 // Hạn hoàn thành = endDate (dạng 'YYYY-MM-DD'), hoặc = ngày khởi công + N ngày khi endDate chỉ lưu "N ngày".
 // Cùng cách tính với khối "Số ngày còn lại" trong chi tiết dự án để hai nơi luôn khớp.
 
+import { columnsForProject, stageIdOf } from './projectProgress';
+import type { KanbanColumn } from './kanbanLogic';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 // 'YYYY-MM-DD' (có thể kèm giờ) → Date theo giờ máy, 00:00 — tránh lệch ngày do múi giờ.
@@ -40,4 +43,17 @@ export function compareByDaysLeft(a: number | null, b: number | null): number {
   if (a === null) return 1;
   if (b === null) return -1;
   return a - b;
+}
+
+/**
+ * Dự án đang ở cột Kanban đặt "Không tính thời hạn" (automation.noDeadline, VD cột HOÀN THÀNH)?
+ * Khi đúng thì mọi nơi hiển thị / cảnh báo trễ hạn phải bỏ qua dự án này.
+ */
+export function isNoDeadlineProject(
+  p: { type?: string; status?: string; kanbanColumnId?: string },
+  bySector: Partial<Record<string, KanbanColumn[]>>,
+): boolean {
+  const cols = columnsForProject(p as any, bySector);
+  const stageId = stageIdOf(p as any, cols);
+  return !!cols.find(c => c.id === stageId)?.automation?.noDeadline;
 }

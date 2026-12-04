@@ -13,6 +13,7 @@ import { dbService } from '../../lib/dbService';
 import { computeProjectProgress, columnsForProject, stageIdOf, buildPipeline, progressTone } from '../../lib/projectProgress';
 import { useKanbanColumnsBySector } from '../../hooks/useKanbanColumnsBySector';
 import { useStageEntries } from '../../hooks/useStageEntries';
+import { isNoDeadlineProject } from '../../lib/projectDeadline';
 import { buildProjectHealth, avgDaysInStage, ALERT_LABEL, type AlertKind } from '../../lib/projectAlerts';
 import { Card, Stat, Badge, Bar, Empty, FilterBar, SearchBox, SelectBox, usePager, fmtFull, dmy, tableHead, Th, type Tone } from './kit';
 
@@ -38,7 +39,8 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
   const custName = (id?: string) => customers.find(c => c.id === id)?.name || '—';
 
   // ─── Số liệu từng công trình ───
-  const fin = useMemo(() => new Map(buildProjectFinance(projects, receipts, payments, today).map(r => [r.project.id, r] as const)), [projects, receipts, payments, today]);
+  const colsBySector = useKanbanColumnsBySector();
+  const fin = useMemo(() => new Map(buildProjectFinance(projects, receipts, payments, today, undefined, p => isNoDeadlineProject(p, colsBySector)).map(r => [r.project.id, r] as const)), [projects, receipts, payments, today, colsBySector]);
   // ─── Tổng chi phí = Đã chi + Còn phải chi (xem lib/projectCost.ts) — cần đơn mua hàng, đề xuất chi, hợp đồng thầu phụ ───
   // Mỗi nguồn tải độc lập: nguồn nào lỗi/chưa có quyền thì chỉ thiếu phần đó, các cột khác vẫn hiện.
   const [orders, setOrders] = useState<any[]>([]); const [advances, setAdvances] = useState<any[]>([]); const [contracts, setContracts] = useState<any[]>([]); const [proposals, setProposals] = useState<any[]>([]);
@@ -65,7 +67,6 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
   };
   // ─── Tiến độ TỰ TÍNH theo giai đoạn (cột kanban) + việc con xong; PM ghi đè thì theo số của PM (lib/projectProgress.ts) ───
   // Cả danh sách, thẻ "Tiến độ TB" lẫn file xuất đều dùng cùng 1 số này (trước đây đọc thẳng project.progress nên lệch với Tổng quan).
-  const colsBySector = useKanbanColumnsBySector();
   const prog = useMemo(() => new Map(projects.map(p => [p.id, computeProjectProgress(p, tasks, columnsForProject(p, colsBySector))] as const)), [projects, tasks, colsBySector]);
   const progOf = (id: string) => prog.get(id)?.value ?? 0;
   // ─── Cảnh báo giai đoạn: kẹt (ở 1 cột quá lâu) / lệch (giai đoạn ≠ công việc) / chậm kế hoạch — lib/projectAlerts.ts ───
