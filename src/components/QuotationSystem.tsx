@@ -1514,7 +1514,7 @@ export default function QuotationSystem({
   if (!canView) return null;
 
   return (
-    <div className="bg-slate-950 text-slate-100 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden font-sans" id="integrated_quotation_system">
+    <div className="bg-white text-slate-800 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden font-sans" id="integrated_quotation_system">
       
       {/* CORE DISPLAY WORKSPACE */}
       <div className="p-6">
@@ -1523,11 +1523,11 @@ export default function QuotationSystem({
         {activeTab === 'furniture' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR FURNITURE */}
-            <div className="flex border-b border-slate-800 gap-6 pb-2 mb-4" id="furniture_sub_tabs">
+            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="furniture_sub_tabs">
               <button
                 type="button"
                 onClick={() => setFurnitureSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'estimator' ? 'text-amber-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'estimator' ? 'text-amber-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📋 Lập Báo Giá Nội Thất
                 {furnitureSubTab === 'estimator' && (
@@ -1537,7 +1537,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setFurnitureSubTab('catalog')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'catalog' ? 'text-amber-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'catalog' ? 'text-amber-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 🏷️ Danh mục sản phẩm Nội Thất
                 {furnitureSubTab === 'catalog' && (
@@ -1547,7 +1547,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setFurnitureSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'archive' ? 'text-amber-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'archive' ? 'text-amber-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Lưu Trữ Hồ Sơ Nội Thất
                 {furnitureSubTab === 'archive' && (
@@ -1557,7 +1557,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setFurnitureSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'template' ? 'text-amber-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'template' ? 'text-amber-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Mẫu Hồ sơ
                 {furnitureSubTab === 'template' && (
@@ -1572,14 +1572,14 @@ export default function QuotationSystem({
                 <QuickCostCalculator />
 
                 {/* Search Archived Cabinet Quote & Quick Start Top Bar */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 p-4.5 rounded-xl border border-slate-800 text-xs text-left mb-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4.5 rounded-xl border border-slate-200 text-xs text-left mb-4">
                   <div className="flex items-center gap-2.5">
                     <FolderOpen className="w-5 h-5 text-amber-500 shrink-0" />
                     <div>
-                      <h4 className="font-extrabold text-slate-200 text-xs uppercase tracking-wider">
+                      <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
                         Tìm nhanh hồ sơ báo giá nội thất
                       </h4>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-slate-500">
                         Chọn một hồ sơ báo giá nội thất đã lưu để tải lại hoặc bấm "Lập mới" để đặt lại
                       </p>
                     </div>
@@ -1590,27 +1590,27 @@ export default function QuotationSystem({
                       <button
                         type="button"
                         onClick={() => setIsCabinetArchiveDropdownOpen(!isCabinetArchiveDropdownOpen)}
-                        className="bg-slate-950 border border-slate-800 text-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-700 transition-all text-left w-64 justify-between cursor-pointer text-xs"
+                        className="bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-300 transition-all text-left w-64 justify-between cursor-pointer text-xs"
                       >
                         <span className="truncate">
                           {loadedCabinetQuote ? (
                             <span className="text-[#00a651] font-bold">📂 {loadedCabinetQuote.code} - {loadedCabinetQuote.customerName}</span>
                           ) : (
-                            <span className="text-slate-400 font-medium">🔍 Tìm nhanh hồ sơ nội thất...</span>
+                            <span className="text-slate-500 font-medium">🔍 Tìm nhanh hồ sơ nội thất...</span>
                           )}
                         </span>
                         <span className="text-[10px] text-slate-500">▼</span>
                       </button>
 
                       {isCabinetArchiveDropdownOpen && (
-                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           <div className="relative mb-2">
                             <input
                               type="text"
                               value={cabinetArchiveSearchQuery}
                               onChange={(e) => setCabinetArchiveSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-amber-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-amber-500 font-medium placeholder-slate-400 transition-all"
                               placeholder="Nhập tên, SĐT, mã hồ sơ nội thất..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-3" />
@@ -1649,14 +1649,14 @@ export default function QuotationSystem({
                                   className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     loadedCabinetQuote?.id === q.id
                                       ? 'bg-amber-50 text-amber-700 border border-amber-200 font-bold'
-                                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
-                                  <div className="font-bold text-slate-200 text-left flex items-center justify-between">
+                                  <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                                     <span>{q.code}</span>
                                     <span className="text-[10px] text-slate-550">{q.createdAt || q.date}</span>
                                   </div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5 text-left font-semibold">
+                                  <div className="text-[10px] text-slate-500 mt-0.5 text-left font-semibold">
                                     {q.customerName} - {q.customerPhone}
                                   </div>
                                   <div className="text-[9px] text-slate-500 truncate text-left mt-0.5 font-mono">
@@ -1674,10 +1674,10 @@ export default function QuotationSystem({
                     <button
                       type="button"
                       onClick={handleStartNewCabinetQuote}
-                      className="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                      className="bg-slate-100 hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                       title="Lập hồ sơ nội thất mới"
                     >
-                      <Plus className="w-4 h-4 text-emerald-400" />
+                      <Plus className="w-4 h-4 text-emerald-600" />
                       Lập mới
                     </button>
                   </div>
@@ -1699,13 +1699,13 @@ export default function QuotationSystem({
                 />
               </>
             ) : furnitureSubTab === 'catalog' ? (
-              <div className="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 shadow-xl overflow-hidden text-left" id="furniture_product_catalog_container">
-                <div className="mb-4 border-b border-slate-800 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-white text-slate-800 p-5 rounded-2xl border border-slate-200 shadow-xl overflow-hidden text-left" id="furniture_product_catalog_container">
+                <div className="mb-4 border-b border-slate-200 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <h3 className="text-base font-black uppercase text-amber-400 tracking-wide">
+                    <h3 className="text-base font-black uppercase text-amber-600 tracking-wide">
                       DANH MỤC SẢN PHẨM NỘI THẤT
                     </h3>
-                    <p className="text-[11px] text-slate-400 font-medium">
+                    <p className="text-[11px] text-slate-500 font-medium">
                       Hệ thống cập nhật và lưu trữ sản phẩm nội thất gỗ công nghiệp chất liệu ván phủ Acrylic, Melamin, Plywood Thái Lan & An Cường chính hãng.
                     </p>
                   </div>
@@ -1715,9 +1715,9 @@ export default function QuotationSystem({
                       placeholder="Tìm kiếm sản phẩm..."
                       value={catalogSearchTerm}
                       onChange={(e) => setCatalogSearchTerm(e.target.value)}
-                      className="bg-slate-950 border border-slate-800 outline-none text-xs text-slate-200 rounded-lg px-3 py-2 pl-8 font-medium focus:border-amber-500 w-52"
+                      className="bg-white border border-slate-200 outline-none text-xs text-slate-800 rounded-lg px-3 py-2 pl-8 font-medium focus:border-amber-500 w-52"
                     />
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   </div>
                 </div>
                 <ProductCatalogTable searchTerm={catalogSearchTerm} />
@@ -1741,11 +1741,11 @@ export default function QuotationSystem({
         {activeTab === 'subcontractor' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR SUBCONTRACTOR */}
-            <div className="flex border-b border-slate-800 gap-6 pb-2 mb-4" id="subcontractor_sub_tabs">
+            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="subcontractor_sub_tabs">
               <button
                 type="button"
                 onClick={() => setSubcontractorSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'estimator' ? 'text-blue-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'estimator' ? 'text-blue-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📋 Lập HĐ Thầu Phụ
                 {subcontractorSubTab === 'estimator' && (
@@ -1755,7 +1755,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setSubcontractorSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'archive' ? 'text-blue-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'archive' ? 'text-blue-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Lưu Trữ Hồ Sơ Thầu Phụ
                 {subcontractorSubTab === 'archive' && (
@@ -1765,7 +1765,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setSubcontractorSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'template' ? 'text-blue-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'template' ? 'text-blue-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Mẫu Hồ sơ
                 {subcontractorSubTab === 'template' && (
@@ -1777,14 +1777,14 @@ export default function QuotationSystem({
             {subcontractorSubTab === 'estimator' ? (
               <>
                 {/* Search Archived Subcontractor Quote & Quick Start Top Bar */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 p-4.5 rounded-xl border border-slate-800 text-xs text-left mb-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4.5 rounded-xl border border-slate-200 text-xs text-left mb-4">
                   <div className="flex items-center gap-2.5">
                     <FolderOpen className="w-5 h-5 text-blue-500 shrink-0" />
                     <div>
-                      <h4 className="font-extrabold text-slate-200 text-xs uppercase tracking-wider">
+                      <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
                         Tìm nhanh hợp đồng thầu phụ đã lập
                       </h4>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-slate-500">
                         Chọn một hợp đồng thầu phụ đã lưu để tải lại hoặc bấm "Lập mới" để đặt lại
                       </p>
                     </div>
@@ -1795,27 +1795,27 @@ export default function QuotationSystem({
                       <button
                         type="button"
                         onClick={() => setIsSubcontractorArchiveDropdownOpen(!isSubcontractorArchiveDropdownOpen)}
-                        className="bg-slate-950 border border-slate-800 text-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-700 transition-all text-left w-64 justify-between cursor-pointer text-xs"
+                        className="bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-300 transition-all text-left w-64 justify-between cursor-pointer text-xs"
                       >
                         <span className="truncate">
                           {loadedSubcontractorQuote ? (
-                            <span className="text-emerald-400 font-bold">📂 {loadedSubcontractorQuote.code} - {loadedSubcontractorQuote.customerName}</span>
+                            <span className="text-emerald-600 font-bold">📂 {loadedSubcontractorQuote.code} - {loadedSubcontractorQuote.customerName}</span>
                           ) : (
-                            <span className="text-slate-400 font-medium">🔍 Tìm nhanh hợp đồng...</span>
+                            <span className="text-slate-500 font-medium">🔍 Tìm nhanh hợp đồng...</span>
                           )}
                         </span>
                         <span className="text-[10px] text-slate-500">▼</span>
                       </button>
 
                       {isSubcontractorArchiveDropdownOpen && (
-                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           <div className="relative mb-2">
                             <input
                               type="text"
                               value={subcontractorArchiveSearchQuery}
                               onChange={(e) => setSubcontractorArchiveSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-400 transition-all"
                               placeholder="Nhập tên, SĐT, mã hợp đồng thầu phụ..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-3" />
@@ -1851,14 +1851,14 @@ export default function QuotationSystem({
                                     className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                       loadedSubcontractorQuote?.id === q.id
                                         ? 'bg-blue-50 text-blue-700 border border-blue-200 font-bold'
-                                        : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                        : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                     }`}
                                   >
-                                    <div className="font-bold text-slate-200 text-left flex items-center justify-between">
+                                    <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                                       <span>{q.code}</span>
                                       <span className="text-[10px] text-slate-550">{q.createdAt || q.date}</span>
                                     </div>
-                                    <div className="text-[10px] text-slate-400 mt-0.5 text-left font-semibold">
+                                    <div className="text-[10px] text-slate-500 mt-0.5 text-left font-semibold">
                                       {q.customerName} - {q.customerPhone}
                                     </div>
                                     <div className="text-[9px] text-slate-500 truncate text-left mt-0.5 font-mono">
@@ -1876,10 +1876,10 @@ export default function QuotationSystem({
                       <button
                         type="button"
                         onClick={handleStartNewSubcontractorQuote}
-                        className="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                        className="bg-slate-100 hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                         title="Lập hồ sơ thầu phụ mới"
                       >
-                        <Plus className="w-4 h-4 text-emerald-400" />
+                        <Plus className="w-4 h-4 text-emerald-600" />
                         Lập mới
                       </button>
                     </div>
@@ -1919,45 +1919,45 @@ export default function QuotationSystem({
         {activeTab === 'construction' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR CONSTRUCTION */}
-            <div className="flex border-b border-slate-800 gap-6 pb-2 mb-4" id="construction_sub_tabs">
+            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="construction_sub_tabs">
               <button
                 type="button"
                 onClick={() => setConstructionSubTab('quotes_folder')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'quotes_folder' ? 'text-indigo-400 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'quotes_folder' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📄 Hồ Sơ Báo Giá
                 {constructionSubTab === 'quotes_folder' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-500 rounded-full" id="quotes_folder_tab_indicator" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="quotes_folder_tab_indicator" />
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setConstructionSubTab('norms')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'norms' ? 'text-indigo-400 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'norms' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📊 Dữ Liệu Định Mức & Đơn Giá
                 {constructionSubTab === 'norms' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-500 rounded-full" id="norms_construction_tab_indicator" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="norms_construction_tab_indicator" />
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setConstructionSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'archive' ? 'text-indigo-400 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'archive' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Lưu Trữ Hồ Sơ Xây Dựng
                 {constructionSubTab === 'archive' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-500 rounded-full" id="archive_construction_tab_indicator" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="archive_construction_tab_indicator" />
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => setConstructionSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'template' ? 'text-indigo-400 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'template' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Mẫu Hồ sơ
                 {constructionSubTab === 'template' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-500 rounded-full" id="template_construction_tab_indicator" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="template_construction_tab_indicator" />
                 )}
               </button>
             </div>
@@ -1965,14 +1965,14 @@ export default function QuotationSystem({
             {constructionSubTab === 'quotes_folder' ? (
               <div className="space-y-4" id="quotes_folder_nested_container">
                 {/* Search Archived Quote & Quick Start Top Bar */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 p-4.5 rounded-xl border border-slate-800 text-xs text-left">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4.5 rounded-xl border border-slate-200 text-xs text-left">
                   <div className="flex items-center gap-2.5">
-                    <FolderOpen className="w-5 h-5 text-indigo-400 shrink-0" />
+                    <FolderOpen className="w-5 h-5 text-[#0d47c9] shrink-0" />
                     <div>
-                      <h4 className="font-extrabold text-slate-200 text-xs uppercase tracking-wider">
+                      <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
                         Tìm nhanh hồ sơ báo giá dự án
                       </h4>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-slate-500">
                         Chọn một hồ sơ dự án xây dựng đã lưu để tải lại hoặc bấm "Lập mới" để đặt lại
                       </p>
                     </div>
@@ -1983,27 +1983,27 @@ export default function QuotationSystem({
                       <button
                         type="button"
                         onClick={() => setIsArchiveDropdownOpen(!isArchiveDropdownOpen)}
-                        className="bg-slate-950 border border-slate-800 text-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-700 transition-all text-left w-64 justify-between cursor-pointer text-xs"
+                        className="bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-300 transition-all text-left w-64 justify-between cursor-pointer text-xs"
                       >
                         <span className="truncate">
                           {loadedQuote ? (
-                            <span className="text-emerald-400 font-bold">📂 {loadedQuote.code} - {loadedQuote.customerName}</span>
+                            <span className="text-emerald-600 font-bold">📂 {loadedQuote.code} - {loadedQuote.customerName}</span>
                           ) : (
-                            <span className="text-slate-400 font-medium">🔍 Tìm nhanh hồ sơ thầu thợ...</span>
+                            <span className="text-slate-500 font-medium">🔍 Tìm nhanh hồ sơ thầu thợ...</span>
                           )}
                         </span>
                         <span className="text-[10px] text-slate-500">▼</span>
                       </button>
 
                       {isArchiveDropdownOpen && (
-                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           <div className="relative mb-2">
                             <input
                               type="text"
                               value={archiveSearchQuery}
                               onChange={(e) => setArchiveSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-indigo-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                               placeholder="Nhập tên, SĐT, mã hồ sơ thầu..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-3" />
@@ -2038,15 +2038,15 @@ export default function QuotationSystem({
                                   }}
                                   className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     loadedQuote?.id === q.id
-                                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold'
-                                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                      ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-bold'
+                                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
-                                  <div className="font-bold text-slate-200 text-left flex items-center justify-between">
+                                  <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                                     <span>{q.code}</span>
                                     <span className="text-[10px] text-slate-550">{q.createdAt || q.date}</span>
                                   </div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5 text-left font-semibold">
+                                  <div className="text-[10px] text-slate-500 mt-0.5 text-left font-semibold">
                                     {q.customerName} - {q.customerPhone}
                                   </div>
                                   <div className="text-[9px] text-slate-500 truncate text-left mt-0.5 font-mono">
@@ -2064,33 +2064,33 @@ export default function QuotationSystem({
                     <button
                       type="button"
                       onClick={handleStartNewQuote}
-                      className="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                      className="bg-slate-100 hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                       title="Lập hồ sơ xây dựng mới"
                     >
-                      <Plus className="w-4 h-4 text-emerald-400" />
+                      <Plus className="w-4 h-4 text-emerald-600" />
                       Lập mới
                     </button>
                   </div>
                 </div>
 
                 {/* THÔNG TIN DỰ ÁN VÀ KHÁCH HÀNG DÙNG CHUNG */}
-                <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 text-xs text-left" id="shared_project_selector_card">
-                  <h3 className="font-extrabold text-slate-200 text-xs uppercase tracking-wider mb-3.5 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4 text-indigo-400" />
+                <div className="bg-white border border-slate-200 rounded-xl p-5 text-xs text-left" id="shared_project_selector_card">
+                  <h3 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider mb-3.5 flex items-center gap-1.5">
+                    <Briefcase className="w-4 h-4 text-[#0d47c9]" />
                     Thông Tin Dự Án & Chủ Đầu Tư (Liên kết Hồ Sơ Báo Giá)
                   </h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                     {/* Dự án (searchable custom selection) */}
                     <div className="relative">
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
                       
                       {/* Searchable Custom Trigger Button */}
                       <button
                         type="button"
                         onClick={() => !isLocked && setIsProjDropdownOpen(!isProjDropdownOpen)}
                         disabled={isLocked}
-                        className={`w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-lg p-2.5 outline-none font-semibold text-left hover:border-slate-700 focus:border-indigo-500 transition-all flex items-center justify-between shadow-sm text-xs ${isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                        className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-left hover:border-slate-300 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm text-xs ${isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         <span className="truncate font-semibold">
                           {selectedProjectId ? (
@@ -2102,12 +2102,12 @@ export default function QuotationSystem({
                             <span className="text-amber-500 font-bold">Báo giá Độc lập</span>
                           )}
                         </span>
-                        <Sliders className="w-3.5 h-3.5 text-indigo-400 shrink-0 ml-2" />
+                        <Sliders className="w-3.5 h-3.5 text-[#0d47c9] shrink-0 ml-2" />
                       </button>
 
                       {/* Dropdown Popup Panel */}
                       {isProjDropdownOpen && (
-                        <div className="absolute left-0 mt-1.5 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 mt-1.5 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           {/* Search Field inside */}
                           <div className="relative mb-2">
                             <input
@@ -2115,7 +2115,7 @@ export default function QuotationSystem({
                               value={searchQuery}
                               onChange={(e) => setSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()} // stop close dropdown
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                               placeholder="Tìm dự án theo tên hoặc mã..."
                             />
                             <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2168,14 +2168,14 @@ export default function QuotationSystem({
                                     }}
                                     className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                       selectedProjectId === p.id
-                                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold'
-                                        : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                        ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-bold'
+                                        : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                     }`}
                                   >
-                                    <div className="font-bold text-slate-300 text-left flex items-center justify-between">
+                                    <div className="font-bold text-slate-600 text-left flex items-center justify-between">
                                         <span>{p.name}</span>
                                         {hasArchive && (
-                                          <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-black border border-indigo-200">
+                                          <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-[#e8efff] text-[#0d47c9] px-1.5 py-0.5 rounded font-black border border-[#bcd0ff]">
                                             📁 ĐÃ CÓ HS
                                           </span>
                                         )}
@@ -2192,7 +2192,7 @@ export default function QuotationSystem({
 
                     {/* Tên Dự án */}
                     <div>
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={projectName}
@@ -2200,8 +2200,8 @@ export default function QuotationSystem({
                         onChange={(e) => setProjectName(e.target.value)}
                         className={`w-full rounded-lg p-2.5 border text-xs font-semibold shadow-sm transition-all outline-none ${
                           (selectedProjectId || isLocked)
-                            ? "bg-slate-950 border-slate-800 text-slate-400 cursor-not-allowed border-dashed opacity-60" 
-                            : "bg-slate-950 border-slate-800 text-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                            ? "bg-white border-slate-200 text-slate-500 cursor-not-allowed border-dashed opacity-60" 
+                            : "bg-white border-slate-200 text-slate-800 focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9]"
                         }`}
                         placeholder={selectedProjectId ? "" : "Nhập tên Dự án thầu... *"}
                       />
@@ -2209,13 +2209,13 @@ export default function QuotationSystem({
 
                     {/* Tên khách hàng */}
                     <div className="relative">
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
                       
                       <button
                         type="button"
                         onClick={() => !isLocked && setIsCustDropdownOpen(!isCustDropdownOpen)}
                         disabled={isLocked}
-                        className={`w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-700 focus:border-indigo-500 transition-all flex items-center justify-between shadow-sm ${isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                        className={`w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm ${isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         <span className="truncate">
                           {customerName || <span className="text-slate-500 font-normal">Chọn chủ thầu từ danh sách *</span>}
@@ -2225,14 +2225,14 @@ export default function QuotationSystem({
 
                       {/* Dropdown list of customers */}
                       {isCustDropdownOpen && (
-                        <div className="absolute left-0 mt-1.5 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 mt-1.5 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           <div className="relative mb-2">
                             <input
                               type="text"
                               value={custSearchQuery}
                               onChange={(e) => setCustSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()} // stop close dropdown
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                               placeholder="Tìm khách hàng theo tên hoặc SĐT..."
                             />
                             <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2260,11 +2260,11 @@ export default function QuotationSystem({
                                   onClick={() => handleSelectCustomer(c)}
                                   className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     selectedCustomerId === c.id
-                                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold'
-                                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                      ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-bold'
+                                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
-                                  <div className="font-bold text-slate-200 text-left">{c.name}</div>
+                                  <div className="font-bold text-slate-800 text-left">{c.name}</div>
                                   <div className="text-[10px] text-slate-550 text-left">
                                     SĐT: {c.phone} | {c.address}
                                   </div>
@@ -2281,7 +2281,7 @@ export default function QuotationSystem({
                           <button
                             type="button"
                             onClick={() => setShowQuickCreateCust(true)}
-                            className="text-[10px] text-indigo-400 hover:text-indigo-350 font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
+                            className="text-[10px] text-[#0d47c9] hover:text-[#0a3aa8] font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
                           >
                             ➕ Tạo khách hàng nhanh
                           </button>
@@ -2293,37 +2293,37 @@ export default function QuotationSystem({
                         Dùng để hiển thị trong Báo Giá và làm tên ký Bên A trong Hợp Đồng/
                         Nghiệm Thu/Thanh Lý thay vì Tên khách hàng (áp dụng khi khách là tổ chức). */}
                     <div>
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Người đại diện</label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người đại diện</label>
                       <input
                         type="text"
                         value={customerRepresentative}
                         disabled={isLocked}
                         onChange={(e) => setCustomerRepresentative(e.target.value)}
-                        className="w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-lg p-2.5 outline-none font-semibold text-xs focus:border-indigo-500 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs focus:border-[#0d47c9] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                         placeholder="Mặc định theo Tên khách hàng"
                       />
                     </div>
 
                     {/* Số điện thoại */}
                     <div>
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={customerPhone}
                         disabled={true}
-                        className="w-full rounded-lg p-2.5 border border-slate-800 text-slate-400 bg-slate-950 cursor-not-allowed font-semibold text-xs border-dashed"
+                        className="w-full rounded-lg p-2.5 border border-slate-200 text-slate-500 bg-white cursor-not-allowed font-semibold text-xs border-dashed"
                         placeholder="Chọn chủ thầu để lấy SĐT *"
                       />
                     </div>
 
                     {/* Địa chỉ */}
                     <div>
-                      <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={customerAddress}
                         disabled={true}
-                        className="w-full rounded-lg p-2.5 border border-slate-800 text-slate-400 bg-slate-950 cursor-not-allowed font-semibold text-xs border-dashed"
+                        className="w-full rounded-lg p-2.5 border border-slate-200 text-slate-500 bg-white cursor-not-allowed font-semibold text-xs border-dashed"
                         placeholder="Chọn chủ thầu để lấy địa chỉ *"
                       />
                     </div>
@@ -2333,57 +2333,57 @@ export default function QuotationSystem({
                 {/* QUICK CREATE CUSTOMER MODAL (DARK REGION-SPECIFIC) */}
                 {showQuickCreateCust && (
                   <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-                      <h3 className="text-sm font-black text-slate-100 uppercase tracking-widest border-b border-slate-800 pb-3 mb-4 flex items-center gap-2">
-                        <User className="w-4 h-4 text-indigo-400" />
+                    <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-200 pb-3 mb-4 flex items-center gap-2">
+                        <User className="w-4 h-4 text-[#0d47c9]" />
                         Thêm Nhanh Chủ Đầu Tư
                       </h3>
                       
                       <div className="space-y-4 text-left text-xs">
                         <div>
-                          <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tên khách hàng *</label>
+                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên khách hàng *</label>
                           <input 
                             type="text"
                             value={quickCustName}
                             onChange={(e) => setQuickCustName(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 font-semibold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full bg-white border border-slate-200 rounded-xl p-3 text-slate-800 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] outline-none transition-all"
                             placeholder="Ví dụ: Nguyễn Văn A"
                           />
                         </div>
                         <div>
-                          <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại *</label>
+                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại *</label>
                           <input 
                             type="text"
                             value={quickCustPhone}
                             onChange={(e) => setQuickCustPhone(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 font-semibold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full bg-white border border-slate-200 rounded-xl p-3 text-slate-800 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] outline-none transition-all"
                             placeholder="Ví dụ: 0912345678"
                           />
                         </div>
                         <div>
-                          <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công *</label>
+                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công *</label>
                           <input 
                             type="text"
                             value={quickCustAddress}
                             onChange={(e) => setQuickCustAddress(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 font-semibold focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full bg-white border border-slate-200 rounded-xl p-3 text-slate-800 font-semibold focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] outline-none transition-all"
                             placeholder="Ví dụ: Số 123 Đường Láng, Hà Nội"
                           />
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-2.5 mt-6 border-t border-slate-800 pt-4">
+                      <div className="flex items-center justify-end gap-2.5 mt-6 border-t border-slate-200 pt-4">
                         <button
                           type="button"
                           onClick={() => setShowQuickCreateCust(false)}
-                          className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-400 hover:bg-slate-800 text-xs font-bold transition-all cursor-pointer"
+                          className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 text-xs font-bold transition-all cursor-pointer"
                         >
                           Hủy bỏ
                         </button>
                         <button
                           type="button"
                           onClick={handleQuickCreateCustomer}
-                          className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-600/10 text-xs transition-all cursor-pointer"
+                          className="px-5 py-2.5 rounded-xl bg-[#0d47c9] text-white font-bold hover:bg-[#0a3aa8] hover:shadow-lg hover:shadow-[#0d47c9]/10 text-xs transition-all cursor-pointer"
                         >
                           Tạo khách hàng
                         </button>
@@ -2393,16 +2393,16 @@ export default function QuotationSystem({
                 )}
 
                 {/* Tab Selector Group */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900 p-4 rounded-xl border border-slate-800/80 mb-4 text-xs">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 mb-4 text-xs">
                   {/* Left: Tab Selector */}
-                  <div className="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800/80 w-fit">
+                  <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 w-fit">
                     <button
                       type="button"
                       onClick={() => setQuotesFolderTab('estimator')}
                       className={`px-4.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                         quotesFolderTab === 'estimator'
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10'
+                          : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
                       📋 Lập Báo Giá Xây Dựng
@@ -2412,8 +2412,8 @@ export default function QuotationSystem({
                       onClick={() => setQuotesFolderTab('takeoff')}
                       className={`px-4.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                         quotesFolderTab === 'takeoff'
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10'
+                          : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
                       📐 Bảng Bóc Tách Chi Tiết
@@ -2423,8 +2423,8 @@ export default function QuotationSystem({
                       onClick={() => setQuotesFolderTab('final_quote')}
                       className={`px-4.5 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
                         quotesFolderTab === 'final_quote'
-                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10'
+                          : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
                       💰 BÁO GIÁ CUỐI CÙNG
@@ -2524,29 +2524,29 @@ export default function QuotationSystem({
                 )}
               </div>
             ) : constructionSubTab === 'norms' ? (
-              <div className="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 shadow-xl overflow-hidden text-left" id="construction_norms_container">
+              <div className="bg-white text-slate-800 p-5 rounded-2xl border border-slate-200 shadow-xl overflow-hidden text-left" id="construction_norms_container">
                 
                 {/* INNER TABS HEADER AND SELECTOR */}
-                <div className="mb-5 border-b border-slate-800 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="mb-5 border-b border-slate-200 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setNormsInnerTab('price')}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'price' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-950/40 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-slate-800'}`}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'price' ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10' : 'bg-slate-50 text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'}`}
                     >
                       📈 Đơn giá Khái toán
                     </button>
                     <button
                       type="button"
                       onClick={() => setNormsInnerTab('composition')}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'composition' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-950/40 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-slate-800'}`}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'composition' ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10' : 'bg-slate-50 text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'}`}
                     >
                       🧱 Định mức cấp phối vật tư
                     </button>
                     <button
                       type="button"
                       onClick={() => setNormsInnerTab('material_labor')}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'material_labor' ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'bg-slate-950/40 text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-slate-800'}`}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${normsInnerTab === 'material_labor' ? 'bg-[#0d47c9] text-white shadow-md shadow-[#0d47c9]/10' : 'bg-slate-50 text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'}`}
                     >
                       💰 Đơn giá vật tư & nhân công
                     </button>
@@ -2564,7 +2564,7 @@ export default function QuotationSystem({
                     <button
                       type="button"
                       onClick={() => handleExportExcel(normsInnerTab)}
-                      className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow-md shadow-indigo-600/10"
+                      className="px-3 py-2 rounded-xl bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow-md shadow-[#0d47c9]/10"
                       title="Xuất Excel"
                     >
                       <Download className="w-3.5 h-3.5" /> Xuất Excel
@@ -2591,9 +2591,9 @@ export default function QuotationSystem({
                         placeholder={normsInnerTab === 'price' ? "Tìm theo loại nhà..." : normsInnerTab === 'composition' ? "Tìm theo mã, tên công tác..." : "Tìm theo tên vật tư, nhân công..."}
                         value={constructionSearchTerm}
                         onChange={(e) => setConstructionSearchTerm(e.target.value)}
-                        className="bg-slate-950 border border-slate-800 outline-none text-xs text-slate-200 rounded-xl px-3 py-2 pl-8 font-semibold focus:border-indigo-500 w-56 transition-all"
+                        className="bg-white border border-slate-200 outline-none text-xs text-slate-800 rounded-xl px-3 py-2 pl-8 font-semibold focus:border-[#0d47c9] w-56 transition-all"
                       />
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
                 </div>
@@ -2601,48 +2601,48 @@ export default function QuotationSystem({
                 {normsInnerTab === 'price' ? (
                   <>
                     <div className="mb-4">
-                      <h3 className="text-sm font-black uppercase text-indigo-400 tracking-wider">
+                      <h3 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider">
                         Đơn giá Khái toán
                       </h3>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                         Tra cứu định mức chi phí và giá thầu khái toán theo các mẫu loại nhà kết cấu thị trường năm 2026.
                       </p>
                     </div>
 
                     {/* BẢNG ĐƠN GIÁ KHÁI TOÁN */}
-                    <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50">
                       <table className="w-full text-xs border-collapse">
                         <thead>
-                          <tr className="bg-slate-950 text-indigo-300 uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-800/80">
+                          <tr className="bg-white text-[#0d47c9] uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-200">
                             <th className="px-3 py-3.5 text-center w-[60px]">STT</th>
                             <th className="px-4 py-3.5 text-left min-w-[180px]">Loại nhà</th>
                             <th className="px-4 py-3.5 text-right w-[150px]">Đơn giá TB (đ/m²)</th>
-                            <th className="px-4 py-3.5 text-right w-[150px] text-emerald-400/90">Giá thấp (đ/m²)</th>
-                            <th className="px-4 py-3.5 text-right w-[150px] text-rose-400/90">Giá cao (đ/m²)</th>
+                            <th className="px-4 py-3.5 text-right w-[150px] text-emerald-600">Giá thấp (đ/m²)</th>
+                            <th className="px-4 py-3.5 text-right w-[150px] text-rose-600">Giá cao (đ/m²)</th>
                             <th className="px-4 py-3.5 text-left min-w-[280px]">Đặc điểm kết cấu chính</th>
-                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-indigo-300">Thao tác</th>}
+                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-[#0d47c9]">Thao tác</th>}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/50 font-sans">
+                        <tbody className="divide-y divide-slate-100 font-sans">
                           {houseEstimatePrices.filter(p => 
                             p.type.toLowerCase().includes(constructionSearchTerm.toLowerCase()) ||
                             p.features.toLowerCase().includes(constructionSearchTerm.toLowerCase())
                           ).map((p) => {
                             return (
-                              <tr key={p.stt} className="hover:bg-slate-900/40 transition-colors">
-                                <td className="px-3 py-3.5 text-center font-mono font-bold text-slate-500 border-r border-slate-800/30">
+                              <tr key={p.stt} className="hover:bg-slate-50 transition-colors">
+                                <td className="px-3 py-3.5 text-center font-mono font-bold text-slate-500 border-r border-slate-200">
                                   {p.stt}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-slate-100">
+                                <td className="px-4 py-3.5 font-bold text-slate-800">
                                   {p.type}
                                 </td>
-                                <td className="px-4 py-3.5 font-extrabold text-indigo-400 text-right font-mono bg-indigo-50">
+                                <td className="px-4 py-3.5 font-extrabold text-[#0d47c9] text-right font-mono bg-[#e8efff]">
                                   {p.avgPrice.toLocaleString('vi-VN')}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-emerald-400 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-emerald-600 text-right font-mono">
                                   {p.minPrice.toLocaleString('vi-VN')}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-rose-400 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-rose-600 text-right font-mono">
                                   {p.maxPrice.toLocaleString('vi-VN')}
                                 </td>
                                 <td className="px-4 py-3.5 text-[11px] text-slate-350 leading-relaxed font-medium">
@@ -2655,7 +2655,7 @@ export default function QuotationSystem({
                                         <button
                                           type="button"
                                           onClick={() => setEditingItem({ tab: 'price', action: 'edit', data: p })}
-                                          className="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg transition-colors cursor-pointer"
+                                          className="p-1.5 bg-[#e8efff] hover:bg-[#e8efff] text-[#0d47c9] rounded-lg transition-colors cursor-pointer"
                                           title="Sửa"
                                         >
                                           <Edit className="w-3.5 h-3.5" />
@@ -2681,41 +2681,41 @@ export default function QuotationSystem({
                       </table>
                     </div>
                     
-                    <div className="mt-4 p-3 bg-slate-950/20 border border-slate-800/40 rounded-xl text-[10.5px] text-slate-400 flex items-center gap-2">
-                      <span className="text-amber-400 font-bold">⚠️ Lưu ý:</span>
+                    <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-[10.5px] text-slate-500 flex items-center gap-2">
+                      <span className="text-amber-600 font-bold">⚠️ Lưu ý:</span>
                       <span>Đơn giá trên mang tính chất khái toán trung bình thị trường năm 2026. Chi phí thi công thực tế có thể dao động tùy theo vị trí địa lý, địa chất nền móng và chất lượng hoàn thiện vật liệu chi tiết.</span>
                     </div>
                   </>
                 ) : normsInnerTab === 'composition' ? (
                   <>
                     <div className="mb-4">
-                      <h3 className="text-sm font-black uppercase text-indigo-400 tracking-wider">
+                      <h3 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider">
                         ĐỊNH MỨC CẤP PHỐI VẬT TƯ (Căn cứ Thông tư 12/2021/TT-BXD)
                       </h3>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                         Tra cứu chi tiết hao phí định mức cát, đá, xi măng, gạch, thép, nước phục vụ thi công cho các công tác xây lắp chính. Chỉ dùng để tra cứu — không tham gia tính toán trong Bảng bóc tách.
                       </p>
                     </div>
 
                     {/* BẢNG ĐỊNH MỨC CẤP PHỐI VẬT TƯ */}
-                    <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50">
                       <table className="w-full text-[11px] border-collapse min-w-[1000px]">
                         <thead>
-                          <tr className="bg-slate-950 text-indigo-300 uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-800/80">
+                          <tr className="bg-white text-[#0d47c9] uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-200">
                             <th className="px-3 py-3.5 text-center w-[90px]">Mã ĐM</th>
                             <th className="px-4 py-3.5 text-left min-w-[200px]">Tên công tác</th>
                             <th className="px-3 py-3.5 text-center w-[80px]">Đơn vị</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">Gạch (viên)</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">XM (kg)</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">Cát (m³)</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">Đá (m³)</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">Thép (kg)</th>
-                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-400">Nước (L)</th>
-                            <th className="px-4 py-3.5 text-left min-w-[180px] text-indigo-300">Ghi chú</th>
-                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-indigo-300">Thao tác</th>}
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">Gạch (viên)</th>
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">XM (kg)</th>
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">Cát (m³)</th>
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">Đá (m³)</th>
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">Thép (kg)</th>
+                            <th className="px-3 py-3.5 text-center w-[90px] text-sky-600">Nước (L)</th>
+                            <th className="px-4 py-3.5 text-left min-w-[180px] text-[#0d47c9]">Ghi chú</th>
+                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-[#0d47c9]">Thao tác</th>}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/50 font-sans">
+                        <tbody className="divide-y divide-slate-100 font-sans">
                           {materialCompositionNorms.filter(n => {
                             const q = constructionSearchTerm.toLowerCase().trim();
                             if (!q) return true;
@@ -2726,35 +2726,35 @@ export default function QuotationSystem({
                             );
                           }).map((n) => {
                             return (
-                              <tr key={n.id} className="hover:bg-slate-900/40 transition-colors">
-                                <td className="px-3 py-3 text-center font-mono font-bold text-slate-350 border-r border-slate-800/30 bg-slate-950/20">
+                              <tr key={n.id} className="hover:bg-slate-50 transition-colors">
+                                <td className="px-3 py-3 text-center font-mono font-bold text-slate-350 border-r border-slate-200 bg-slate-50">
                                   {n.id}
                                 </td>
-                                <td className="px-4 py-3 font-bold text-slate-100">
+                                <td className="px-4 py-3 font-bold text-slate-800">
                                   {n.name}
                                 </td>
-                                <td className="px-3 py-3 text-center font-semibold text-slate-300">
+                                <td className="px-3 py-3 text-center font-semibold text-slate-600">
                                   {n.unit}
                                 </td>
-                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-400">
+                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-600">
                                   {n.brick !== null ? n.brick : '—'}
                                 </td>
                                 <td className="px-3 py-3 text-center font-mono font-bold text-sky-600 bg-sky-50">
                                   {n.cement !== null ? n.cement : '—'}
                                 </td>
-                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-400">
+                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-600">
                                   {n.sand != null ? n.sand.toFixed(4) : '—'}
                                 </td>
                                 <td className="px-3 py-3 text-center font-mono font-bold text-sky-600 bg-sky-50">
                                   {n.stone != null ? n.stone.toFixed(4) : '—'}
                                 </td>
-                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-400">
+                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-600">
                                   {n.steel !== null ? n.steel : '—'}
                                 </td>
-                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-400">
+                                <td className="px-3 py-3 text-center font-mono font-bold text-sky-600">
                                   {n.water !== null ? n.water : '—'}
                                 </td>
-                                <td className="px-4 py-3 text-xs text-indigo-300 font-medium italic">
+                                <td className="px-4 py-3 text-xs text-[#0d47c9] font-medium italic">
                                   {n.notes}
                                 </td>
                                 {(canEdit || canDelete) && (
@@ -2764,7 +2764,7 @@ export default function QuotationSystem({
                                         <button
                                           type="button"
                                           onClick={() => setEditingItem({ tab: 'composition', action: 'edit', data: n })}
-                                          className="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg transition-colors cursor-pointer"
+                                          className="p-1.5 bg-[#e8efff] hover:bg-[#e8efff] text-[#0d47c9] rounded-lg transition-colors cursor-pointer"
                                           title="Sửa"
                                         >
                                           <Edit className="w-3.5 h-3.5" />
@@ -2790,40 +2790,40 @@ export default function QuotationSystem({
                       </table>
                     </div>
 
-                    <div className="mt-4 p-3 bg-slate-950/20 border border-slate-800/40 rounded-xl text-[10.5px] text-slate-400 flex items-center gap-2">
-                      <span className="text-amber-400 font-bold">📘 Ghi chú Quy chuẩn:</span>
+                    <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-[10.5px] text-slate-500 flex items-center gap-2">
+                      <span className="text-amber-600 font-bold">📘 Ghi chú Quy chuẩn:</span>
                       <span>Hao phí vật liệu trên là hao phí định mức kinh tế kỹ thuật ban hành kèm theo Thông tư số 12/2021/TT-BXD ngày 31/08/2021 của Bộ Xây dựng.</span>
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="mb-4">
-                      <h3 className="text-sm font-black uppercase text-indigo-400 tracking-wider">
+                      <h3 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider">
                         ĐƠN GIÁ VẬT TƯ & NHÂN CÔNG (Khảo sát thị trường Việt Nam – Năm 2026)
                       </h3>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                         Tra cứu đơn giá vật liệu xây dựng, vật tư hoàn thiện, nhân công xây lắp chính và máy móc thiết bị thi công mới nhất. Đơn giá vật tư và nhân công ở đây là dữ liệu chính để chọn vào Bảng bóc tách.
                       </p>
                     </div>
 
                     {/* BẢNG ĐƠN GIÁ VẬT TƯ & NHÂN CÔNG */}
-                    <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/40">
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50">
                       <table className="w-full text-xs border-collapse min-w-[1180px]">
                         <thead>
-                          <tr className="bg-slate-950 text-indigo-300 uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-800/80">
+                          <tr className="bg-white text-[#0d47c9] uppercase tracking-wider font-extrabold text-[10px] border-b border-slate-200">
                             <th className="px-4 py-3.5 text-left w-[150px]">Nhóm</th>
                             <th className="px-4 py-3.5 text-left min-w-[200px]">Tên vật tư / nhân công</th>
                             <th className="px-3 py-3.5 text-center w-[80px]">Đơn vị</th>
-                            <th className="px-4 py-3.5 text-right w-[140px] text-indigo-300">Đơn giá TB (đ)</th>
-                            <th className="px-4 py-3.5 text-right w-[140px] text-sky-300">Đơn giá vật tư (đ)</th>
-                            <th className="px-4 py-3.5 text-right w-[140px] text-amber-300">Đơn giá nhân công (đ)</th>
-                            <th className="px-4 py-3.5 text-right w-[140px] text-emerald-400/90">Giá thấp (đ)</th>
-                            <th className="px-4 py-3.5 text-right w-[140px] text-rose-400/90">Giá cao (đ)</th>
-                            <th className="px-4 py-3.5 text-left min-w-[180px] text-slate-300">Nguồn / Ghi chú</th>
-                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-indigo-300">Thao tác</th>}
+                            <th className="px-4 py-3.5 text-right w-[140px] text-[#0d47c9]">Đơn giá TB (đ)</th>
+                            <th className="px-4 py-3.5 text-right w-[140px] text-sky-600">Đơn giá vật tư (đ)</th>
+                            <th className="px-4 py-3.5 text-right w-[140px] text-amber-600">Đơn giá nhân công (đ)</th>
+                            <th className="px-4 py-3.5 text-right w-[140px] text-emerald-600">Giá thấp (đ)</th>
+                            <th className="px-4 py-3.5 text-right w-[140px] text-rose-600">Giá cao (đ)</th>
+                            <th className="px-4 py-3.5 text-left min-w-[180px] text-slate-600">Nguồn / Ghi chú</th>
+                            {(canEdit || canDelete) && <th className="px-4 py-3.5 text-center w-[110px] text-[#0d47c9]">Thao tác</th>}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/50 font-sans">
+                        <tbody className="divide-y divide-slate-100 font-sans">
                           {materialLaborPrices.filter(p => {
                             const q = constructionSearchTerm.toLowerCase().trim();
                             if (!q) return true;
@@ -2846,38 +2846,38 @@ export default function QuotationSystem({
                             } else if (p.group === "MÁY & THIẾT BỊ") {
                               groupClass = "bg-rose-50 text-rose-700 border border-rose-200";
                             } else if (p.group === "CÔNG TÁC THI CÔNG") {
-                              groupClass = "bg-indigo-50 text-indigo-700 border border-indigo-200";
+                              groupClass = "bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff]";
                             }
 
                             return (
-                              <tr key={idx} className="hover:bg-slate-900/40 transition-colors">
+                              <tr key={idx} className="hover:bg-slate-50 transition-colors">
                                 <td className="px-4 py-3.5">
                                   <span className={`inline-block px-2.5 py-1 text-[10px] font-bold uppercase rounded-lg tracking-wider ${groupClass}`}>
                                     {p.group}
                                   </span>
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-slate-100">
+                                <td className="px-4 py-3.5 font-bold text-slate-800">
                                   {p.name}
                                 </td>
-                                <td className="px-3 py-3.5 text-center font-semibold text-slate-300 font-mono">
+                                <td className="px-3 py-3.5 text-center font-semibold text-slate-600 font-mono">
                                   {p.unit}
                                 </td>
-                                <td className="px-4 py-3.5 font-extrabold text-indigo-400 text-right font-mono bg-indigo-50">
+                                <td className="px-4 py-3.5 font-extrabold text-[#0d47c9] text-right font-mono bg-[#e8efff]">
                                   {p.avgPrice.toLocaleString('vi-VN')}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-sky-300 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-sky-600 text-right font-mono">
                                   {p.vatTu != null ? p.vatTu.toLocaleString('vi-VN') : '—'}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-amber-300 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-amber-600 text-right font-mono">
                                   {p.nhanCong != null ? p.nhanCong.toLocaleString('vi-VN') : '—'}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-emerald-400 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-emerald-600 text-right font-mono">
                                   {p.minPrice.toLocaleString('vi-VN')}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-rose-400 text-right font-mono">
+                                <td className="px-4 py-3.5 font-bold text-rose-600 text-right font-mono">
                                   {p.maxPrice.toLocaleString('vi-VN')}
                                 </td>
-                                <td className="px-4 py-3.5 text-xs text-indigo-300 font-medium italic">
+                                <td className="px-4 py-3.5 text-xs text-[#0d47c9] font-medium italic">
                                   {p.notes}
                                 </td>
                                 {(canEdit || canDelete) && (
@@ -2887,7 +2887,7 @@ export default function QuotationSystem({
                                         <button
                                           type="button"
                                           onClick={() => setEditingItem({ tab: 'material_labor', action: 'edit', data: p })}
-                                          className="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg transition-colors cursor-pointer"
+                                          className="p-1.5 bg-[#e8efff] hover:bg-[#e8efff] text-[#0d47c9] rounded-lg transition-colors cursor-pointer"
                                           title="Sửa"
                                         >
                                           <Edit className="w-3.5 h-3.5" />
@@ -2913,8 +2913,8 @@ export default function QuotationSystem({
                       </table>
                     </div>
 
-                    <div className="mt-4 p-3 bg-slate-950/20 border border-slate-800/40 rounded-xl text-[10.5px] text-slate-400 flex items-center gap-2">
-                      <span className="text-indigo-400 font-bold">📊 Thông tin khảo sát:</span>
+                    <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-[10.5px] text-slate-500 flex items-center gap-2">
+                      <span className="text-[#0d47c9] font-bold">📊 Thông tin khảo sát:</span>
                       <span>Mức đơn giá trên được tổng hợp và khảo sát trung bình từ thị trường xây lắp Việt Nam năm 2026. Đơn giá thực tế có thể thay đổi tùy thuộc vào biến động giá nhà máy và khu vực địa lý cụ thể.</span>
                     </div>
                   </>
@@ -2940,11 +2940,11 @@ export default function QuotationSystem({
         {activeTab === 'mechanical' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR MECHANICAL */}
-            <div className="flex border-b border-slate-800 gap-6 pb-2 mb-4" id="mechanical_sub_tabs">
+            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="mechanical_sub_tabs">
               <button
                 type="button"
                 onClick={() => setMechanicalSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'estimator' ? 'text-pink-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'estimator' ? 'text-pink-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📋 Lập Báo Giá Cơ Khí
                 {mechanicalSubTab === 'estimator' && (
@@ -2954,7 +2954,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setMechanicalSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'archive' ? 'text-pink-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'archive' ? 'text-pink-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Lưu Trữ Hồ Sơ Cơ Khí
                 {mechanicalSubTab === 'archive' && (
@@ -2964,7 +2964,7 @@ export default function QuotationSystem({
               <button
                 type="button"
                 onClick={() => setMechanicalSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'template' ? 'text-pink-500 font-extrabold' : 'text-slate-400 hover:text-white'}`}
+                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'template' ? 'text-pink-500 font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
               >
                 📁 Mẫu Hồ sơ
                 {mechanicalSubTab === 'template' && (
@@ -2979,14 +2979,14 @@ export default function QuotationSystem({
                 <QuickCostCalculator />
 
                 {/* TIM NHANH HO SO CO KHI */}
-                <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 text-left shadow-lg mb-4" id="mechanical_quote_search_and_reset_header">
+                <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 text-left shadow-lg mb-4" id="mechanical_quote_search_and_reset_header">
                   <div className="flex items-center gap-3">
                     <FolderOpen className="w-5 h-5 text-pink-500 shrink-0" />
                     <div>
-                      <h4 className="font-extrabold text-slate-200 text-xs uppercase tracking-wider">
+                      <h4 className="font-extrabold text-slate-800 text-xs uppercase tracking-wider">
                         Tìm nhanh hồ sơ báo giá nhôm kính / cơ khí
                       </h4>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[10px] text-slate-500">
                         Chọn một hồ sơ báo giá nhôm kính / cơ khí đã lưu để tải lại hoặc bấm "Lập mới" để đặt lại
                       </p>
                     </div>
@@ -2997,27 +2997,27 @@ export default function QuotationSystem({
                       <button
                         type="button"
                         onClick={() => setIsMechanicalArchiveDropdownOpen(!isMechanicalArchiveDropdownOpen)}
-                        className="bg-slate-950 border border-slate-800 text-slate-200 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-700 transition-all text-left w-64 justify-between cursor-pointer text-xs"
+                        className="bg-white border border-slate-200 text-slate-800 px-4 py-2.5 rounded-xl flex items-center gap-2 font-bold hover:border-slate-300 transition-all text-left w-64 justify-between cursor-pointer text-xs"
                       >
                         <span className="truncate">
                           {loadedMechanicalQuote ? (
-                            <span className="text-pink-400 font-bold">📂 {loadedMechanicalQuote.code} - {loadedMechanicalQuote.customerName}</span>
+                            <span className="text-pink-600 font-bold">📂 {loadedMechanicalQuote.code} - {loadedMechanicalQuote.customerName}</span>
                           ) : (
-                            <span className="text-slate-400 font-medium">🔍 Tìm nhanh hồ sơ cơ khí...</span>
+                            <span className="text-slate-500 font-medium">🔍 Tìm nhanh hồ sơ cơ khí...</span>
                           )}
                         </span>
                         <span className="text-[10px] text-slate-500">▼</span>
                       </button>
 
                       {isMechanicalArchiveDropdownOpen && (
-                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
+                        <div className="absolute left-0 md:right-0 mt-2 w-72 md:w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-72 overflow-y-auto">
                           <div className="relative mb-2">
                             <input
                               type="text"
                               value={mechanicalArchiveSearchQuery}
                               onChange={(e) => setMechanicalArchiveSearchQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-pink-500 font-medium placeholder-slate-500 transition-all"
+                              className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:border-pink-500 font-medium placeholder-slate-400 transition-all"
                               placeholder="Nhập tên, SĐT, mã hồ sơ cơ khí..."
                             />
                             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-3" />
@@ -3056,14 +3056,14 @@ export default function QuotationSystem({
                                   className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     loadedMechanicalQuote?.id === q.id
                                       ? 'bg-pink-50 text-pink-700 border border-pink-200 font-bold'
-                                      : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
-                                  <div className="font-bold text-slate-200 text-left flex items-center justify-between">
+                                  <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                                     <span>{q.code}</span>
                                     <span className="text-[10px] text-slate-550">{q.createdAt || q.date}</span>
                                   </div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5 text-left font-semibold">
+                                  <div className="text-[10px] text-slate-500 mt-0.5 text-left font-semibold">
                                     {q.customerName} - {q.customerPhone}
                                   </div>
                                   <div className="text-[9px] text-slate-500 truncate text-left mt-0.5 font-mono">
@@ -3081,10 +3081,10 @@ export default function QuotationSystem({
                     <button
                       type="button"
                       onClick={handleStartNewMechanicalQuote}
-                      className="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                      className="bg-slate-100 hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
                       title="Lập hồ sơ cơ khí mới"
                     >
-                      <Plus className="w-4 h-4 text-pink-400" />
+                      <Plus className="w-4 h-4 text-pink-600" />
                       Lập mới
                     </button>
                   </div>
@@ -3337,16 +3337,16 @@ function ConstructionNormsModal({
 
   return (
     <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl text-slate-100 text-left animate-in fade-in zoom-in-95 duration-200">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-          <h2 className="text-sm font-black uppercase text-indigo-400 tracking-wider">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl text-slate-800 text-left animate-in fade-in zoom-in-95 duration-200">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h2 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider">
             {action === 'add' ? '➕ Thêm' : '📝 Sửa'} {
               tab === 'price' ? 'Đơn giá Khái toán' : 
               tab === 'composition' ? 'Định mức cấp phối vật tư' : 
               'Đơn giá vật tư & nhân công'
             }
           </h2>
-          <button type="button" onClick={onClose} className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg cursor-pointer transition-colors">
+          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -3362,65 +3362,65 @@ function ConstructionNormsModal({
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">STT:</label>
+                  <label className="block text-slate-500 font-bold mb-1">STT:</label>
                   <input
                     type="number"
                     disabled
                     value={stt}
-                    className="w-full bg-slate-950 text-slate-400 border border-slate-800 rounded-xl px-3 py-2 outline-none font-bold font-mono"
+                    className="w-full bg-white text-slate-500 border border-slate-200 rounded-xl px-3 py-2 outline-none font-bold font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Loại nhà:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Loại nhà:</label>
                   <input
                     type="text"
                     disabled={action === 'edit'}
                     placeholder="VD: Nhà phố tân cổ điển"
                     value={houseType}
                     onChange={(e) => setHouseType(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Đơn giá TB (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Đơn giá TB (đ):</label>
                   <input
                     type="number"
                     value={avgPrice}
                     onChange={(e) => setAvgPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Giá thấp (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Giá thấp (đ):</label>
                   <input
                     type="number"
                     value={minPrice}
                     onChange={(e) => setMinPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Giá cao (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Giá cao (đ):</label>
                   <input
                     type="number"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 font-bold mb-1">Đặc điểm kết cấu chính:</label>
+                <label className="block text-slate-500 font-bold mb-1">Đặc điểm kết cấu chính:</label>
                 <textarea
                   rows={3}
                   placeholder="VD: Móng cọc BTCT, Khung bê tông chịu lực..."
                   value={features}
                   onChange={(e) => setFeatures(e.target.value)}
-                  className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 leading-relaxed font-semibold"
+                  className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] leading-relaxed font-semibold"
                 />
               </div>
             </div>
@@ -3430,103 +3430,103 @@ function ConstructionNormsModal({
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Mã Định Mức:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Mã Định Mức:</label>
                   <input
                     type="text"
                     disabled={action === 'edit'}
                     placeholder="VD: AF.11112"
                     value={normId}
                     onChange={(e) => setNormId(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-slate-400 font-bold mb-1">Tên công tác:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Tên công tác:</label>
                   <input
                     type="text"
                     placeholder="VD: Bê tông sản xuất bằng máy trộn..."
                     value={normName}
                     onChange={(e) => setNormName(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Đơn vị:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Đơn vị:</label>
                   <input
                     type="text"
                     placeholder="VD: m³"
                     value={normUnit}
                     onChange={(e) => setNormUnit(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-semibold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-semibold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">Gạch (viên):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">Gạch (viên):</label>
                   <input
                     type="number"
                     placeholder="—"
                     value={brick}
                     onChange={(e) => setBrick(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">XM (kg):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">XM (kg):</label>
                   <input
                     type="number"
                     placeholder="—"
                     value={cement}
                     onChange={(e) => setCement(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">Cát (m³):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">Cát (m³):</label>
                   <input
                     type="number"
                     step="0.0001"
                     placeholder="—"
                     value={sand}
                     onChange={(e) => setSand(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">Đá (m³):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">Đá (m³):</label>
                   <input
                     type="number"
                     step="0.0001"
                     placeholder="—"
                     value={stone}
                     onChange={(e) => setStone(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">Thép (kg):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">Thép (kg):</label>
                   <input
                     type="number"
                     step="0.1"
                     placeholder="—"
                     value={steel}
                     onChange={(e) => setSteel(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1 text-sky-400">Nước (L):</label>
+                  <label className="block text-slate-500 font-bold mb-1 text-sky-600">Nước (L):</label>
                   <input
                     type="number"
                     placeholder="—"
                     value={water}
                     onChange={(e) => setWater(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div className="col-span-1">
@@ -3535,13 +3535,13 @@ function ConstructionNormsModal({
               </div>
 
               <div>
-                <label className="block text-slate-400 font-bold mb-1">Ghi chú:</label>
+                <label className="block text-slate-500 font-bold mb-1">Ghi chú:</label>
                 <input
                   type="text"
                   placeholder="VD: Đá dmax = 20mm; mác vữa M75"
                   value={normNotes}
                   onChange={(e) => setNormNotes(e.target.value)}
-                  className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-semibold"
+                  className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-semibold"
                 />
               </div>
             </div>
@@ -3551,11 +3551,11 @@ function ConstructionNormsModal({
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Nhóm:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Nhóm:</label>
                   <select
                     value={group}
                     onChange={(e) => setGroup(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500 font-bold cursor-pointer"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-[#0d47c9] font-bold cursor-pointer"
                   >
                     <option value="VẬT LIỆU CHÍNH">VẬT LIỆU CHÍNH</option>
                     <option value="HOÀN THIỆN">HOÀN THIỆN</option>
@@ -3566,49 +3566,49 @@ function ConstructionNormsModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Đơn vị:</label>
+                  <label className="block text-slate-500 font-bold mb-1">Đơn vị:</label>
                   <input
                     type="text"
                     placeholder="VD: kg, m³, công"
                     value={itemUnit}
                     onChange={(e) => setItemUnit(e.target.value)}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-semibold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-semibold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 font-bold mb-1">Tên vật tư / nhân công:</label>
+                <label className="block text-slate-500 font-bold mb-1">Tên vật tư / nhân công:</label>
                 <input
                   type="text"
                   disabled={action === 'edit'}
                   placeholder="VD: Thép tròn D10"
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
-                  className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-bold"
+                  className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-bold"
                 />
               </div>
 
               {/* Đơn giá vật tư / nhân công — nguồn đơn giá chính cho Bảng bóc tách */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sky-300 font-bold mb-1">Đơn giá vật tư (đ):</label>
+                  <label className="block text-sky-600 font-bold mb-1">Đơn giá vật tư (đ):</label>
                   <input
                     type="number"
                     placeholder="Để trống nếu chưa tách"
                     value={itemVatTu}
                     onChange={(e) => setItemVatTu(e.target.value === '' ? '' : Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-sky-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-sky-500 font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-amber-300 font-bold mb-1">Đơn giá nhân công (đ):</label>
+                  <label className="block text-amber-600 font-bold mb-1">Đơn giá nhân công (đ):</label>
                   <input
                     type="number"
                     placeholder="Để trống nếu chưa tách"
                     value={itemNhanCong}
                     onChange={(e) => setItemNhanCong(e.target.value === '' ? '' : Math.max(0, parseFloat(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-amber-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-amber-500 font-mono font-bold"
                   />
                 </div>
               </div>
@@ -3616,58 +3616,58 @@ function ConstructionNormsModal({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Đơn giá TB (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Đơn giá TB (đ):</label>
                   <input
                     type="number"
                     value={itemAvgPrice}
                     onChange={(e) => setItemAvgPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Giá thấp (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Giá thấp (đ):</label>
                   <input
                     type="number"
                     value={itemMinPrice}
                     onChange={(e) => setItemMinPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-bold mb-1">Giá cao (đ):</label>
+                  <label className="block text-slate-500 font-bold mb-1">Giá cao (đ):</label>
                   <input
                     type="number"
                     value={itemMaxPrice}
                     onChange={(e) => setItemMaxPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-mono font-bold"
+                    className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-mono font-bold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 font-bold mb-1">Nguồn / Ghi chú:</label>
+                <label className="block text-slate-500 font-bold mb-1">Nguồn / Ghi chú:</label>
                 <input
                   type="text"
                   placeholder="VD: Khảo sát thị trường, Hòa Phát..."
                   value={itemNotes}
                   onChange={(e) => setItemNotes(e.target.value)}
-                  className="w-full bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-semibold"
+                  className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-semibold"
                 />
               </div>
             </div>
           )}
 
-          <div className="p-5 border-t border-slate-800 flex items-center justify-end gap-3 pt-4">
+          <div className="p-5 border-t border-slate-200 flex items-center justify-end gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer shadow-md shadow-indigo-600/10"
+              className="px-4 py-2 rounded-xl bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-xs font-bold transition-all cursor-pointer shadow-md shadow-[#0d47c9]/10"
             >
               Lưu dữ liệu
             </button>

@@ -1503,6 +1503,77 @@ select.bg-slate-950.border-slate-900:not(:where(.lolo-ui *)) {
 
 
 
+/* ---- VÁ: chữ trắng trên nền màu đặc ----
+   Luật ".text-white → #0f172a" ở trên làm nút nền xanh/đỏ/cam... (dùng bg-blue-600 text-white) bị chữ đen khó đọc.
+   Luật này khớp CHÍNH XÁC token nền màu đặc (500–900) nên thắng về độ ưu tiên và trả lại chữ trắng.
+   Không đụng nền trong suốt (bg-red-500/10) hay nền bị luật cũ đổi sang sáng (indigo-700). */
+.text-white[class~="bg-blue-500"],
+.text-white[class~="bg-blue-600"],
+.text-white[class~="bg-blue-700"],
+.text-white[class~="bg-blue-800"],
+.text-white[class~="bg-blue-900"],
+.text-white[class~="bg-indigo-500"],
+.text-white[class~="bg-indigo-600"],
+.text-white[class~="bg-indigo-800"],
+.text-white[class~="bg-indigo-900"],
+.text-white[class~="bg-emerald-500"],
+.text-white[class~="bg-emerald-600"],
+.text-white[class~="bg-emerald-700"],
+.text-white[class~="bg-emerald-800"],
+.text-white[class~="bg-emerald-900"],
+.text-white[class~="bg-green-500"],
+.text-white[class~="bg-green-600"],
+.text-white[class~="bg-green-700"],
+.text-white[class~="bg-green-800"],
+.text-white[class~="bg-green-900"],
+.text-white[class~="bg-red-500"],
+.text-white[class~="bg-red-600"],
+.text-white[class~="bg-red-700"],
+.text-white[class~="bg-red-800"],
+.text-white[class~="bg-red-900"],
+.text-white[class~="bg-orange-500"],
+.text-white[class~="bg-orange-600"],
+.text-white[class~="bg-orange-700"],
+.text-white[class~="bg-orange-800"],
+.text-white[class~="bg-orange-900"],
+.text-white[class~="bg-amber-500"],
+.text-white[class~="bg-amber-600"],
+.text-white[class~="bg-amber-700"],
+.text-white[class~="bg-amber-800"],
+.text-white[class~="bg-amber-900"],
+.text-white[class~="bg-rose-500"],
+.text-white[class~="bg-rose-600"],
+.text-white[class~="bg-rose-700"],
+.text-white[class~="bg-rose-800"],
+.text-white[class~="bg-rose-900"],
+.text-white[class~="bg-violet-500"],
+.text-white[class~="bg-violet-600"],
+.text-white[class~="bg-violet-700"],
+.text-white[class~="bg-violet-800"],
+.text-white[class~="bg-violet-900"],
+.text-white[class~="bg-purple-500"],
+.text-white[class~="bg-purple-600"],
+.text-white[class~="bg-purple-700"],
+.text-white[class~="bg-purple-800"],
+.text-white[class~="bg-purple-900"],
+.text-white[class~="bg-sky-500"],
+.text-white[class~="bg-sky-600"],
+.text-white[class~="bg-sky-700"],
+.text-white[class~="bg-sky-800"],
+.text-white[class~="bg-sky-900"],
+.text-white[class~="bg-teal-500"],
+.text-white[class~="bg-teal-600"],
+.text-white[class~="bg-teal-700"],
+.text-white[class~="bg-teal-800"],
+.text-white[class~="bg-teal-900"],
+.text-white[class~="bg-cyan-500"],
+.text-white[class~="bg-cyan-600"],
+.text-white[class~="bg-cyan-700"],
+.text-white[class~="bg-cyan-800"],
+.text-white[class~="bg-cyan-900"] {
+  color: #ffffff !important;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    LOADING LoLo — màn chờ (LoadingScreen), loader nhỏ (MiniLoader), khung xương (Skeleton)
    Thiết kế: nền xanh LoLo #0d47c9, logo thật, ô vuông "pixel" của logo làm điểm nhấn; CSS thuần, tự tắt chuyển động khi máy bật "giảm chuyển động".
