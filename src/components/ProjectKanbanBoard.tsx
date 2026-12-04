@@ -512,6 +512,32 @@ export default function ProjectKanbanBoard({
   const [showAutoWorkflowModal, setShowAutoWorkflowModal] = useState(false);
   const [activeWorkflowColId, setActiveWorkflowColId] = useState<string>('col_design');
   const [openColMenuId, setOpenColMenuId] = useState<string | null>(null);
+  // Vị trí menu "..." của cột (toạ độ màn hình, position: fixed) — tính lại mỗi lần mở để menu LUÔN nằm gọn trong màn hình:
+  // sát mép phải thì xổ sang trái, sát mép dưới thì xổ lên trên. Dùng fixed để không bị khung cuộn ngang của bảng Kanban cắt mất.
+  const [colMenuPos, setColMenuPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const COL_MENU_W = 208, COL_MENU_H = 140, COL_MENU_GAP = 6, COL_MENU_EDGE = 8;
+  const toggleColMenu = (colId: string, btn: HTMLElement) => {
+    if (openColMenuId === colId) { setOpenColMenuId(null); return; }
+    const r = btn.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    // Ngang: ưu tiên căn trái theo nút; tràn mép phải thì căn phải theo nút; rồi kẹp trong màn hình
+    let left = r.left;
+    if (left + COL_MENU_W > vw - COL_MENU_EDGE) left = r.right - COL_MENU_W;
+    left = Math.max(COL_MENU_EDGE, Math.min(left, vw - COL_MENU_W - COL_MENU_EDGE));
+    // Dọc: ưu tiên xổ xuống; không đủ chỗ thì xổ lên trên nút
+    let top = r.bottom + COL_MENU_GAP;
+    if (top + COL_MENU_H > vh - COL_MENU_EDGE) top = Math.max(COL_MENU_EDGE, r.top - COL_MENU_H - COL_MENU_GAP);
+    setColMenuPos({ top, left });
+    setOpenColMenuId(colId);
+  };
+  // Cuộn / đổi cỡ cửa sổ khi menu đang mở → đóng menu (vị trí fixed sẽ lệch khỏi nút)
+  useEffect(() => {
+    if (!openColMenuId) return;
+    const close = () => setOpenColMenuId(null);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
+  }, [openColMenuId]);
   const [selectedActionType, setSelectedActionType] = useState<
     'assignee' | 'statusSet' | 'status' | 'approval' | 'subtask' | 'textStyle' | 'noDeadline'
   >('assignee');
@@ -3169,7 +3195,7 @@ export default function ProjectKanbanBoard({
                   {/* Column actions: gom 3 thao tác vào nút menu "..." */}
                   <div className="relative shrink-0">
                     <button
-                      onClick={() => setOpenColMenuId(openColMenuId === col.id ? null : col.id)}
+                      onClick={(e) => toggleColMenu(col.id, e.currentTarget)}
                       className={`p-1 rounded transition-colors ${openColMenuId === col.id ? 'bg-slate-200 text-slate-900' : 'hover:bg-slate-200 text-slate-500 hover:text-slate-900 cursor-pointer'}`}
                       title="Thao tác cột phân đoạn"
                     >
@@ -3178,8 +3204,8 @@ export default function ProjectKanbanBoard({
                     {openColMenuId === col.id && (
                       <>
                         <div className="fixed inset-0 z-30" onClick={() => setOpenColMenuId(null)} />
-                        {/* Menu xổ SANG PHẢI (left-0), nền trắng, bóng đổ, bo góc 12px */}
-                        <div className="absolute left-0 top-full mt-1.5 z-40 w-52 rounded-xl bg-white shadow-xl ring-1 ring-black/5 border border-slate-200 py-1.5 text-left">
+                        {/* Menu đặt theo toạ độ đã tính (colMenuPos): tự đổi chiều ngang/dọc khi sát mép màn hình; nền trắng, bóng đổ, bo góc 12px */}
+                        <div style={{ top: colMenuPos.top, left: colMenuPos.left }} className="fixed z-40 w-52 rounded-xl bg-white shadow-xl ring-1 ring-black/5 border border-slate-200 py-1.5 text-left">
                           <button
                             onClick={() => {
                               setOpenColMenuId(null);
