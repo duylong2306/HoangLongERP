@@ -52,7 +52,7 @@ const ColumnSettingsModal: React.FC<ColumnSettingsModalProps> = ({
   const helpCls = 'text-[11.5px] text-slate-500 mt-1.5 leading-snug';
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 font-sans">
+    <div className="lolo-ui fixed inset-0 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 font-sans" style={{ background: 'rgba(15,23,42,.5)' }}>
       <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full max-h-full flex flex-col shadow-2xl text-left" role="dialog" aria-label="Cấu hình bước phân đoạn Kanban">
         {/* Tiêu đề */}
         <div className="shrink-0 flex justify-between items-center px-5 py-3.5 border-b border-slate-200">

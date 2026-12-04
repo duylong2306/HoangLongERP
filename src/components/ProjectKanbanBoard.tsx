@@ -2421,7 +2421,7 @@ export default function ProjectKanbanBoard({
             }}
             style={canCreate ? { color: '#ffffff' } : undefined} className={`font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition-all shadow-md ${
               canCreate 
-                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] text-white cursor-pointer hover:scale-[1.02]' 
+                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] cursor-pointer hover:scale-[1.02]' 
                 : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
             }`}
             title="Tạo dự án mới đưa vào sơ đồ Kanban"
@@ -2444,7 +2444,7 @@ export default function ProjectKanbanBoard({
             }}
             style={canConfigureColumnAutomation ? { color: '#ffffff' } : undefined} className={`font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition-all shadow-md ${
               canConfigureColumnAutomation
-                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] text-white cursor-pointer hover:scale-[1.02] shadow-md'
+                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] cursor-pointer hover:scale-[1.02] shadow-md'
                 : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
             }`}
             title="Thiết lập các quy tắc tự trị thông minh cho từng phân đoạn"
@@ -2466,7 +2466,7 @@ export default function ProjectKanbanBoard({
             }}
             style={canCreateColumn ? { color: '#ffffff' } : undefined} className={`font-extrabold text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition-colors ${
               canCreateColumn
-                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] text-white cursor-pointer'
+                ? 'bg-[#0d47c9] hover:bg-[#0a3aa8] cursor-pointer'
                 : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
             }`}
           >
@@ -2552,7 +2552,7 @@ export default function ProjectKanbanBoard({
 
       {/* PROJECT CREATION MODAL */}
       {showAddProjectModal && (
-        <div className="fixed inset-0 bg-white/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+        <div className="lolo-ui fixed inset-0 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" style={{ background: 'rgba(15,23,42,.5)' }}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -2974,7 +2974,7 @@ export default function ProjectKanbanBoard({
               </button>
               <button
                 type="submit"
-                style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-[13px] px-4 py-2 rounded-xl cursor-pointer transition-colors flex items-center gap-1.5"
+                style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] font-extrabold text-[13px] px-4 py-2 rounded-xl cursor-pointer transition-colors flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 Tạo dự án
@@ -2986,7 +2986,7 @@ export default function ProjectKanbanBoard({
 
       {/* QUICK ADD CUSTOMER MODAL OVERLAY */}
       {showQuickCustModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 font-sans text-slate-700">
+        <div className="lolo-ui fixed inset-0 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 font-sans text-slate-700" style={{ background: 'rgba(15,23,42,.5)' }}>
           <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-5 space-y-4 shadow-2xl text-[13px] text-slate-700 text-left animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
@@ -3111,7 +3111,7 @@ export default function ProjectKanbanBoard({
                 </button>
                 <button
                   type="submit"
-                  style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold px-4 py-2 rounded-xl cursor-pointer transition-colors"
+                  style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] font-extrabold px-4 py-2 rounded-xl cursor-pointer transition-colors"
                 >
                   Thêm & Chọn
                 </button>
@@ -3532,7 +3532,7 @@ export default function ProjectKanbanBoard({
                                   setSelectedProjectId(null);
                                   setIsConfirmingDelete(false);
                                 }}
-                                style={{ color: '#ffffff' }} className="flex-1 bg-red-600 hover:bg-red-500 text-white font-extrabold text-[10px] py-1.5 rounded-xl cursor-pointer transition-colors text-center font-sans"
+                                style={{ color: '#ffffff' }} className="flex-1 bg-red-600 hover:bg-red-500 font-extrabold text-[10px] py-1.5 rounded-xl cursor-pointer transition-colors text-center font-sans"
                               >
                                 Xóa vĩnh viễn
                               </button>
@@ -4525,7 +4525,7 @@ export default function ProjectKanbanBoard({
                                     inputEl.value = '';
                                   }
                                 }}
-                                style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
+                                style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <Plus className="w-3 h-3" /> Thêm
                               </button>
@@ -4560,7 +4560,7 @@ export default function ProjectKanbanBoard({
                                 }
                                 handleAddSubTask();
                               }}
-                              style={{ color: '#ffffff' }} className={canOn('createTask', selectedProject) ? "bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-[10.5px] font-black cursor-pointer shadow-md" : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed px-4 py-1.5 rounded-xl text-[10.5px] font-black"}
+                              style={{ color: '#ffffff' }} className={canOn('createTask', selectedProject) ? "bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 rounded-xl text-[10.5px] font-black cursor-pointer shadow-md" : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed px-4 py-1.5 rounded-xl text-[10.5px] font-black"}
                             >
                               Lưu
                             </button>
@@ -5608,7 +5608,7 @@ export default function ProjectKanbanBoard({
                     <button
                       type="button"
                       onClick={handleAddSubtask}
-                      style={{ color: '#ffffff' }} className="flex items-center gap-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-bold text-[10px] px-2 py-1 rounded cursor-pointer transition-colors"
+                      style={{ color: '#ffffff' }} className="flex items-center gap-1 bg-[#0d47c9] hover:bg-[#0a3aa8] font-bold text-[10px] px-2 py-1 rounded cursor-pointer transition-colors"
                     >
                       <Plus className="w-3" /> Thêm công việc
                     </button>
@@ -6133,7 +6133,7 @@ export default function ProjectKanbanBoard({
                                       inputEl.value = '';
                                     }
                                   }}
-                                  style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
+                                  style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
                                 >
                                   <Plus className="w-3 h-3" /> Thêm
                                 </button>
@@ -6160,7 +6160,7 @@ export default function ProjectKanbanBoard({
                                 }
                                 setActiveSubtaskRuleIndex(null);
                               }}
-                              style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-bold text-xs px-5 py-2 rounded-xl cursor-pointer transition-colors"
+                              style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] font-bold text-xs px-5 py-2 rounded-xl cursor-pointer transition-colors"
                             >
                               Lưu & Đóng cài đặt
                             </button>
@@ -6252,7 +6252,7 @@ export default function ProjectKanbanBoard({
         };
 
         return (
-          <div className="fixed inset-0 bg-slate-50 backdrop-blur-[2px] flex justify-end z-50 animate-fade-in" onClick={() => setShowAutoWorkflowModal(false)}>
+          <div className="lolo-ui fixed inset-0 backdrop-blur-[2px] flex justify-end z-50 animate-fade-in" style={{ background: 'rgba(15,23,42,.5)' }} onClick={() => setShowAutoWorkflowModal(false)}>
             {/* Ngăn kéo quy trình tự động — chuẩn LoLo: nền trắng, xanh #0d47c9 cho mục đang chọn / đang bật */}
             <div 
               className="w-full max-w-[1536px] bg-white border-l border-slate-200 h-full flex flex-col text-slate-700 shadow-2xl overflow-hidden animate-slideLeft" 
@@ -6301,14 +6301,14 @@ export default function ProjectKanbanBoard({
                       key={col.id}
                       style={isActive ? { color: '#ffffff' } : undefined} className={`px-3 py-1.5 rounded-xl font-bold text-[11px] uppercase transition-all duration-150 flex items-center gap-2 ${
                         isActive 
-                          ? 'bg-[#0d47c9] text-white border border-[#0d47c9] shadow-sm' 
+                          ? 'bg-[#0d47c9] border border-[#0d47c9] shadow-sm' 
                           : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => setActiveWorkflowColId(col.id)}
-                        className="flex items-center gap-2 text-left cursor-pointer outline-none font-bold uppercase text-[11px]"
+                        className="flex items-center gap-2 text-left cursor-pointer outline-none font-bold uppercase text-[11px] text-inherit"
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${col.color || 'bg-[#0d47c9]'}`} />
                         <span>{col.name}</span>
@@ -6488,7 +6488,7 @@ export default function ProjectKanbanBoard({
                             <button
                               type="button"
                               onClick={handleToggleAction}
-                              style={{ color: '#ffffff' }} className="text-[13px] bg-[#0d47c9] hover:bg-[#0a3aa8] text-white px-4 py-2 rounded-xl font-extrabold cursor-pointer transition-colors"
+                              style={{ color: '#ffffff' }} className="text-[13px] bg-[#0d47c9] hover:bg-[#0a3aa8] px-4 py-2 rounded-xl font-extrabold cursor-pointer transition-colors"
                             >
                               Bật quy tắc này
                             </button>
@@ -6532,7 +6532,7 @@ export default function ProjectKanbanBoard({
                       addToast({ title: 'ℹ️ Thông báo', message: `Đã hoàn tất cấu hình tự động cho phân đoạn: ${activeCol?.name || 'mục'}!`, type: 'info' });
                       setShowAutoWorkflowModal(false);
                     }}
-                    style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-[13px] px-6 py-2 rounded-xl transition-colors cursor-pointer"
+                    style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] font-extrabold text-[13px] px-6 py-2 rounded-xl transition-colors cursor-pointer"
                   >
                     Xong
                   </button>
@@ -6733,7 +6733,7 @@ export default function ProjectKanbanBoard({
                     confirmDialog.onConfirm?.();
                     setConfirmDialog(null);
                   }}
-                  style={{ color: '#ffffff' }} className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-extrabold text-[10px] rounded-xl transition-all hover:scale-[1.02] cursor-pointer"
+                  style={{ color: '#ffffff' }} className="px-4 py-2 bg-red-600 hover:bg-red-500 font-extrabold text-[10px] rounded-xl transition-all hover:scale-[1.02] cursor-pointer"
                 >
                   {confirmDialog.confirmText || 'Xác nhận'}
                 </button>
@@ -7148,7 +7148,7 @@ export default function ProjectKanbanBoard({
                             inputEl.value = '';
                           }
                         }}
-                        style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
+                        style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-[10px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <Plus className="w-3 h-3" /> Thêm
                       </button>
@@ -7176,7 +7176,7 @@ export default function ProjectKanbanBoard({
               <button
                 type="button"
                 onClick={handleSaveEditSubTask}
-                style={{ color: '#ffffff' }} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10.5px] rounded-xl transition-all hover:scale-[1.02] cursor-pointer shadow-md"
+                style={{ color: '#ffffff' }} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 font-extrabold text-[10.5px] rounded-xl transition-all hover:scale-[1.02] cursor-pointer shadow-md"
               >
                 Lưu thay đổi
               </button>
@@ -7243,7 +7243,7 @@ export default function ProjectKanbanBoard({
                   element.click();
                   document.body.removeChild(element);
                 }}
-                style={{ color: '#ffffff' }} className="px-5 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs rounded-xl cursor-pointer transition-all hover:scale-[1.01]"
+                style={{ color: '#ffffff' }} className="px-5 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] font-extrabold text-xs rounded-xl cursor-pointer transition-all hover:scale-[1.01]"
               >
                 Tải xuống file TXT bản thô
               </button>

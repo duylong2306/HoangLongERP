@@ -212,6 +212,12 @@ body {
   }
 }
 
+/* ═══ LỚP "ÉP GIAO DIỆN TỐI → SÁNG" CŨ (từ đây đến hết khối trước phần LOADING LoLo) ═══════════════════════════════════════════
+   Các luật bên dưới ép class kiểu giao diện tối (bg-slate-900, text-white…) thành màu sáng cho toàn app. Chúng chỉ còn để giữ màn hình CŨ
+   chưa chuyển sang chuẩn LoLo. MỖI luật đã được thêm  :not(:where(.lolo-ui *))  → KHÔNG áp dụng bên trong vùng class "lolo-ui".
+   CÁCH CHUYỂN MỘT MÀN HÌNH SANG CHUẨN LoLo: viết lại class thành class sáng rõ ràng (bg-white, text-slate-900, nút xanh dùng
+   style={{color:'#fff'}} — KHÔNG dùng text-white lẫn lộn), bọc khung ngoài bằng className="lolo-ui", kiểm tra trên giao diện thật.
+   Khi không còn màn hình nào thiếu lolo-ui thì XÓA CẢ KHỐI NÀY. (Chạy lại script: scripts/gioi-han-lop-ep-giao-dien-cu.cjs) */
 /* Custom scrollbars for light UI */
 ::-webkit-scrollbar {
   width: 6px;
@@ -229,66 +235,66 @@ body {
 }
 
 /* Sidebars and Header rails */
-#left_sidebar {
+#left_sidebar:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-right-color: #e2e8f0 !important;
   box-shadow: 1px 0 3px rgba(0, 0, 0, 0.02) !important;
 }
 
 /* Universal Slate mappings to elegant warm whites and light slates */
-.bg-slate-900,
-.bg-slate-950,
-.bg-slate-900\/40,
-.bg-slate-950\/20,
-.bg-slate-900\/45,
-.bg-slate-950\/40,
-.bg-slate-900\/50,
-.bg-slate-955,
-.bg-slate-950\/60,
-.bg-slate-900\/30,
-.bg-slate-900\/70,
-.bg-slate-950\/50,
-.bg-slate-900\/60,
-.bg-slate-900\/80,
-.bg-slate-800 {
+.bg-slate-900:not(:where(.lolo-ui *)),
+.bg-slate-950:not(:where(.lolo-ui *)),
+.bg-slate-900\/40:not(:where(.lolo-ui *)),
+.bg-slate-950\/20:not(:where(.lolo-ui *)),
+.bg-slate-900\/45:not(:where(.lolo-ui *)),
+.bg-slate-950\/40:not(:where(.lolo-ui *)),
+.bg-slate-900\/50:not(:where(.lolo-ui *)),
+.bg-slate-955:not(:where(.lolo-ui *)),
+.bg-slate-950\/60:not(:where(.lolo-ui *)),
+.bg-slate-900\/30:not(:where(.lolo-ui *)),
+.bg-slate-900\/70:not(:where(.lolo-ui *)),
+.bg-slate-950\/50:not(:where(.lolo-ui *)),
+.bg-slate-900\/60:not(:where(.lolo-ui *)),
+.bg-slate-900\/80:not(:where(.lolo-ui *)),
+.bg-slate-800:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #ebd5e1 !important; /* standard light borders */
   border-color: #e2e8f0 !important;
 }
 
 /* Slate backgrounds for slightly grey boxes */
-.bg-slate-950\/30,
-.bg-slate-950\/50,
-.bg-slate-900\/45,
-.bg-slate-900\/20,
-.p-5.rounded-xl.border.border-dashed.border-slate-800 {
+.bg-slate-950\/30:not(:where(.lolo-ui *)),
+.bg-slate-950\/50:not(:where(.lolo-ui *)),
+.bg-slate-900\/45:not(:where(.lolo-ui *)),
+.bg-slate-900\/20:not(:where(.lolo-ui *)),
+.p-5.rounded-xl.border.border-dashed.border-slate-800:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
 
-.bg-slate-850,
-.bg-slate-850\/50,
-.bg-slate-800\/40 {
+.bg-slate-850:not(:where(.lolo-ui *)),
+.bg-slate-850\/50:not(:where(.lolo-ui *)),
+.bg-slate-800\/40:not(:where(.lolo-ui *)) {
   background-color: #edf2f7 !important;
   border-color: #cbd5e1 !important;
 }
 
 /* Modals overlays and floating elements */
-.bg-slate-950\/80,
-.backdrop-blur-md,
-.bg-black\/50 {
+.bg-slate-950\/80:not(:where(.lolo-ui *)),
+.backdrop-blur-md:not(:where(.lolo-ui *)),
+.bg-black\/50:not(:where(.lolo-ui *)) {
   background-color: rgba(15, 23, 42, 0.4) !important;
 }
 
-.bg-slate-950\/95,
-.bg-slate-900\/95,
-[role="dialog"],
-.fixed.inset-0.z-50 {
+.bg-slate-950\/95:not(:where(.lolo-ui *)),
+.bg-slate-900\/95:not(:where(.lolo-ui *)),
+[role="dialog"]:not(:where(.lolo-ui *)),
+.fixed.inset-0.z-50:not(:where(.lolo-ui *)) {
   /* Only dialog element inside needs clear light background */
 }
 
 /* Targets specifically dialog wrappers in Light mode */
-.shadow-\[0_12px_32px_rgba\(0\,0\,0\,0\.55\)\] {
+.shadow-\[0_12px_32px_rgba\(0\,0\,0\,0\.55\)\]:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #1e293b !important;
@@ -296,86 +302,86 @@ body {
 }
 
 /* For task detail, PM tables and cards */
-td,
-th,
-tr {
+td:not(:where(.lolo-ui *)),
+th:not(:where(.lolo-ui *)),
+tr:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
 
 /* Bảng báo giá cần viền đen: rule trên ép border-color !important cho mọi td/th/tr,
    nên phải chỉ định riêng .border-black với độ ưu tiên cao hơn để hiển thị đúng màu đen.
    Giảm border-width xuống 0.5px vì viền 1px mặc định của Tailwind trông hơi dày trên bảng. */
-.border-black {
+.border-black:not(:where(.lolo-ui *)) {
   border-color: #000000 !important;
   border-width: 0.5px !important;
 }
 
 /* Fix table headers */
-th {
+th:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
   color: #334155 !important;
 }
 
 /* Standard border overrides to avoid dark wireframe look */
-.border-slate-800,
-.border-slate-855,
-.border-slate-850,
-.border-slate-900,
-.border-slate-805,
-.border-slate-750,
-.border-slate-700 {
+.border-slate-800:not(:where(.lolo-ui *)),
+.border-slate-855:not(:where(.lolo-ui *)),
+.border-slate-850:not(:where(.lolo-ui *)),
+.border-slate-900:not(:where(.lolo-ui *)),
+.border-slate-805:not(:where(.lolo-ui *)),
+.border-slate-750:not(:where(.lolo-ui *)),
+.border-slate-700:not(:where(.lolo-ui *)) {
   border-color: #cbd5e1 !important;
 }
 
 /* Standard rich text contrasts */
-.text-white,
-.text-slate-100,
-.text-slate-50,
-.text-slate-205,
-.text-slate-200 {
+.text-white:not(:where(.lolo-ui *)),
+.text-slate-100:not(:where(.lolo-ui *)),
+.text-slate-50:not(:where(.lolo-ui *)),
+.text-slate-205:not(:where(.lolo-ui *)),
+.text-slate-200:not(:where(.lolo-ui *)) {
   color: #0f172a !important;
 }
 
-.text-slate-300,
-.text-slate-350,
-.text-slate-400 {
+.text-slate-300:not(:where(.lolo-ui *)),
+.text-slate-350:not(:where(.lolo-ui *)),
+.text-slate-400:not(:where(.lolo-ui *)) {
   color: #334155 !important;
 }
 
-.text-slate-450,
-.text-slate-500,
-.text-slate-550,
-.text-slate-600 {
+.text-slate-450:not(:where(.lolo-ui *)),
+.text-slate-500:not(:where(.lolo-ui *)),
+.text-slate-550:not(:where(.lolo-ui *)),
+.text-slate-600:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
 
 /* Custom slate shades used in sidebar (text-slate-202/205/455) — map to readable mid-grey in light mode */
-.text-slate-202,
-.text-slate-205,
-.text-slate-455 {
+.text-slate-202:not(:where(.lolo-ui *)),
+.text-slate-205:not(:where(.lolo-ui *)),
+.text-slate-455:not(:where(.lolo-ui *)) {
   color: #475569 !important; /* slate-600 */
 }
 
 /* Input boxes overrides */
-input,
-textarea,
-select {
+input:not(:where(.lolo-ui *)),
+textarea:not(:where(.lolo-ui *)),
+select:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
+input:focus:not(:where(.lolo-ui *)),
+textarea:focus:not(:where(.lolo-ui *)),
+select:focus:not(:where(.lolo-ui *)) {
   border-color: #64748b !important;
   outline: none !important;
   box-shadow: 0 0 0 1px #64748b !important;
 }
 
 /* Ô nhập trong Tin nhắn (kiểu Zalo): KHÔNG viền/bóng khi bấm vào — ghi đè quy tắc input:focus chung ở trên (cần !important vì quy tắc chung cũng dùng !important) */
-.chat-plain-input,
-.chat-plain-input:focus {
+.chat-plain-input:not(:where(.lolo-ui *)),
+.chat-plain-input:focus:not(:where(.lolo-ui *)) {
   border: 0 !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -384,190 +390,190 @@ select:focus {
 }
 
 /* Buttons and select dropdown lists */
-select option {
+select option:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
 
-.hover\:bg-slate-900:hover,
-.hover\:bg-slate-800:hover,
-.hover\:bg-slate-850:hover {
+.hover\:bg-slate-900:hover:not(:where(.lolo-ui *)),
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)),
+.hover\:bg-slate-850:hover:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   color: #0f172a !important;
 }
 
-.bg-slate-950,
-#dialog_task_detail {
+.bg-slate-950:not(:where(.lolo-ui *)),
+#dialog_task_detail:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
 
 /* Specific elements background adjustments */
-.bg-slate-950\/45,
-.bg-emerald-950\/40,
-.bg-sky-955\/40,
-.bg-indigo-950\/40,
-.bg-rose-955\/40 {
+.bg-slate-950\/45:not(:where(.lolo-ui *)),
+.bg-emerald-950\/40:not(:where(.lolo-ui *)),
+.bg-sky-955\/40:not(:where(.lolo-ui *)),
+.bg-indigo-950\/40:not(:where(.lolo-ui *)),
+.bg-rose-955\/40:not(:where(.lolo-ui *)) {
   background-color: rgba(226, 232, 240, 0.5) !important;
   border-color: rgba(203, 213, 225, 0.5) !important;
 }
 
 /* Badge Text Adjustments */
-.text-emerald-450,
-.text-emerald-300,
-.text-emerald-400 {
+.text-emerald-450:not(:where(.lolo-ui *)),
+.text-emerald-300:not(:where(.lolo-ui *)),
+.text-emerald-400:not(:where(.lolo-ui *)) {
   color: #0d9488 !important; /* Rich Dark Emerald */
 }
 
-.text-sky-450,
-.text-sky-400 {
+.text-sky-450:not(:where(.lolo-ui *)),
+.text-sky-400:not(:where(.lolo-ui *)) {
   color: #0284c7 !important; /* Rich Dark Sky */
 }
 
-.text-indigo-400,
-.text-indigo-405 {
+.text-indigo-400:not(:where(.lolo-ui *)),
+.text-indigo-405:not(:where(.lolo-ui *)) {
   color: #4f46e5 !important; /* Rich Dark Indigo */
 }
 
-.text-rose-455,
-.text-rose-400 {
+.text-rose-455:not(:where(.lolo-ui *)),
+.text-rose-400:not(:where(.lolo-ui *)) {
   color: #e11d48 !important; /* Rich Dark Rose */
 }
 
-.text-amber-400,
-.text-amber-500 {
+.text-amber-400:not(:where(.lolo-ui *)),
+.text-amber-500:not(:where(.lolo-ui *)) {
   color: #ca8a04 !important; /* Rich Dark Amber */
 }
 
 /* Status backgrounds matching badges */
-.bg-emerald-950\/40 { background-color: #f0fdf4 !important; border-color: #bbf7d0 !important; }
-.bg-sky-955\/40 { background-color: #f0f9ff !important; border-color: #bae6fd !important; }
-.bg-indigo-950\/40 { background-color: #eef2ff !important; border-color: #e0e7ff !important; }
-.bg-rose-955\/40 { background-color: #fff1f2 !important; border-color: #fecdd3 !important; }
-.bg-amber-950\/40 { background-color: #fffbeb !important; border-color: #fef3c7 !important; }
+.bg-emerald-950\/40:not(:where(.lolo-ui *)) { background-color: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+.bg-sky-955\/40:not(:where(.lolo-ui *)) { background-color: #f0f9ff !important; border-color: #bae6fd !important; }
+.bg-indigo-950\/40:not(:where(.lolo-ui *)) { background-color: #eef2ff !important; border-color: #e0e7ff !important; }
+.bg-rose-955\/40:not(:where(.lolo-ui *)) { background-color: #fff1f2 !important; border-color: #fecdd3 !important; }
+.bg-amber-950\/40:not(:where(.lolo-ui *)) { background-color: #fffbeb !important; border-color: #fef3c7 !important; }
 
 /* ==========================================
    ELEGANT KANBAN COLUMN STYLING IN LIGHT MODE
    ========================================== */
-.kanban-column {
+.kanban-column:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
 }
-.kanban-column:hover {
+.kanban-column:hover:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
 }
 
 /* Explicitly map each column color class to soft cohesive light-mode border outlines synchronized with headers */
-.kanban-column.border-t-teal-500 {
+.kanban-column.border-t-teal-500:not(:where(.lolo-ui *)) {
   border-top-color: #0d9488 !important; /* teal-600 */
   border-left-color: rgba(13, 148, 136, 0.25) !important;
   border-right-color: rgba(13, 148, 136, 0.25) !important;
   border-bottom-color: rgba(13, 148, 136, 0.25) !important;
 }
-.kanban-column.border-t-teal-500:hover {
+.kanban-column.border-t-teal-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(13, 148, 136, 0.45) !important;
   border-right-color: rgba(13, 148, 136, 0.45) !important;
   border-bottom-color: rgba(13, 148, 136, 0.45) !important;
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08) !important;
 }
 
-.kanban-column.border-t-emerald-500 {
+.kanban-column.border-t-emerald-500:not(:where(.lolo-ui *)) {
   border-top-color: #059669 !important; /* emerald-600 */
   border-left-color: rgba(5, 150, 105, 0.25) !important;
   border-right-color: rgba(5, 150, 105, 0.25) !important;
   border-bottom-color: rgba(5, 150, 105, 0.25) !important;
 }
-.kanban-column.border-t-emerald-500:hover {
+.kanban-column.border-t-emerald-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(5, 150, 105, 0.45) !important;
   border-right-color: rgba(5, 150, 105, 0.45) !important;
   border-bottom-color: rgba(5, 150, 105, 0.45) !important;
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08) !important;
 }
 
-.kanban-column.border-t-amber-500 {
+.kanban-column.border-t-amber-500:not(:where(.lolo-ui *)) {
   border-top-color: #d97706 !important; /* amber-600 */
   border-left-color: rgba(217, 119, 6, 0.25) !important;
   border-right-color: rgba(217, 119, 6, 0.25) !important;
   border-bottom-color: rgba(217, 119, 6, 0.25) !important;
 }
-.kanban-column.border-t-amber-500:hover {
+.kanban-column.border-t-amber-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(217, 119, 6, 0.45) !important;
   border-right-color: rgba(217, 119, 6, 0.45) !important;
   border-bottom-color: rgba(217, 119, 6, 0.45) !important;
   box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08) !important;
 }
 
-.kanban-column.border-t-rose-500 {
+.kanban-column.border-t-rose-500:not(:where(.lolo-ui *)) {
   border-top-color: #e11d48 !important; /* rose-600 */
   border-left-color: rgba(225, 29, 72, 0.25) !important;
   border-right-color: rgba(225, 29, 72, 0.25) !important;
   border-bottom-color: rgba(225, 29, 72, 0.25) !important;
 }
-.kanban-column.border-t-rose-500:hover {
+.kanban-column.border-t-rose-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(225, 29, 72, 0.45) !important;
   border-right-color: rgba(225, 29, 72, 0.45) !important;
   border-bottom-color: rgba(225, 29, 72, 0.45) !important;
   box-shadow: 0 4px 12px rgba(225, 29, 72, 0.08) !important;
 }
 
-.kanban-column.border-t-pink-500 {
+.kanban-column.border-t-pink-500:not(:where(.lolo-ui *)) {
   border-top-color: #db2777 !important; /* pink-600 */
   border-left-color: rgba(219, 39, 119, 0.25) !important;
   border-right-color: rgba(219, 39, 119, 0.25) !important;
   border-bottom-color: rgba(219, 39, 119, 0.25) !important;
 }
-.kanban-column.border-t-pink-500:hover {
+.kanban-column.border-t-pink-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(219, 39, 119, 0.45) !important;
   border-right-color: rgba(219, 39, 119, 0.45) !important;
   border-bottom-color: rgba(219, 39, 119, 0.45) !important;
   box-shadow: 0 4px 12px rgba(219, 39, 119, 0.08) !important;
 }
 
-.kanban-column.border-t-sky-500 {
+.kanban-column.border-t-sky-500:not(:where(.lolo-ui *)) {
   border-top-color: #0284c7 !important; /* sky-600 */
   border-left-color: rgba(2, 132, 199, 0.25) !important;
   border-right-color: rgba(2, 132, 199, 0.25) !important;
   border-bottom-color: rgba(2, 132, 199, 0.25) !important;
 }
-.kanban-column.border-t-sky-500:hover {
+.kanban-column.border-t-sky-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(2, 132, 199, 0.45) !important;
   border-right-color: rgba(2, 132, 199, 0.45) !important;
   border-bottom-color: rgba(2, 132, 199, 0.45) !important;
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08) !important;
 }
 
-.kanban-column.border-t-blue-500 {
+.kanban-column.border-t-blue-500:not(:where(.lolo-ui *)) {
   border-top-color: #2563eb !important; /* blue-600 */
   border-left-color: rgba(37, 99, 235, 0.25) !important;
   border-right-color: rgba(37, 99, 235, 0.25) !important;
   border-bottom-color: rgba(37, 99, 235, 0.25) !important;
 }
-.kanban-column.border-t-blue-500:hover {
+.kanban-column.border-t-blue-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(37, 99, 235, 0.45) !important;
   border-right-color: rgba(37, 99, 235, 0.45) !important;
   border-bottom-color: rgba(37, 99, 235, 0.45) !important;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08) !important;
 }
 
-.kanban-column.border-t-indigo-500 {
+.kanban-column.border-t-indigo-500:not(:where(.lolo-ui *)) {
   border-top-color: #4f46e5 !important; /* indigo-600 */
   border-left-color: rgba(79, 70, 229, 0.25) !important;
   border-right-color: rgba(79, 70, 229, 0.25) !important;
   border-bottom-color: rgba(79, 70, 229, 0.25) !important;
 }
-.kanban-column.border-t-indigo-500:hover {
+.kanban-column.border-t-indigo-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(79, 70, 229, 0.45) !important;
   border-right-color: rgba(79, 70, 229, 0.45) !important;
   border-bottom-color: rgba(79, 70, 229, 0.45) !important;
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08) !important;
 }
 
-.kanban-column.border-t-slate-500 {
+.kanban-column.border-t-slate-500:not(:where(.lolo-ui *)) {
   border-top-color: #475569 !important; /* slate-600 */
   border-left-color: rgba(71, 85, 105, 0.25) !important;
   border-right-color: rgba(71, 85, 105, 0.25) !important;
   border-bottom-color: rgba(71, 85, 105, 0.25) !important;
 }
-.kanban-column.border-t-slate-500:hover {
+.kanban-column.border-t-slate-500:hover:not(:where(.lolo-ui *)) {
   border-left-color: rgba(71, 85, 105, 0.45) !important;
   border-right-color: rgba(71, 85, 105, 0.45) !important;
   border-bottom-color: rgba(71, 85, 105, 0.45) !important;
@@ -575,14 +581,14 @@ select option {
 }
 
 /* Custom visible toggle switch states for light and dark themes */
-.subcontractor-toggle-orange-on {
+.subcontractor-toggle-orange-on:not(:where(.lolo-ui *)) {
   background-color: #f97316 !important; /* orange-500 */
 }
-.subcontractor-toggle-orange-off {
+.subcontractor-toggle-orange-off:not(:where(.lolo-ui *)) {
   background-color: #334155 !important; /* slate-700 for dark theme */
   border: 1px solid #475569 !important;
 }
-.subcontractor-toggle-orange-off {
+.subcontractor-toggle-orange-off:not(:where(.lolo-ui *)) {
   background-color: #94a3b8 !important; /* slate-400 for high visibility light theme */
   border: 1px solid #64748b !important;
 }
@@ -592,152 +598,152 @@ select option {
    ========================================================================== */
 
 /* 1. EMERALD / GREEN - e.g., Project Code badge, Approved, Success tags */
-.bg-emerald-950\/50,
-.bg-emerald-950\/40,
-.bg-emerald-950\/30,
-.bg-emerald-950\/20,
-.bg-emerald-950\/15,
-.bg-emerald-950 {
+.bg-emerald-950\/50:not(:where(.lolo-ui *)),
+.bg-emerald-950\/40:not(:where(.lolo-ui *)),
+.bg-emerald-950\/30:not(:where(.lolo-ui *)),
+.bg-emerald-950\/20:not(:where(.lolo-ui *)),
+.bg-emerald-950\/15:not(:where(.lolo-ui *)),
+.bg-emerald-950:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #86efac !important; /* emerald-300 */
   color: #166534 !important; /* emerald-800 */
 }
-.bg-emerald-950\/50:hover,
-.bg-emerald-950\/40:hover,
-.bg-emerald-950\/30:hover,
-.bg-emerald-950\/20:hover,
-.bg-emerald-950\/15:hover,
-.bg-emerald-950:hover {
+.bg-emerald-950\/50:hover:not(:where(.lolo-ui *)),
+.bg-emerald-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-emerald-950\/30:hover:not(:where(.lolo-ui *)),
+.bg-emerald-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-emerald-950\/15:hover:not(:where(.lolo-ui *)),
+.bg-emerald-950:hover:not(:where(.lolo-ui *)) {
   background-color: #f0fdf4 !important; /* emerald-50 */
   color: #14532d !important; /* emerald-900 */
 }
-.bg-emerald-950\/50 .text-emerald-400,
-.bg-emerald-950\/40 .text-emerald-400,
-.bg-emerald-950\/30 .text-emerald-400,
-.bg-emerald-950\/20 .text-emerald-400,
-.bg-emerald-950\/15 .text-emerald-400,
-.bg-emerald-950 .text-emerald-400,
-.text-emerald-450,
-.text-emerald-300,
-.text-emerald-400 {
+.bg-emerald-950\/50 .text-emerald-400:not(:where(.lolo-ui *)),
+.bg-emerald-950\/40 .text-emerald-400:not(:where(.lolo-ui *)),
+.bg-emerald-950\/30 .text-emerald-400:not(:where(.lolo-ui *)),
+.bg-emerald-950\/20 .text-emerald-400:not(:where(.lolo-ui *)),
+.bg-emerald-950\/15 .text-emerald-400:not(:where(.lolo-ui *)),
+.bg-emerald-950 .text-emerald-400:not(:where(.lolo-ui *)),
+.text-emerald-450:not(:where(.lolo-ui *)),
+.text-emerald-300:not(:where(.lolo-ui *)),
+.text-emerald-400:not(:where(.lolo-ui *)) {
   color: #166534 !important;
 }
 
 /* 2. TEAL - e.g., "Tải Dự Án" button, Special Actions */
-.bg-teal-950\/40,
-.bg-teal-900\/50,
-.bg-teal-955\/40,
-.bg-teal-950\/20,
-.bg-teal-950 {
+.bg-teal-950\/40:not(:where(.lolo-ui *)),
+.bg-teal-900\/50:not(:where(.lolo-ui *)),
+.bg-teal-955\/40:not(:where(.lolo-ui *)),
+.bg-teal-950\/20:not(:where(.lolo-ui *)),
+.bg-teal-950:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #5eead4 !important; /* teal-300 */
   color: #115e59 !important; /* teal-800 */
 }
-.bg-teal-950\/40:hover,
-.bg-teal-900\/50:hover,
-.bg-teal-955\/40:hover,
-.bg-teal-950\/20:hover,
-.bg-teal-950:hover {
+.bg-teal-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-teal-900\/50:hover:not(:where(.lolo-ui *)),
+.bg-teal-955\/40:hover:not(:where(.lolo-ui *)),
+.bg-teal-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-teal-950:hover:not(:where(.lolo-ui *)) {
   background-color: #f0fdfa !important; /* teal-50 */
   color: #134e4a !important; /* teal-900 */
 }
-.bg-teal-950\/40 .text-teal-400,
-.bg-teal-900\/50 .text-teal-400,
-.text-teal-450,
-.text-teal-400 {
+.bg-teal-950\/40 .text-teal-400:not(:where(.lolo-ui *)),
+.bg-teal-900\/50 .text-teal-400:not(:where(.lolo-ui *)),
+.text-teal-450:not(:where(.lolo-ui *)),
+.text-teal-400:not(:where(.lolo-ui *)) {
   color: #115e59 !important;
 }
 
 /* 3. RED - e.g., "Xóa dự án" button, High priority badges, Cancel/Delete */
-.bg-red-950\/40,
-.bg-red-900\/50,
-.bg-red-955\/40,
-.bg-red-950\/20,
-.bg-red-950 {
+.bg-red-950\/40:not(:where(.lolo-ui *)),
+.bg-red-900\/50:not(:where(.lolo-ui *)),
+.bg-red-955\/40:not(:where(.lolo-ui *)),
+.bg-red-950\/20:not(:where(.lolo-ui *)),
+.bg-red-950:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #fca5a5 !important; /* red-300 */
   color: #c084fc; /* Fallback but text is important */
   color: #c53030 !important; /* red-700 */
 }
-.bg-red-950\/40:hover,
-.bg-red-900\/50:hover,
-.bg-red-955\/40:hover,
-.bg-red-950\/20:hover,
-.bg-red-950:hover {
+.bg-red-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-red-900\/50:hover:not(:where(.lolo-ui *)),
+.bg-red-955\/40:hover:not(:where(.lolo-ui *)),
+.bg-red-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-red-950:hover:not(:where(.lolo-ui *)) {
   background-color: #fef2f2 !important; /* red-50 */
   color: #9b2c2c !important; /* red-800 */
 }
-.bg-red-950\/40 .text-red-400,
-.bg-red-900\/50 .text-red-400,
-.text-red-400 {
+.bg-red-950\/40 .text-red-400:not(:where(.lolo-ui *)),
+.bg-red-900\/50 .text-red-400:not(:where(.lolo-ui *)),
+.text-red-400:not(:where(.lolo-ui *)) {
   color: #c53030 !important;
 }
 
 /* 4. SKY / BLUE - e.g., Medium Priority, Information badges */
-.bg-sky-955\/40,
-.bg-sky-500\/15,
-.bg-sky-950\/40,
-.bg-sky-950\/20,
-.bg-blue-950\/40 {
+.bg-sky-955\/40:not(:where(.lolo-ui *)),
+.bg-sky-500\/15:not(:where(.lolo-ui *)),
+.bg-sky-950\/40:not(:where(.lolo-ui *)),
+.bg-sky-950\/20:not(:where(.lolo-ui *)),
+.bg-blue-950\/40:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #7dd3fc !important; /* sky-300 */
   color: #0369a1 !important; /* sky-700 */
 }
-.bg-sky-955\/40:hover,
-.bg-sky-500\/15:hover,
-.bg-sky-950\/40:hover,
-.bg-sky-950\/20:hover,
-.bg-blue-950\/40:hover {
+.bg-sky-955\/40:hover:not(:where(.lolo-ui *)),
+.bg-sky-500\/15:hover:not(:where(.lolo-ui *)),
+.bg-sky-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-sky-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-blue-950\/40:hover:not(:where(.lolo-ui *)) {
   background-color: #f0f9ff !important; /* sky-50 */
   color: #0c4a6e !important; /* sky-900 */
 }
-.text-sky-400,
-.text-sky-450,
-.text-blue-400 {
+.text-sky-400:not(:where(.lolo-ui *)),
+.text-sky-450:not(:where(.lolo-ui *)),
+.text-blue-400:not(:where(.lolo-ui *)) {
   color: #0369a1 !important;
 }
 
 /* 5. INDIGO / PURPLE - e.g., Special Categories, System badges */
-.bg-indigo-950\/40,
-.bg-indigo-500\/15,
-.bg-indigo-950\/20,
-.bg-purple-950\/40 {
+.bg-indigo-950\/40:not(:where(.lolo-ui *)),
+.bg-indigo-500\/15:not(:where(.lolo-ui *)),
+.bg-indigo-950\/20:not(:where(.lolo-ui *)),
+.bg-purple-950\/40:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #c7d2fe !important; /* indigo-200 */
   color: #4338ca !important; /* indigo-700 */
 }
-.bg-indigo-950\/40:hover,
-.bg-indigo-500\/15:hover,
-.bg-indigo-950\/20:hover,
-.bg-purple-950\/40:hover {
+.bg-indigo-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-indigo-500\/15:hover:not(:where(.lolo-ui *)),
+.bg-indigo-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-purple-950\/40:hover:not(:where(.lolo-ui *)) {
   background-color: #eef2ff !important; /* indigo-50 */
   color: #312e81 !important; /* indigo-900 */
 }
-.text-indigo-400,
-.text-indigo-405,
-.text-purple-400 {
+.text-indigo-400:not(:where(.lolo-ui *)),
+.text-indigo-405:not(:where(.lolo-ui *)),
+.text-purple-400:not(:where(.lolo-ui *)) {
   color: #4338ca !important;
 }
 
 /* 6. AMBER / ORANGE - e.g., Warning, Low Priority badges */
-.bg-amber-950\/40,
-.bg-amber-500\/15,
-.bg-amber-950\/20,
-.bg-orange-500\/15 {
+.bg-amber-950\/40:not(:where(.lolo-ui *)),
+.bg-amber-500\/15:not(:where(.lolo-ui *)),
+.bg-amber-950\/20:not(:where(.lolo-ui *)),
+.bg-orange-500\/15:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #fde047 !important; /* yellow-300 */
   color: #b45309 !important; /* amber-700 */
 }
-.bg-amber-950\/40:hover,
-.bg-amber-500\/15:hover,
-.bg-amber-950\/20:hover,
-.bg-orange-500\/15:hover {
+.bg-amber-950\/40:hover:not(:where(.lolo-ui *)),
+.bg-amber-500\/15:hover:not(:where(.lolo-ui *)),
+.bg-amber-950\/20:hover:not(:where(.lolo-ui *)),
+.bg-orange-500\/15:hover:not(:where(.lolo-ui *)) {
   background-color: #fffbeb !important; /* amber-50 */
   color: #78350f !important; /* amber-900 */
 }
-.text-amber-400,
-.text-amber-500,
-.text-orange-400 {
+.text-amber-400:not(:where(.lolo-ui *)),
+.text-amber-500:not(:where(.lolo-ui *)),
+.text-orange-400:not(:where(.lolo-ui *)) {
   color: #b45309 !important;
 }
 
@@ -747,78 +753,78 @@ select option {
    ========================================================================== */
 
 /* 1. Force white text on primary CTA buttons in both light/dark themes */
-.btn-primary-force,
-.btn-primary-force {
+.btn-primary-force:not(:where(.lolo-ui *)),
+.btn-primary-force:not(:where(.lolo-ui *)) {
   background-color: #4f46e5 !important; /* Indigo-600 */
   color: #ffffff !important;
   border: 1px solid #4f46e5 !important;
 }
-.btn-primary-force:hover,
-.btn-primary-force:hover {
+.btn-primary-force:hover:not(:where(.lolo-ui *)),
+.btn-primary-force:hover:not(:where(.lolo-ui *)) {
   background-color: #4338ca !important; /* Indigo-700 */
   border-color: #4338ca !important;
   color: #ffffff !important;
 }
 
 /* 2. Custom polished danger button */
-.btn-danger-force,
-.btn-danger-force {
+.btn-danger-force:not(:where(.lolo-ui *)),
+.btn-danger-force:not(:where(.lolo-ui *)) {
   background-color: rgba(244, 63, 94, 0.1) !important; /* Rose-500/10 */
   border: 1px solid rgba(244, 63, 94, 0.2) !important;
   color: #fb7185 !important; /* Rose-400 */
 }
-.btn-danger-force:hover,
-.btn-danger-force:hover {
+.btn-danger-force:hover:not(:where(.lolo-ui *)),
+.btn-danger-force:hover:not(:where(.lolo-ui *)) {
   background-color: rgba(244, 63, 94, 0.2) !important;
   color: #fda4af !important;
 }
-.btn-danger-force {
+.btn-danger-force:not(:where(.lolo-ui *)) {
   background-color: #fff1f2 !important; /* Rose-50 */
   border: 1px solid #fecdd3 !important; /* Rose-200 */
   color: #e11d48 !important; /* Rose-600 */
 }
-.btn-danger-force:hover {
+.btn-danger-force:hover:not(:where(.lolo-ui *)) {
   background-color: #ffe4e6 !important;
   color: #9f1239 !important; /* Rose-800 */
 }
 
 /* 3. Tab navigation background container */
-.messenger-tabs-bg,
-.messenger-tabs-bg {
+.messenger-tabs-bg:not(:where(.lolo-ui *)),
+.messenger-tabs-bg:not(:where(.lolo-ui *)) {
   background-color: #0f172a !important; /* slate-900 */
   border: 1px solid #1e293b !important;
 }
-.messenger-tabs-bg {
+.messenger-tabs-bg:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important; /* distinct soft grey */
   border: 1px solid #cbd5e1 !important;
 }
 
 /* 4. Tab navigation items (inactive) */
-.messenger-tab-btn,
-.messenger-tab-btn {
+.messenger-tab-btn:not(:where(.lolo-ui *)),
+.messenger-tab-btn:not(:where(.lolo-ui *)) {
   color: #94a3b8 !important;
 }
-.messenger-tab-btn:hover,
-.messenger-tab-btn:hover {
+.messenger-tab-btn:hover:not(:where(.lolo-ui *)),
+.messenger-tab-btn:hover:not(:where(.lolo-ui *)) {
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.05) !important;
 }
-.messenger-tab-btn {
+.messenger-tab-btn:not(:where(.lolo-ui *)) {
   color: #475569 !important;
 }
-.messenger-tab-btn:hover {
+.messenger-tab-btn:hover:not(:where(.lolo-ui *)) {
   color: #0f172a !important;
   background-color: rgba(0, 0, 0, 0.03) !important;
 }
 
 /* 5. Tab navigation item (active) */
-.messenger-tab-btn-active,
-.messenger-tab-btn-active {
+.messenger-tab-btn-active:not(:where(.lolo-ui *)),
+.messenger-tab-btn-active:not(:where(.lolo-ui *)) {
   background-color: #1e293b !important; /* slate-800 */
   color: #ffffff !important;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1) !important;
 }
-.messenger-tab-btn-active {
+.messenger-tab-btn-active:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important; /* clean white contrast */
   color: #4f46e5 !important; /* beautiful indigo active state */
   border: 1px solid #e2e8f0 !important;
@@ -826,23 +832,23 @@ select option {
 }
 
 /* 6. Back button and general icon buttons */
-.messenger-icon-btn,
-.messenger-icon-btn {
+.messenger-icon-btn:not(:where(.lolo-ui *)),
+.messenger-icon-btn:not(:where(.lolo-ui *)) {
   background-color: #1e293b !important;
   border: 1px solid #334155 !important;
   color: #cbd5e1 !important;
 }
-.messenger-icon-btn {
+.messenger-icon-btn:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border: 1px solid #cbd5e1 !important;
   color: #475569 !important;
 }
-.messenger-icon-btn:hover,
-.messenger-icon-btn:hover {
+.messenger-icon-btn:hover:not(:where(.lolo-ui *)),
+.messenger-icon-btn:hover:not(:where(.lolo-ui *)) {
   background-color: #334155 !important;
   color: #ffffff !important;
 }
-.messenger-icon-btn:hover {
+.messenger-icon-btn:hover:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   color: #0f172a !important;
 }
@@ -854,49 +860,49 @@ select option {
    ========================================== */
 
 /* Nền tấm/panel chính của messenger */
-.bg-slate-950 { background-color: #f8fafc !important; }
-.bg-slate-950\/95,
-.bg-slate-950\/80 { background-color: rgba(255, 255, 255, 0.96) !important; }
+.bg-slate-950:not(:where(.lolo-ui *)) { background-color: #f8fafc !important; }
+.bg-slate-950\/95:not(:where(.lolo-ui *)),
+.bg-slate-950\/80:not(:where(.lolo-ui *)) { background-color: rgba(255, 255, 255, 0.96) !important; }
 
 /* Thanh tiêu đề / header của messenger */
-.bg-slate-900,
-.bg-slate-900\/40,
-.bg-slate-900\/30 { background-color: #ffffff !important; }
+.bg-slate-900:not(:where(.lolo-ui *)),
+.bg-slate-900\/40:not(:where(.lolo-ui *)),
+.bg-slate-900\/30:not(:where(.lolo-ui *)) { background-color: #ffffff !important; }
 
 /* Ô input, bubble khác, khung con */
-.bg-slate-800,
-.bg-slate-800\/40,
-.bg-slate-850 { background-color: #f1f5f9 !important; }
+.bg-slate-800:not(:where(.lolo-ui *)),
+.bg-slate-800\/40:not(:where(.lolo-ui *)),
+.bg-slate-850:not(:where(.lolo-ui *)) { background-color: #f1f5f9 !important; }
 
 /* Viền mờ */
-.border-slate-800,
-.border-slate-850 { border-color: #e2e8f0 !important; }
+.border-slate-800:not(:where(.lolo-ui *)),
+.border-slate-850:not(:where(.lolo-ui *)) { border-color: #e2e8f0 !important; }
 
 /* Accent indigo cho messenger ở light mode */
-.bg-indigo-500\/10 { background-color: #eef2ff !important; }
-.bg-indigo-500\/20 { background-color: #e0e7ff !important; }
-.bg-indigo-500\/5 { background-color: #f5f7ff !important; }
-.border-indigo-500\/10 { border-color: #c7d2fe !important; }
-.border-indigo-500\/20 { border-color: #a5b4fc !important; }
-.text-indigo-400 { color: #4f46e5 !important; }
-.text-indigo-300 { color: #6366f1 !important; }
-.bg-indigo-500 { background-color: #4f46e5 !important; color: #ffffff !important; }
-.bg-indigo-600 { background-color: #4f46e5 !important; color: #ffffff !important; }
-.hover\:bg-indigo-500:hover { background-color: #4338ca !important; }
-.hover\:bg-indigo-600:hover { background-color: #4338ca !important; }
-.bg-indigo-700 { background-color: #e0e7ff !important; color: #3730a3 !important; }
-.bg-indigo-900\/40 { background-color: #eef2ff !important; }
-.border-l-indigo-500 { border-left-color: #4f46e5 !important; }
-.border-l-indigo-400 { border-left-color: #6366f1 !important; }
+.bg-indigo-500\/10:not(:where(.lolo-ui *)) { background-color: #eef2ff !important; }
+.bg-indigo-500\/20:not(:where(.lolo-ui *)) { background-color: #e0e7ff !important; }
+.bg-indigo-500\/5:not(:where(.lolo-ui *)) { background-color: #f5f7ff !important; }
+.border-indigo-500\/10:not(:where(.lolo-ui *)) { border-color: #c7d2fe !important; }
+.border-indigo-500\/20:not(:where(.lolo-ui *)) { border-color: #a5b4fc !important; }
+.text-indigo-400:not(:where(.lolo-ui *)) { color: #4f46e5 !important; }
+.text-indigo-300:not(:where(.lolo-ui *)) { color: #6366f1 !important; }
+.bg-indigo-500:not(:where(.lolo-ui *)) { background-color: #4f46e5 !important; color: #ffffff !important; }
+.bg-indigo-600:not(:where(.lolo-ui *)) { background-color: #4f46e5 !important; color: #ffffff !important; }
+.hover\:bg-indigo-500:hover:not(:where(.lolo-ui *)) { background-color: #4338ca !important; }
+.hover\:bg-indigo-600:hover:not(:where(.lolo-ui *)) { background-color: #4338ca !important; }
+.bg-indigo-700:not(:where(.lolo-ui *)) { background-color: #e0e7ff !important; color: #3730a3 !important; }
+.bg-indigo-900\/40:not(:where(.lolo-ui *)) { background-color: #eef2ff !important; }
+.border-l-indigo-500:not(:where(.lolo-ui *)) { border-left-color: #4f46e5 !important; }
+.border-l-indigo-400:not(:where(.lolo-ui *)) { border-left-color: #6366f1 !important; }
 
 /* Bubble tin nhắn người khác ở light mode */
-.bg-slate-800.text-slate-200 { background-color: #e2e8f0 !important; color: #1e293b !important; }
-.text-slate-200 { color: #1e293b !important; }
+.bg-slate-800.text-slate-200:not(:where(.lolo-ui *)) { background-color: #e2e8f0 !important; color: #1e293b !important; }
+.text-slate-200:not(:where(.lolo-ui *)) { color: #1e293b !important; }
 
 /* Hover các mục trong danh sách chat */
-.hover\:bg-slate-900:hover { background-color: #eef2f7 !important; }
-.hover\:bg-slate-800:hover { background-color: #e2e8f0 !important; }
-.hover\:bg-slate-700:hover { background-color: #cbd5e1 !important; }
+.hover\:bg-slate-900:hover:not(:where(.lolo-ui *)) { background-color: #eef2f7 !important; }
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) { background-color: #e2e8f0 !important; }
+.hover\:bg-slate-700:hover:not(:where(.lolo-ui *)) { background-color: #cbd5e1 !important; }
 
 /* ==========================================
    LIGHT MODE — PROJECT KANBAN DRAWER (Chi Tiết Dự Án)
@@ -904,429 +910,429 @@ select option {
    ========================================== */
 
 /* Drawer container & backdrop */
-.fixed.inset-0.bg-black\/70 {
+.fixed.inset-0.bg-black\/70:not(:where(.lolo-ui *)) {
   background-color: rgba(15, 23, 42, 0.45) !important;
 }
-.fixed.inset-0.bg-black\/70.backdrop-blur-xs {
+.fixed.inset-0.bg-black\/70.backdrop-blur-xs:not(:where(.lolo-ui *)) {
   background-color: rgba(15, 23, 42, 0.35) !important;
 }
 
 /* Drawer panel */
-.bg-slate-900 {
+.bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
 }
-.bg-slate-950 {
+.bg-slate-950:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
 }
-.border-slate-800,
-.border-slate-850,
-.border-slate-900 {
+.border-slate-800:not(:where(.lolo-ui *)),
+.border-slate-850:not(:where(.lolo-ui *)),
+.border-slate-900:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
 
 /* Drawer header */
-.bg-slate-950.border-b.border-slate-800 {
+.bg-slate-950.border-b.border-slate-800:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
 
 /* Header badge area */
-.bg-emerald-500 {
+.bg-emerald-500:not(:where(.lolo-ui *)) {
   background-color: #059669 !important; /* emerald-600 */
 }
-.text-slate-950 {
+.text-slate-950:not(:where(.lolo-ui *)) {
   color: #0f172a !important;
 }
-.text-emerald-400.bg-emerald-950\/50,
-.bg-emerald-950\/50,
-.border-emerald-900\/30 {
+.text-emerald-400.bg-emerald-950\/50:not(:where(.lolo-ui *)),
+.bg-emerald-950\/50:not(:where(.lolo-ui *)),
+.border-emerald-900\/30:not(:where(.lolo-ui *)) {
   background-color: #d1fae5 !important; /* emerald-100 */
   border-color: #a7f3d0 !important; /* emerald-200 */
   color: #047857 !important; /* emerald-700 */
 }
-.text-slate-400 {
+.text-slate-400:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
-.text-white {
+.text-white:not(:where(.lolo-ui *)) {
   color: #0f172a !important;
 }
 
 /* Header buttons */
-.bg-teal-950\/40,
-.hover\:bg-teal-900\/50:hover,
-.border-teal-900\/40 {
+.bg-teal-950\/40:not(:where(.lolo-ui *)),
+.hover\:bg-teal-900\/50:hover:not(:where(.lolo-ui *)),
+.border-teal-900\/40:not(:where(.lolo-ui *)) {
   background-color: #ccfbf1 !important; /* teal-100 */
   border-color: #5eead4 !important; /* teal-300 */
   color: #0d9488 !important; /* teal-600 */
 }
-.hover\:bg-teal-900\/50:hover {
+.hover\:bg-teal-900\/50:hover:not(:where(.lolo-ui *)) {
   background-color: #99f6e4 !important; /* teal-200 */
 }
-.text-teal-400 {
+.text-teal-400:not(:where(.lolo-ui *)) {
   color: #0d9488 !important;
 }
 
-.bg-red-950\/40,
-.hover\:bg-red-900\/50:hover,
-.border-red-900\/40 {
+.bg-red-950\/40:not(:where(.lolo-ui *)),
+.hover\:bg-red-900\/50:hover:not(:where(.lolo-ui *)),
+.border-red-900\/40:not(:where(.lolo-ui *)) {
   background-color: #fef2f2 !important; /* red-50 */
   border-color: #fca5a5 !important; /* red-300 */
   color: #dc2626 !important; /* red-600 */
 }
-.hover\:bg-red-900\/50:hover {
+.hover\:bg-red-900\/50:hover:not(:where(.lolo-ui *)) {
   background-color: #fee2e2 !important; /* red-100 */
 }
-.text-red-400 {
+.text-red-400:not(:where(.lolo-ui *)) {
   color: #dc2626 !important;
 }
 
-.bg-slate-850,
-.hover\:bg-slate-800:hover,
-.border-slate-800 {
+.bg-slate-850:not(:where(.lolo-ui *)),
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)),
+.border-slate-800:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #475569 !important;
 }
-.hover\:bg-slate-800:hover {
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) {
   background-color: #e2e8f0 !important;
 }
-.text-slate-400 {
+.text-slate-400:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
 
 /* Detail cards left pane */
-.bg-slate-950.border.border-slate-850,
-.bg-slate-900\/40.border.border-slate-850\/60,
-.bg-slate-900.border.border-slate-850,
-.bg-slate-950\/40.border.border-slate-850,
-.bg-slate-950\/50,
-.bg-slate-900\/50 {
+.bg-slate-950.border.border-slate-850:not(:where(.lolo-ui *)),
+.bg-slate-900\/40.border.border-slate-850\/60:not(:where(.lolo-ui *)),
+.bg-slate-900.border.border-slate-850:not(:where(.lolo-ui *)),
+.bg-slate-950\/40.border.border-slate-850:not(:where(.lolo-ui *)),
+.bg-slate-950\/50:not(:where(.lolo-ui *)),
+.bg-slate-900\/50:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
 
-.bg-slate-900.border.border-slate-850.rounded-xl {
+.bg-slate-900.border.border-slate-850.rounded-xl:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
   border-color: #e2e8f0 !important;
 }
 
 /* Inputs in drawer */
-input.bg-slate-950,
-input.bg-slate-900,
-select.bg-slate-950,
-select.bg-slate-900,
-textarea.bg-slate-950,
-textarea.bg-slate-900 {
+input.bg-slate-950:not(:where(.lolo-ui *)),
+input.bg-slate-900:not(:where(.lolo-ui *)),
+select.bg-slate-950:not(:where(.lolo-ui *)),
+select.bg-slate-900:not(:where(.lolo-ui *)),
+textarea.bg-slate-950:not(:where(.lolo-ui *)),
+textarea.bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
-input.bg-slate-950:focus,
-input.bg-slate-900:focus,
-select.bg-slate-950:focus,
-select.bg-slate-900:focus,
-textarea.bg-slate-950:focus,
-textarea.bg-slate-900:focus {
+input.bg-slate-950:focus:not(:where(.lolo-ui *)),
+input.bg-slate-900:focus:not(:where(.lolo-ui *)),
+select.bg-slate-950:focus:not(:where(.lolo-ui *)),
+select.bg-slate-900:focus:not(:where(.lolo-ui *)),
+textarea.bg-slate-950:focus:not(:where(.lolo-ui *)),
+textarea.bg-slate-900:focus:not(:where(.lolo-ui *)) {
   border-color: #64748b !important;
   box-shadow: 0 0 0 1px #64748b !important;
 }
 
 /* Disabled/readonly inputs */
-input.bg-slate-950.border-slate-900,
-input.bg-slate-950.border-slate-900.text-slate-400,
-select.bg-slate-950.border-slate-900 {
+input.bg-slate-950.border-slate-900:not(:where(.lolo-ui *)),
+input.bg-slate-950.border-slate-900.text-slate-400:not(:where(.lolo-ui *)),
+select.bg-slate-950.border-slate-900:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
   border-color: #e2e8f0 !important;
   color: #94a3b8 !important;
 }
 
 /* Color selector buttons */
-.bg-slate-950.text-emerald-400.border-emerald-500\/50,
-.bg-slate-950.text-slate-400.border-slate-850 {
+.bg-slate-950.text-emerald-400.border-emerald-500\/50:not(:where(.lolo-ui *)),
+.bg-slate-950.text-slate-400.border-slate-850:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #64748b !important;
 }
-.bg-slate-950.text-emerald-400.border-emerald-500\/50 {
+.bg-slate-950.text-emerald-400.border-emerald-500\/50:not(:where(.lolo-ui *)) {
   background-color: #f0fdf4 !important;
   border-color: #86efac !important;
   color: #059669 !important;
 }
 
 /* Right panel rail */
-.bg-slate-950.border-t.border-slate-800,
-.bg-slate-950.border-l.border-slate-800 {
+.bg-slate-950.border-t.border-slate-800:not(:where(.lolo-ui *)),
+.bg-slate-950.border-l.border-slate-800:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
   border-color: #e2e8f0 !important;
 }
 
 /* Subtask section */
-.bg-slate-900.border.border-slate-850 {
+.bg-slate-900.border.border-slate-850:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
-.border-slate-800 {
+.border-slate-800:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
-.text-slate-150 {
+.text-slate-150:not(:where(.lolo-ui *)) {
   color: #1e293b !important;
 }
-.text-slate-500 {
+.text-slate-500:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
 
 /* Subtask form */
-.bg-slate-950.p-4.rounded-xl.border.border-emerald-500\/30 {
+.bg-slate-950.p-4.rounded-xl.border.border-emerald-500\/30:not(:where(.lolo-ui *)) {
   background-color: #f0fdf4 !important;
   border-color: #86efac !important;
 }
-.bg-slate-900.border.border-slate-800 {
+.bg-slate-900.border.border-slate-800:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
-.text-emerald-400 {
+.text-emerald-400:not(:where(.lolo-ui *)) {
   color: #059669 !important;
 }
-.text-white {
+.text-white:not(:where(.lolo-ui *)) {
   color: #0f172a !important;
 }
 
 /* Subtask toggle switches */
-.subcontractor-toggle-orange-on,
-.subcontractor-toggle-orange-off {
+.subcontractor-toggle-orange-on:not(:where(.lolo-ui *)),
+.subcontractor-toggle-orange-off:not(:where(.lolo-ui *)) {
   background-color: #e2e8f0 !important;
 }
-.subcontractor-toggle-orange-on .bg-white,
-.subcontractor-toggle-orange-off .bg-white {
+.subcontractor-toggle-orange-on .bg-white:not(:where(.lolo-ui *)),
+.subcontractor-toggle-orange-off .bg-white:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12) !important;
 }
 
 /* Subtask select for subcontractor */
-.bg-slate-900.border.border-slate-800.text-slate-200 {
+.bg-slate-900.border.border-slate-800.text-slate-200:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
-.bg-slate-950\/50.border.border-dashed.border-slate-700 {
+.bg-slate-950\/50.border.border-dashed.border-slate-700:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #64748b !important;
 }
-.hover\:border-emerald-500\/70:hover {
+.hover\:border-emerald-500\/70:hover:not(:where(.lolo-ui *)) {
   border-color: #34d399 !important;
 }
-.hover\:text-emerald-400:hover {
+.hover\:text-emerald-400:hover:not(:where(.lolo-ui *)) {
   color: #059669 !important;
 }
 
 /* Task list items */
-.bg-slate-950.hover\:bg-slate-900,
-.bg-slate-950:hover {
+.bg-slate-950.hover\:bg-slate-900:not(:where(.lolo-ui *)),
+.bg-slate-950:hover:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
 }
-.hover\:bg-slate-900:hover {
+.hover\:bg-slate-900:hover:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
 }
-.border-slate-850.hover\:border-slate-800:hover {
+.border-slate-850.hover\:border-slate-800:hover:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
-.hover\:border-slate-800:hover {
+.hover\:border-slate-800:hover:not(:where(.lolo-ui *)) {
   border-color: #cbd5e1 !important;
 }
-.text-slate-200 {
+.text-slate-200:not(:where(.lolo-ui *)) {
   color: #1e293b !important;
 }
-.text-slate-500 {
+.text-slate-500:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
-.text-slate-650 {
+.text-slate-650:not(:where(.lolo-ui *)) {
   color: #94a3b8 !important;
 }
 
 /* Status border indicators */
-.bg-emerald-500 { background-color: #059669 !important; }
-.bg-sky-500 { background-color: #0284c7 !important; }
-.bg-indigo-500 { background-color: #4f46e5 !important; }
-.bg-rose-500 { background-color: #e11d48 !important; }
-.bg-slate-700 { background-color: #334155 !important; }
+.bg-emerald-500:not(:where(.lolo-ui *)) { background-color: #059669 !important; }
+.bg-sky-500:not(:where(.lolo-ui *)) { background-color: #0284c7 !important; }
+.bg-indigo-500:not(:where(.lolo-ui *)) { background-color: #4f46e5 !important; }
+.bg-rose-500:not(:where(.lolo-ui *)) { background-color: #e11d48 !important; }
+.bg-slate-700:not(:where(.lolo-ui *)) { background-color: #334155 !important; }
 
 /* Semantic status badge tokens in light mode */
-.bg-brand-softer { background-color: #ccfbf1 !important; }
-.text-fg-brand-strong { color: #0f766e !important; }
+.bg-brand-softer:not(:where(.lolo-ui *)) { background-color: #ccfbf1 !important; }
+.text-fg-brand-strong:not(:where(.lolo-ui *)) { color: #0f766e !important; }
 
-.bg-neutral-primary-soft { background-color: #f1f5f9 !important; }
-.bg-neutral-secondary-medium { background-color: #e2e8f0 !important; }
-.text-heading { color: #1e293b !important; }
+.bg-neutral-primary-soft:not(:where(.lolo-ui *)) { background-color: #f1f5f9 !important; }
+.bg-neutral-secondary-medium:not(:where(.lolo-ui *)) { background-color: #e2e8f0 !important; }
+.text-heading:not(:where(.lolo-ui *)) { color: #1e293b !important; }
 
-.bg-danger-soft { background-color: #ffe4e6 !important; }
-.text-fg-danger-strong { color: #be123c !important; }
+.bg-danger-soft:not(:where(.lolo-ui *)) { background-color: #ffe4e6 !important; }
+.text-fg-danger-strong:not(:where(.lolo-ui *)) { color: #be123c !important; }
 
-.bg-success-soft { background-color: #d1fae5 !important; }
-.text-fg-success-strong { color: #047857 !important; }
+.bg-success-soft:not(:where(.lolo-ui *)) { background-color: #d1fae5 !important; }
+.text-fg-success-strong:not(:where(.lolo-ui *)) { color: #047857 !important; }
 
-.bg-warning-soft { background-color: #fef3c7 !important; }
-.text-fg-warning { color: #b45309 !important; }
+.bg-warning-soft:not(:where(.lolo-ui *)) { background-color: #fef3c7 !important; }
+.text-fg-warning:not(:where(.lolo-ui *)) { color: #b45309 !important; }
 
 /* Badge buttons (LT, HS, TP) */
-.bg-sky-500\/10,
-.hover\:bg-sky-500\/25:hover,
-.border-sky-500\/25 {
+.bg-sky-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-sky-500\/25:hover:not(:where(.lolo-ui *)),
+.border-sky-500\/25:not(:where(.lolo-ui *)) {
   background-color: #e0f2fe !important; /* sky-100 */
   border-color: #7dd3fc !important; /* sky-300 */
   color: #0369a1 !important; /* sky-700 */
 }
-.hover\:bg-sky-500\/25:hover {
+.hover\:bg-sky-500\/25:hover:not(:where(.lolo-ui *)) {
   background-color: #bae6fd !important; /* sky-200 */
 }
-.text-sky-400 {
+.text-sky-400:not(:where(.lolo-ui *)) {
   color: #0284c7 !important;
 }
 
-.bg-indigo-500\/10,
-.hover\:bg-indigo-500\/25:hover,
-.border-indigo-500\/25 {
+.bg-indigo-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-indigo-500\/25:hover:not(:where(.lolo-ui *)),
+.border-indigo-500\/25:not(:where(.lolo-ui *)) {
   background-color: #eef2ff !important; /* indigo-100 */
   border-color: #a5b4fc !important; /* indigo-300 */
   color: #4338ca !important; /* indigo-700 */
 }
-.hover\:bg-indigo-500\/25:hover {
+.hover\:bg-indigo-500\/25:hover:not(:where(.lolo-ui *)) {
   background-color: #e0e7ff !important; /* indigo-200 */
 }
-.text-indigo-400 {
+.text-indigo-400:not(:where(.lolo-ui *)) {
   color: #4f46e5 !important;
 }
 
-.bg-orange-500\/10,
-.hover\:bg-orange-500\/25:hover,
-.border-orange-500\/25 {
+.bg-orange-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-orange-500\/25:hover:not(:where(.lolo-ui *)),
+.border-orange-500\/25:not(:where(.lolo-ui *)) {
   background-color: #fff7ed !important; /* orange-50 */
   border-color: #fdba74 !important; /* orange-300 */
   color: #c2410c !important; /* orange-700 */
 }
-.hover\:bg-orange-500\/25:hover {
+.hover\:bg-orange-500\/25:hover:not(:where(.lolo-ui *)) {
   background-color: #fed7aa !important; /* orange-100 */
 }
-.text-orange-400 {
+.text-orange-400:not(:where(.lolo-ui *)) {
   color: #ea580c !important;
 }
 
-.bg-emerald-500\/10,
-.hover\:bg-emerald-500\/10:hover,
-.text-emerald-400.hover\:bg-emerald-500\/10:hover {
+.bg-emerald-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-emerald-500\/10:hover:not(:where(.lolo-ui *)),
+.text-emerald-400.hover\:bg-emerald-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #f0fdf4 !important; /* emerald-50 */
   color: #059669 !important;
 }
-.hover\:bg-emerald-500\/10:hover {
+.hover\:bg-emerald-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #dcfce7 !important; /* emerald-100 */
 }
 
-.bg-amber-500\/10,
-.hover\:bg-amber-500\/10:hover,
-.text-amber-400.hover\:bg-amber-500\/10:hover {
+.bg-amber-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-amber-500\/10:hover:not(:where(.lolo-ui *)),
+.text-amber-400.hover\:bg-amber-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #fffbeb !important; /* amber-50 */
   color: #b45309 !important;
 }
-.hover\:bg-amber-500\/10:hover {
+.hover\:bg-amber-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #fef3c7 !important; /* amber-100 */
 }
 
-.bg-rose-500\/10,
-.hover\:bg-rose-500\/10:hover,
-.text-rose-400.hover\:bg-rose-500\/10:hover {
+.bg-rose-500\/10:not(:where(.lolo-ui *)),
+.hover\:bg-rose-500\/10:hover:not(:where(.lolo-ui *)),
+.text-rose-400.hover\:bg-rose-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #fff1f2 !important; /* rose-50 */
   color: #be123c !important;
 }
-.hover\:bg-rose-500\/10:hover {
+.hover\:bg-rose-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #ffe4e6 !important; /* rose-100 */
 }
 
 /* Popover dropdowns */
-.bg-slate-900.border.border-slate-800\/95,
-.absolute.top-full.mt-1\.5.left-0.z-\[100\].bg-slate-900 {
+.bg-slate-900.border.border-slate-800\/95:not(:where(.lolo-ui *)),
+.absolute.top-full.mt-1\.5.left-0.z-\[100\].bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
 }
-.border-white\/5 {
+.border-white\/5:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
-.text-slate-500.border-b.border-white\/5 {
+.text-slate-500.border-b.border-white\/5:not(:where(.lolo-ui *)) {
   color: #64748b !important;
   border-color: #e2e8f0 !important;
 }
-.bg-sky-500\/15,
-.bg-indigo-500\/15,
-.bg-emerald-500\/10,
-.bg-rose-500\/10,
-.bg-orange-500\/15 {
+.bg-sky-500\/15:not(:where(.lolo-ui *)),
+.bg-indigo-500\/15:not(:where(.lolo-ui *)),
+.bg-emerald-500\/10:not(:where(.lolo-ui *)),
+.bg-rose-500\/10:not(:where(.lolo-ui *)),
+.bg-orange-500\/15:not(:where(.lolo-ui *)) {
   background-color: transparent !important;
 }
-.text-sky-400,
-.text-indigo-400,
-.text-emerald-400,
-.text-rose-400,
-.text-orange-400 {
+.text-sky-400:not(:where(.lolo-ui *)),
+.text-indigo-400:not(:where(.lolo-ui *)),
+.text-emerald-400:not(:where(.lolo-ui *)),
+.text-rose-400:not(:where(.lolo-ui *)),
+.text-orange-400:not(:where(.lolo-ui *)) {
   /* Kept from badge rules above */
 }
 
 /* Popover buttons */
-.text-sky-400.hover\:bg-sky-500\/10:hover,
-.text-indigo-400.hover\:bg-indigo-500\/10:hover,
-.text-emerald-400.hover\:bg-emerald-500\/10:hover,
-.text-rose-400.hover\:bg-rose-500\/10:hover,
-.text-amber-400.hover\:bg-amber-500\/10:hover,
-.text-orange-400.hover\:bg-orange-500\/10:hover {
+.text-sky-400.hover\:bg-sky-500\/10:hover:not(:where(.lolo-ui *)),
+.text-indigo-400.hover\:bg-indigo-500\/10:hover:not(:where(.lolo-ui *)),
+.text-emerald-400.hover\:bg-emerald-500\/10:hover:not(:where(.lolo-ui *)),
+.text-rose-400.hover\:bg-rose-500\/10:hover:not(:where(.lolo-ui *)),
+.text-amber-400.hover\:bg-amber-500\/10:hover:not(:where(.lolo-ui *)),
+.text-orange-400.hover\:bg-orange-500\/10:hover:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
 }
 
 /* Status badges in task list */
-.bg-white.text-slate-500.border-slate-300,
-.bg-white.text-sky-600.border-sky-300,
-.bg-white.text-indigo-600.border-indigo-300,
-.bg-white.text-emerald-600.border-emerald-300,
-.bg-white.text-rose-600.border-rose-300 {
+.bg-white.text-slate-500.border-slate-300:not(:where(.lolo-ui *)),
+.bg-white.text-sky-600.border-sky-300:not(:where(.lolo-ui *)),
+.bg-white.text-indigo-600.border-indigo-300:not(:where(.lolo-ui *)),
+.bg-white.text-emerald-600.border-emerald-300:not(:where(.lolo-ui *)),
+.bg-white.text-rose-600.border-rose-300:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
   border-color: #cbd5e1 !important;
   color: #475569 !important;
 }
-.bg-white.text-sky-600.border-sky-300 { color: #0284c7 !important; border-color: #7dd3fc !important; }
-.bg-white.text-indigo-600.border-indigo-300 { color: #4f46e5 !important; border-color: #a5b4fc !important; }
-.bg-white.text-emerald-600.border-emerald-300 { color: #059669 !important; border-color: #86efac !important; }
-.bg-white.text-rose-600.border-rose-300 { color: #e11d48 !important; border-color: #fda4af !important; }
+.bg-white.text-sky-600.border-sky-300:not(:where(.lolo-ui *)) { color: #0284c7 !important; border-color: #7dd3fc !important; }
+.bg-white.text-indigo-600.border-indigo-300:not(:where(.lolo-ui *)) { color: #4f46e5 !important; border-color: #a5b4fc !important; }
+.bg-white.text-emerald-600.border-emerald-300:not(:where(.lolo-ui *)) { color: #059669 !important; border-color: #86efac !important; }
+.bg-white.text-rose-600.border-rose-300:not(:where(.lolo-ui *)) { color: #e11d48 !important; border-color: #fda4af !important; }
 
 /* Task menu button */
-.bg-slate-900.hover\:bg-slate-800,
-.disabled\:bg-slate-900\/40:disabled,
-.border-slate-800.disabled\:border-slate-850:disabled {
+.bg-slate-900.hover\:bg-slate-800:not(:where(.lolo-ui *)),
+.disabled\:bg-slate-900\/40:disabled:not(:where(.lolo-ui *)),
+.border-slate-800.disabled\:border-slate-850:disabled:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #64748b !important;
 }
-.hover\:bg-slate-800:hover {
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   color: #334155 !important;
 }
-.disabled\:text-slate-600:disabled {
+.disabled\:text-slate-600:disabled:not(:where(.lolo-ui *)) {
   color: #94a3b8 !important;
 }
 
 /* Task menu dropdown */
-.absolute.right-0.top-full.mt-1\.5.z-\[90\].bg-slate-900 {
+.absolute.right-0.top-full.mt-1\.5.z-\[90\].bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
 }
-.text-slate-300.hover\:bg-slate-800:hover {
+.text-slate-300.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) {
   color: #1e293b !important;
 }
-.hover\:bg-slate-800:hover {
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
 }
-.text-sky-400 {
+.text-sky-400:not(:where(.lolo-ui *)) {
   color: #0284c7 !important;
 }
-.text-rose-400 {
+.text-rose-400:not(:where(.lolo-ui *)) {
   color: #e11d48 !important;
 }
 
@@ -1353,144 +1359,144 @@ select.bg-slate-950.border-slate-900 {
 }
 
 /* Contract value card (the only dark:bg-slate-900 in drawer) */
-.bg-white.dark\:bg-slate-900 {
+.bg-white.dark\:bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
 }
-.border-slate-200.dark\:border-slate-700 {
+.border-slate-200.dark\:border-slate-700:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
-.text-slate-800.dark\:text-slate-100 {
+.text-slate-800.dark\:text-slate-100:not(:where(.lolo-ui *)) {
   color: #1e293b !important;
 }
-.text-emerald-700,
-.bg-emerald-50,
-.border-emerald-200\/60 {
+.text-emerald-700:not(:where(.lolo-ui *)),
+.bg-emerald-50:not(:where(.lolo-ui *)),
+.border-emerald-200\/60:not(:where(.lolo-ui *)) {
   color: #047857 !important;
   background-color: #f0fdf4 !important;
   border-color: #a7f3d0 !important;
 }
-.text-sky-700,
-.bg-sky-50,
-.border-sky-200\/60 {
+.text-sky-700:not(:where(.lolo-ui *)),
+.bg-sky-50:not(:where(.lolo-ui *)),
+.border-sky-200\/60:not(:where(.lolo-ui *)) {
   color: #0369a1 !important;
   background-color: #f0f9ff !important;
   border-color: #bae6fd !important;
 }
-.text-slate-700,
-.text-slate-450 {
+.text-slate-700:not(:where(.lolo-ui *)),
+.text-slate-450:not(:where(.lolo-ui *)) {
   color: #475569 !important;
 }
-.text-amber-650 {
+.text-amber-650:not(:where(.lolo-ui *)) {
   color: #b45309 !important;
 }
-.border-slate-100,
-.border-dashed.border-slate-200 {
+.border-slate-100:not(:where(.lolo-ui *)),
+.border-dashed.border-slate-200:not(:where(.lolo-ui *)) {
   border-color: #e2e8f0 !important;
 }
-.bg-slate-50 {
+.bg-slate-50:not(:where(.lolo-ui *)) {
   background-color: #f8fafc !important;
 }
-.text-emerald-600 {
+.text-emerald-600:not(:where(.lolo-ui *)) {
   color: #059669 !important;
 }
-.text-orange-600 {
+.text-orange-600:not(:where(.lolo-ui *)) {
   color: #ea580c !important;
 }
-.bg-emerald-50.hover\:bg-emerald-100:hover {
+.bg-emerald-50.hover\:bg-emerald-100:hover:not(:where(.lolo-ui *)) {
   background-color: #dcfce7 !important;
 }
-.bg-sky-50.hover\:bg-sky-100:hover {
+.bg-sky-50.hover\:bg-sky-100:hover:not(:where(.lolo-ui *)) {
   background-color: #e0f2fe !important;
 }
-.text-emerald-700.bg-emerald-50 {
+.text-emerald-700.bg-emerald-50:not(:where(.lolo-ui *)) {
   background-color: #f0fdf4 !important;
   color: #047857 !important;
 }
-.text-emerald-600 {
+.text-emerald-600:not(:where(.lolo-ui *)) {
   color: #059669 !important;
 }
 
 /* PM / Staff avatars gradient backgrounds - keep vibrant in light mode */
-.bg-gradient-to-br.from-emerald-500.to-teal-650,
-.bg-gradient-to-br.from-sky-500.to-indigo-600 {
+.bg-gradient-to-br.from-emerald-500.to-teal-650:not(:where(.lolo-ui *)),
+.bg-gradient-to-br.from-sky-500.to-indigo-600:not(:where(.lolo-ui *)) {
   /* Keep gradients as-is, they work well in both modes */
 }
 
 /* Subtask priority select */
-.bg-slate-900.text-slate-250 {
+.bg-slate-900.text-slate-250:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
 
 /* Active connected tool buttons */
-.bg-emerald-600.hover\:bg-emerald-500 {
+.bg-emerald-600.hover\:bg-emerald-500:not(:where(.lolo-ui *)) {
   background-color: #059669 !important;
 }
-.hover\:bg-emerald-500:hover {
+.hover\:bg-emerald-500:hover:not(:where(.lolo-ui *)) {
   background-color: #10b981 !important;
 }
-.bg-indigo-600.hover\:bg-indigo-500 {
+.bg-indigo-600.hover\:bg-indigo-500:not(:where(.lolo-ui *)) {
   background-color: #4f46e5 !important;
 }
-.hover\:bg-indigo-500:hover {
+.hover\:bg-indigo-500:hover:not(:where(.lolo-ui *)) {
   background-color: #6366f1 !important;
 }
-.bg-slate-800.hover\:bg-slate-750 {
+.bg-slate-800.hover\:bg-slate-750:not(:where(.lolo-ui *)) {
   background-color: #e2e8f0 !important;
   color: #334155 !important;
   border-color: #cbd5e1 !important;
 }
-.hover\:bg-slate-750:hover {
+.hover\:bg-slate-750:hover:not(:where(.lolo-ui *)) {
   background-color: #cbd5e1 !important;
 }
 
 /* Card color selection ring */
-.ring-white.ring-offset-2.ring-offset-slate-950 {
+.ring-white.ring-offset-2.ring-offset-slate-950:not(:where(.lolo-ui *)) {
   --tw-ring-offset-color: #f8fafc !important;
 }
 
 /* Confirm delete dialog */
-.absolute.right-0.top-full.mt-2.w-72.bg-slate-900 {
+.absolute.right-0.top-full.mt-2.w-72.bg-slate-900:not(:where(.lolo-ui *)) {
   background-color: #ffffff !important;
   border-color: #fca5a5 !important;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
 }
-.bg-red-600.hover\:bg-red-500 {
+.bg-red-600.hover\:bg-red-500:not(:where(.lolo-ui *)) {
   background-color: #dc2626 !important;
 }
-.hover\:bg-red-500:hover {
+.hover\:bg-red-500:hover:not(:where(.lolo-ui *)) {
   background-color: #ef4444 !important;
 }
-.bg-slate-800.hover\:bg-slate-750.text-slate-300 {
+.bg-slate-800.hover\:bg-slate-750.text-slate-300:not(:where(.lolo-ui *)) {
   background-color: #e2e8f0 !important;
   color: #334155 !important;
 }
-.hover\:bg-slate-750:hover {
+.hover\:bg-slate-750:hover:not(:where(.lolo-ui *)) {
   background-color: #cbd5e1 !important;
 }
 
 /* Subtask form buttons */
-.bg-slate-850.hover\:bg-slate-800 {
+.bg-slate-850.hover\:bg-slate-800:not(:where(.lolo-ui *)) {
   background-color: #e2e8f0 !important;
   color: #475569 !important;
 }
-.hover\:bg-slate-800:hover {
+.hover\:bg-slate-800:hover:not(:where(.lolo-ui *)) {
   background-color: #cbd5e1 !important;
 }
-.bg-emerald-600.hover\:bg-emerald-500.text-white {
+.bg-emerald-600.hover\:bg-emerald-500.text-white:not(:where(.lolo-ui *)) {
   background-color: #059669 !important;
 }
-.hover\:bg-emerald-500:hover {
+.hover\:bg-emerald-500:hover:not(:where(.lolo-ui *)) {
   background-color: #10b981 !important;
 }
 
 /* Empty state */
-.bg-slate-950\/40.border-dashed.border-slate-850 {
+.bg-slate-950\/40.border-dashed.border-slate-850:not(:where(.lolo-ui *)) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
-.text-slate-500 {
+.text-slate-500:not(:where(.lolo-ui *)) {
   color: #64748b !important;
 }
 
@@ -1500,7 +1506,7 @@ select.bg-slate-950.border-slate-900 {
 /* ═══════════════════════════════════════════════════════════════════════════
    LOADING LoLo — màn chờ (LoadingScreen), loader nhỏ (MiniLoader), khung xương (Skeleton)
    Thiết kế: nền xanh LoLo #0d47c9, logo thật, ô vuông "pixel" của logo làm điểm nhấn; CSS thuần, tự tắt chuyển động khi máy bật "giảm chuyển động".
-   ⚠️ Màn chờ SỚM trong index.html dùng chính các lớp .lolo-splash* này (bản sao CSS tối thiểu nằm trong <style> của index.html) — sửa ở đây thì sửa cả bên đó.
+   ⚠️ Màn chờ SỚM trong index.html dùng chính các lớp .lolo-splash* này (bản sao CSS tối thiểu nằm trong \3c style> của index.html) — sửa ở đây thì sửa cả bên đó.
    ═══════════════════════════════════════════════════════════════════════════ */
 .lolo-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;color:#ffffff;
   background:radial-gradient(120% 90% at 50% 20%,#2a7bff 0%,#0d47c9 55%,#0a3aa8 100%);font-family:inherit}
