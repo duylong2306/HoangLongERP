@@ -513,7 +513,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
 
       <div className="flex gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input 
             type="text"
             placeholder="Tìm theo Mã hợp đồng, Thầu phụ, Công việc, Dự án..."
@@ -528,7 +528,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
         <div className="py-6"><ListSkeleton rows={6} /></div>
       ) : filteredList.length === 0 ? (
         <div className="py-12 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50 space-y-2">
-          <FileText className="w-8 h-8 text-slate-400 mx-auto" />
+          <FileText className="w-8 h-8 text-slate-500 mx-auto" />
           <h5 className="font-extrabold text-[13px] text-slate-600">Không tìm thấy hợp đồng nào</h5>
           <p className="text-[12px] text-slate-500 max-w-sm mx-auto">
             Vui lòng chọn tab "Lập HĐ Thầu Phụ" để khởi tạo hợp đồng mới.
@@ -584,7 +584,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                     <td className="px-4 py-3.5 max-w-[200px] truncate text-[12px] text-slate-600" title={item.workName}>
                       {item.workName}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-400 font-medium font-mono">
+                    <td className="px-4 py-3.5 text-slate-500 font-medium font-mono">
                       {item.createdAt || 'Chưa cập nhật'}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-800">
@@ -693,7 +693,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                   setTempQuote(null);
                   setShowPrintPreview(false);
                 }}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
               >
                 ✕
               </button>
@@ -740,7 +740,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
 
               {/* Approval Watermark Stamp — chỉ hiện trên màn hình, KHÔNG in ra bản in/PDF */}
               {tempQuote.isApproved && (
-                <div className="absolute top-20 right-10 md:right-16 transform rotate-12 border-4 border-emerald-500/40 text-emerald-500/50 font-extrabold uppercase px-4 py-2 rounded-lg text-xs tracking-widest font-sans flex items-center gap-1 bg-white/10 shadow-md pointer-events-none select-none z-50 print:hidden print-hide">
+                <div className="absolute top-20 right-10 md:right-16 transform rotate-12 border-4 border-emerald-200 text-emerald-500/50 font-extrabold uppercase px-4 py-2 rounded-lg text-xs tracking-widest font-sans flex items-center gap-1 bg-white/10 shadow-md pointer-events-none select-none z-50 print:hidden print-hide">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500/50 animate-pulse" />
                   ĐÃ PHÊ DUYỆT
                 </div>
@@ -798,7 +798,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
 
                 {/* Hồ sơ đã duyệt: khóa nút "Chỉnh sửa" — phải Hủy phê duyệt ở trên mới sửa lại được. */}
                 {tempQuote.isApproved ? (
-                  <span className="px-2 text-[9px] text-slate-400 font-sans italic">🔒 Đã duyệt — hủy phê duyệt để sửa</span>
+                  <span className="px-2 text-[9px] text-slate-500 font-sans italic">🔒 Đã duyệt — hủy phê duyệt để sửa</span>
                 ) : !isEditing ? (
                   <button
                     onClick={() => {
@@ -811,8 +811,8 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                     Chỉnh sửa bản in
                   </button>
                 ) : (
-                  <div className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700 shadow-sm">
-                    <span className="text-[9px] font-bold font-sans text-amber-400 px-1.5">🔓 ĐANG SỬA</span>
+                  <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300 shadow-sm">
+                    <span className="text-[9px] font-bold font-sans text-amber-600 px-1.5">🔓 ĐANG SỬA</span>
                     <button
                       onClick={handleSaveSubcontractorDoc}
                       disabled={savingDoc}
@@ -823,7 +823,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                     <button
                       onClick={() => { setIsEditing(false); setDocHtml(tempQuote.contractHtml || generateSubcontractorContractHtml(tempQuote, selectedSupplier)); }}
                       disabled={savingDoc}
-                      className="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-slate-200 transition-all rounded-lg text-[10px] font-bold font-sans flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 disabled:opacity-50 text-slate-800 transition-all rounded-lg text-[10px] font-bold font-sans flex items-center gap-1 cursor-pointer"
                     >
                       Hủy
                     </button>
@@ -875,7 +875,7 @@ export default function SubcontractorArchive({ currentUser, canEdit = true, canD
                       </button>
                     </>
                   ) : (
-                    <span className="text-[10px] text-slate-400 italic">
+                    <span className="text-[10px] text-slate-500 italic">
                       {tempQuote.isApproved ? '🔒 Đã duyệt — hủy phê duyệt để sửa giá trị' : 'Đồng bộ trực tiếp với Công Nợ Trả'}
                     </span>
                   )}

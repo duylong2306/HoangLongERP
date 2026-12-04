@@ -582,17 +582,17 @@ export default function ProjectManagement({
 
               {/* POPUP OVERLAY: THÊM NHANH KHÁCH HÀNG MỚI TỪ DỰ ÁN */}
               {showQuickCustModal && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4 font-sans text-slate-200">
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-xs text-left animate-scaleIn">
-                    <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4 font-sans text-slate-800">
+                  <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-xs text-left animate-scaleIn">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-2">
                       <div className="flex items-center gap-2">
                         <Users className="w-5 h-5 text-orange-500" />
-                        <h3 className="font-extrabold text-white text-sm">Thêm nhanh Khách hàng mới</h3>
+                        <h3 className="font-extrabold text-slate-900 text-sm">Thêm nhanh Khách hàng mới</h3>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowQuickCustModal(false)}
-                        className="text-slate-400 hover:text-white cursor-pointer"
+                        className="text-slate-500 hover:text-slate-900 cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -605,7 +605,7 @@ export default function ProjectManagement({
                           type="text"
                           disabled
                           value={quickCustName ? `KH_${getAbbreviation(quickCustName)}_...` : 'KH_[Tên viết tắt]_[Mã duy nhất]'}
-                          className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-orange-400 font-mono font-bold cursor-not-allowed outline-none"
+                          className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-orange-600 font-mono font-bold cursor-not-allowed outline-none"
                         />
                       </div>
 
@@ -617,7 +617,7 @@ export default function ProjectManagement({
                           placeholder="Nhập tên khách hàng..."
                           value={quickCustName}
                           onChange={(e) => setQuickCustName(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                          className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
                         />
                       </div>
 
@@ -627,7 +627,7 @@ export default function ProjectManagement({
                           <select
                             value={quickCustType}
                             onChange={(e) => setQuickCustType(e.target.value as any)}
-                            className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none cursor-pointer focus:border-orange-500 font-bold"
+                            className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none cursor-pointer focus:border-orange-500 font-bold"
                           >
                             <option value="individual">👤 Cá nhân</option>
                             <option value="organization">🏢 Tổ chức</option>
@@ -643,21 +643,21 @@ export default function ProjectManagement({
                             placeholder="ví dụ: 0912345678"
                             value={quickCustPhone}
                             onChange={(e) => setQuickCustPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                            className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+                            className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none font-mono focus:border-orange-500"
                           />
                         </div>
                       </div>
 
                       {quickCustType === 'organization' && (
                         <div>
-                          <label className="block text-slate-350 font-bold mb-1">Người đại diện <span className="text-red-400">*</span></label>
+                          <label className="block text-slate-350 font-bold mb-1">Người đại diện <span className="text-red-600">*</span></label>
                           <input
                             type="text"
                             required={quickCustType === 'organization'}
                             placeholder="Nhập họ tên người đại diện pháp nhân..."
                             value={quickCustRep}
                             onChange={(e) => setQuickCustRep(e.target.value)}
-                            className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                            className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
                           />
                         </div>
                       )}
@@ -669,7 +669,7 @@ export default function ProjectManagement({
                           placeholder="Địa chỉ liên hệ nhà thô..."
                           value={quickCustAddress}
                           onChange={(e) => setQuickCustAddress(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-855 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                          className="w-full bg-white border border-slate-855 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
                         />
                       </div>
 
@@ -682,7 +682,7 @@ export default function ProjectManagement({
                           placeholder="Mã số thuế hoặc Mã CMND..."
                           value={quickCustTax}
                           onChange={(e) => setQuickCustTax(e.target.value.replace(/[^0-9]/g, ''))}
-                          className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+                          className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none font-mono focus:border-orange-500"
                         />
                       </div>
 
@@ -693,15 +693,15 @@ export default function ProjectManagement({
                           placeholder="Nhật trình hoặc vật tư gỗ ván mong muốn..."
                           value={quickCustNotes}
                           onChange={(e) => setQuickCustNotes(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none"
+                          className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none"
                         />
                       </div>
 
-                      <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                      <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                         <button
                           type="button"
                           onClick={() => setShowQuickCustModal(false)}
-                          className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded cursor-pointer"
+                          className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-3 py-1.5 rounded cursor-pointer"
                         >
                           Hủy bỏ
                         </button>
@@ -729,7 +729,7 @@ export default function ProjectManagement({
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full border rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" />
+              <Search className="w-4 h-4 text-slate-500 absolute left-2.5 top-2.5" />
             </div>
 
             <select
@@ -762,7 +762,7 @@ export default function ProjectManagement({
         {/* Lưới dự án */}
         <div className="overflow-y-auto max-h-[450px] space-y-3 pr-1 pt-2">
           {filteredProjects.length === 0 ? (
-            <div className="text-center py-12 text-slate-400 font-bold text-xs">Không tìm thấy công trình nào phù hợp tiêu chí.</div>
+            <div className="text-center py-12 text-slate-500 font-bold text-xs">Không tìm thấy công trình nào phù hợp tiêu chí.</div>
           ) : (
             filteredProjects.map((p) => {
               const cust = customers.find(c => c.id === p.customerId)?.name || 'Vãng lai';
@@ -830,20 +830,20 @@ export default function ProjectManagement({
                     Phân loại: {typeLabels[selectedProject.type]}
                   </span>
                   <h3 className="font-extrabold text-slate-900 text-sm mt-1">{selectedProject.name}</h3>
-                  <div className="text-slate-400 mt-1">PM phụ trách: <span className="font-semibold text-slate-700">{pmName}</span></div>
+                  <div className="text-slate-500 mt-1">PM phụ trách: <span className="font-semibold text-slate-700">{pmName}</span></div>
                 </div>
               </div>
 
               {/* Thông tin mốc thời gian */}
               <div className="space-y-2 bg-slate-50 p-3 rounded-lg border">
-                <span className="font-bold text-[10px] text-slate-400 block uppercase">Tiến trình triển khai</span>
+                <span className="font-bold text-[10px] text-slate-500 block uppercase">Tiến trình triển khai</span>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="block text-slate-400 text-[10px]">Ngày bàn giao khởi công:</span>
+                    <span className="block text-slate-500 text-[10px]">Ngày bàn giao khởi công:</span>
                     <strong className="text-slate-700 font-bold">{selectedProject.startDate}</strong>
                   </div>
                   <div>
-                    <span className="block text-slate-400 text-[10px]">Hạn kết cấu dự toán:</span>
+                    <span className="block text-slate-500 text-[10px]">Hạn kết cấu dự toán:</span>
                     <strong className="text-slate-700 font-bold">{selectedProject.endDate}</strong>
                   </div>
                 </div>
@@ -870,7 +870,7 @@ export default function ProjectManagement({
                   </div>
                 </div>
               ) : (
-                <div className="p-2 bg-slate-50 rounded border border-slate-200 text-xs text-slate-400 text-center italic">
+                <div className="p-2 bg-slate-50 rounded border border-slate-200 text-xs text-slate-500 text-center italic">
                   Trạng thái: <strong className="text-slate-700">{selectedProject.status === 'new' ? 'Mới' : selectedProject.status === 'processing' ? 'Đang triển khai' : selectedProject.status === 'paused' ? 'Tạm dừng' : selectedProject.status === 'maintenance' ? 'Đang Bảo Trì' : selectedProject.status === 'completed' ? 'Hoàn thành' : 'Hủy'}</strong> | Tiến độ: <strong className="text-slate-700">{selectedProject.progress}%</strong> (chỉ PM/Giám đốc mới cập nhật)
                 </div>
               )}
@@ -881,11 +881,11 @@ export default function ProjectManagement({
                 
                 <div className="grid grid-cols-2 gap-3 text-center">
                   <div className="p-2 bg-slate-50 border rounded text-slate-600">
-                    <span className="block text-[9px] font-bold text-slate-400">ĐÃ THU TẠM ỨNG</span>
+                    <span className="block text-[9px] font-bold text-slate-500">ĐÃ THU TẠM ỨNG</span>
                     <span className="text-xs font-mono font-black text-emerald-600">{curFin.totalCollected.toLocaleString('vi-VN')} đ</span>
                   </div>
                   <div className="p-2 bg-slate-50 border rounded text-slate-600">
-                    <span className="block text-[9px] font-bold text-slate-400">TỔNG CHI PHÍ THỰC TẾ</span>
+                    <span className="block text-[9px] font-bold text-slate-500">TỔNG CHI PHÍ THỰC TẾ</span>
                     <span className="text-xs font-mono font-black text-red-600">{curFin.totalSpent.toLocaleString('vi-VN')} đ</span>
                   </div>
                 </div>
@@ -894,7 +894,7 @@ export default function ProjectManagement({
                     <span>Còn nợ phải gạt thu (phải thu):</span>
                     <strong className="text-slate-700 font-mono">{curFin.remainingToCollect.toLocaleString('vi-VN')} đ</strong>
                   </div>
-                  <p className="text-[9px] text-slate-400 leading-normal italic mt-1 bg-yellow-50 p-1 rounded border border-yellow-100">
+                  <p className="text-[9px] text-slate-500 leading-normal italic mt-1 bg-yellow-50 p-1 rounded border border-yellow-100">
                     *Mục tiêu Lợi nhuận dự tính cho công trình nội thất: tối thiểu 15%. Luôn bám sát phiếu chi đề xuất để tránh vỡ dự toán thô.
                   </p>
                 </div>
@@ -902,7 +902,7 @@ export default function ProjectManagement({
 
               {/* PHÂN HỆ HỒ SƠ DỰ ÁN (Báo giá, Hợp đồng, Nghiệm thu, Thanh lý) */}
               <div className="border-t pt-4 space-y-3">
-                <div className="flex justify-between items-center bg-slate-900 px-3 py-2 rounded-lg text-white">
+                <div className="flex justify-between items-center bg-white px-3 py-2 rounded-lg text-slate-900">
                   <span className="font-extrabold text-[10.5px] uppercase tracking-wider flex items-center gap-1.5">
                     <FolderOpen className="w-3.5 h-3.5 text-sky-450" />
                     Hồ sơ biên bản dự án
@@ -1030,7 +1030,7 @@ export default function ProjectManagement({
                               <button
                                 type="button"
                                 onClick={() => setDocCustomFields(docCustomFields.filter((_, idx) => idx !== i))}
-                                className="text-slate-400 hover:text-red-500 font-black"
+                                className="text-slate-500 hover:text-red-500 font-black"
                               >
                                 ✕
                               </button>
@@ -1063,12 +1063,12 @@ export default function ProjectManagement({
                             setTempAttrLabel('');
                             setTempAttrVal('');
                           }}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-0.5 rounded text-[10px] font-bold"
+                          className="bg-[#0d47c9] hover:bg-indigo-700 text-white px-2 py-0.5 rounded text-[10px] font-bold"
                         >
                           + Găm
                         </button>
                       </div>
-                      <p className="text-[9px] text-slate-400 italic mt-1 leading-tight">
+                      <p className="text-[9px] text-slate-500 italic mt-1 leading-tight">
                         * Bạn có thể tự do "găm" bao nhiêu thuộc tính tuỳ ý để làm mẫu cho sau này.
                       </p>
                     </div>
@@ -1100,7 +1100,7 @@ export default function ProjectManagement({
                     
                     if (filteredDocs.length === 0) {
                       return (
-                        <div className="text-center py-5 border border-dashed rounded-xl bg-slate-50 text-slate-400 italic text-[10px]">
+                        <div className="text-center py-5 border border-dashed rounded-xl bg-slate-50 text-slate-500 italic text-[10px]">
                           Chưa có hồ sơ nào cho phần <span className="font-extrabold uppercase text-sky-850">"{activeDocTab}"</span> này.
                         </div>
                       );
@@ -1241,7 +1241,7 @@ export default function ProjectManagement({
             )}
           </div>
         ) : (
-          <div className="text-center py-20 text-slate-400 font-bold text-xs bg-white rounded-xl border border-dashed">Hãy lựa chọn dự án để xem dải dòng sổ cái sâu.</div>
+          <div className="text-center py-20 text-slate-500 font-bold text-xs bg-white rounded-xl border border-dashed">Hãy lựa chọn dự án để xem dải dòng sổ cái sâu.</div>
         )}
       </div>
 

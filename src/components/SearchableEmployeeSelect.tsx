@@ -71,10 +71,10 @@ export default function SearchableEmployeeSelect({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full bg-slate-950 border rounded-lg px-2.5 py-1.5 outline-none text-[10px] font-medium flex items-center justify-between text-left transition-colors duration-150 ${
+        className={`w-full bg-white border rounded-lg px-2.5 py-1.5 outline-none text-[10px] font-medium flex items-center justify-between text-left transition-colors duration-150 ${
           disabled
-            ? 'border-slate-800/60 text-slate-400 cursor-not-allowed opacity-80'
-            : 'border-slate-800 text-slate-300 cursor-pointer hover:bg-slate-900'
+            ? 'border-slate-200 text-slate-500 cursor-not-allowed opacity-80'
+            : 'border-slate-200 text-slate-600 cursor-pointer hover:bg-slate-50'
         }`}
       >
         <span className="truncate">
@@ -92,16 +92,16 @@ export default function SearchableEmployeeSelect({
 
       {/* Popover List */}
       {isOpen && !disabled && (
-        <div className="absolute z-50 left-0 right-0 mt-1 bg-slate-950 border border-slate-800 rounded-lg shadow-xl overflow-hidden flex flex-col max-h-56">
+        <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden flex flex-col max-h-56">
           {/* Search Box */}
-          <div className="p-2 border-b border-slate-800 flex items-center gap-1.5 bg-slate-900">
+          <div className="p-2 border-b border-slate-200 flex items-center gap-1.5 bg-white">
             <Search className="w-3 h-3 text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm nhân viên..."
-              className="w-full bg-transparent text-[10px] text-slate-200 outline-none placeholder-slate-550 border-none p-0 focus:ring-0"
+              className="w-full bg-transparent text-[10px] text-slate-800 outline-none placeholder-slate-550 border-none p-0 focus:ring-0"
               autoFocus
             />
           </div>
@@ -115,8 +115,8 @@ export default function SearchableEmployeeSelect({
                 onChange('');
                 setIsOpen(false);
               }}
-              className={`w-full text-left px-2.5 py-1.5 text-[10px] font-medium hover:bg-slate-900 transition-colors ${
-                !value ? 'bg-slate-900 text-sky-400' : 'text-slate-400 hover:text-slate-200'
+              className={`w-full text-left px-2.5 py-1.5 text-[10px] font-medium hover:bg-slate-50 transition-colors ${
+                !value ? 'bg-white text-sky-600' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {placeholder}
@@ -132,8 +132,8 @@ export default function SearchableEmployeeSelect({
                     onChange(emp.id);
                     setIsOpen(false);
                   }}
-                  className={`w-full text-left px-2.5 py-1.5 text-[10px] font-medium hover:bg-slate-900 transition-colors flex items-center justify-between ${
-                    value === emp.id ? 'bg-slate-900 text-sky-400' : 'text-slate-300 hover:text-white'
+                  className={`w-full text-left px-2.5 py-1.5 text-[10px] font-medium hover:bg-slate-50 transition-colors flex items-center justify-between ${
+                    value === emp.id ? 'bg-white text-sky-600' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <span className="truncate">{emp.name}</span>

@@ -297,92 +297,92 @@ function CatalogTable({ mode }: CatalogTableProps) {
   };
 
   // Accent colors cho từng tab (emerald = MUA, amber = BÁN)
-  const accentIconBox = isMua ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400';
+  const accentIconBox = isMua ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600';
   const accentHeaderBorder = isMua ? 'focus:border-emerald-500' : 'focus:border-amber-500';
-  const accentLabel = isMua ? 'text-emerald-400' : 'text-amber-400';
+  const accentLabel = isMua ? 'text-emerald-600' : 'text-amber-600';
   const accentBtnSolid = isMua ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-amber-600 hover:bg-amber-500';
   const accentPageActive = isMua ? 'bg-emerald-600 border-emerald-600' : 'bg-amber-600 border-amber-600';
   const accentCheckbox = isMua ? 'text-emerald-500' : 'text-amber-500';
 
   return (
-    <div className="space-y-4 text-slate-200">
+    <div className="space-y-4 text-slate-800">
       {/* Header cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4">
           <div className={`p-3 rounded-lg ${accentIconBox}`}>
             {isMua ? <ShoppingCart className="w-6 h-6" /> : <Package className="w-6 h-6" />}
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-slate-500 block">Tổng số mặt hàng</span>
-            <span className="text-xl font-black text-white font-mono">{items.length}</span>
+            <span className="text-xl font-black text-slate-900 font-mono">{items.length}</span>
             <span className="text-[9.5px] text-slate-500 block">{isMua ? 'Danh mục MUA' : 'Danh mục BÁN'}</span>
           </div>
         </div>
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-4 md:col-span-2">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4 md:col-span-2">
           <div className={`p-3 rounded-lg ${accentIconBox}`}>
             <Info className="w-6 h-6" />
           </div>
-          <div className="text-[11px] text-slate-400 leading-relaxed">
+          <div className="text-[11px] text-slate-500 leading-relaxed">
             <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Thông tin</span>
             Mã sản phẩm tự sinh theo định dạng{' '}
             <span className={`font-mono font-extrabold ${accentLabel}`}>{codePrefix}-001</span>
-            , tăng dần 3 chữ số. Dữ liệu được đồng bộ trực tiếp lên <b className="text-slate-200">Supabase</b>.
+            , tăng dần 3 chữ số. Dữ liệu được đồng bộ trực tiếp lên <b className="text-slate-800">Supabase</b>.
           </div>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl">
+        <div className="p-4 bg-white border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="relative w-full sm:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Mã sản phẩm, tên, quy cách..."
-              className={`w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 outline-none ${accentHeaderBorder}`}
+              className={`w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-800 outline-none ${accentHeaderBorder}`}
             />
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
-              <span className="text-[11px] font-bold text-slate-400 whitespace-nowrap">Xem trên trang:</span>
+            <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+              <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Xem trên trang:</span>
               <select
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="bg-transparent text-xs font-extrabold text-slate-200 outline-none cursor-pointer"
+                className="bg-transparent text-xs font-extrabold text-slate-800 outline-none cursor-pointer"
               >
-                <option value={5} className="bg-slate-950 text-slate-200">5 dòng</option>
-                <option value={10} className="bg-slate-950 text-slate-200">10 dòng</option>
-                <option value={20} className="bg-slate-950 text-slate-200">20 dòng</option>
-                <option value={50} className="bg-slate-950 text-slate-200">50 dòng</option>
-                <option value={100} className="bg-slate-950 text-slate-200">100 dòng</option>
+                <option value={5} className="bg-white text-slate-800">5 dòng</option>
+                <option value={10} className="bg-white text-slate-800">10 dòng</option>
+                <option value={20} className="bg-white text-slate-800">20 dòng</option>
+                <option value={50} className="bg-white text-slate-800">50 dòng</option>
+                <option value={100} className="bg-white text-slate-800">100 dòng</option>
               </select>
             </div>
             <button
               type="button"
               onClick={handleExportExcel}
-              className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-xs px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"
               title={items.length === 0 ? 'Xuất file mẫu kèm tiêu đề cột' : 'Xuất Excel danh mục'}
             >
-              <Download className="w-3 h-3 text-blue-400" />
+              <Download className="w-3 h-3 text-blue-600" />
               Xuất Excel
             </button>
             <label
-              className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-xs px-3 py-2 rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"
               title="Nhập Excel danh mục"
             >
-              <FileUp className="w-3 h-3 text-emerald-400" />
+              <FileUp className="w-3 h-3 text-emerald-600" />
               Nhập Excel
               <input type="file" accept=".xlsx,.xls" onChange={handleImportExcel} className="hidden" />
             </label>
             <button
               type="button"
               onClick={openAddModal}
-              className={`${accentBtnSolid} text-white font-bold text-xs px-3 py-2 rounded-lg border border-transparent flex items-center gap-1 cursor-pointer transition-all active:scale-95`}
+              className={`${accentBtnSolid} text-slate-900 font-bold text-xs px-3 py-2 rounded-lg border border-transparent flex items-center gap-1 cursor-pointer transition-all active:scale-95`}
             >
               <Plus className="w-3 h-3" />
               Thêm sản phẩm
@@ -394,7 +394,7 @@ function CatalogTable({ mode }: CatalogTableProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-950 text-slate-400 border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider">
+              <tr className="bg-white text-slate-500 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider">
                 <th className="p-3 w-10 text-center">
                   <input
                     type="checkbox"
@@ -411,7 +411,7 @@ function CatalogTable({ mode }: CatalogTableProps) {
                 <th className="p-3 w-28 text-center">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-850">
+            <tbody className="divide-y divide-slate-100">
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-10 text-center text-slate-500 font-medium">
@@ -422,7 +422,7 @@ function CatalogTable({ mode }: CatalogTableProps) {
                 paginated.map((item) => (
                   <tr
                     key={item.maSanPham}
-                    className={`hover:bg-slate-900/40 text-slate-300 transition-colors ${selectedRows.has(item.maSanPham) ? 'bg-amber-500/10' : ''}`}
+                    className={`hover:bg-slate-50 text-slate-600 transition-colors ${selectedRows.has(item.maSanPham) ? 'bg-amber-50' : ''}`}
                   >
                     <td className="p-3 text-center">
                       <input
@@ -433,24 +433,24 @@ function CatalogTable({ mode }: CatalogTableProps) {
                       />
                     </td>
                     <td className="p-3">
-                      <span className={`inline-block px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 font-mono font-bold text-[10.5px] ${accentLabel}`}>
+                      <span className={`inline-block px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono font-bold text-[10.5px] ${accentLabel}`}>
                         {item.maSanPham}
                       </span>
                     </td>
                     <td className="p-3">
-                      <span className="font-semibold block text-white">{item.tenSanPham}</span>
+                      <span className="font-semibold block text-slate-900">{item.tenSanPham}</span>
                     </td>
-                    <td className="p-3 text-center text-slate-400 font-medium">{item.donViTinh || '—'}</td>
+                    <td className="p-3 text-center text-slate-500 font-medium">{item.donViTinh || '—'}</td>
                     <td className="p-3 text-right">
-                      <span className="font-mono font-bold text-emerald-400">{formatMoney(item.donGia)}</span>
+                      <span className="font-mono font-bold text-emerald-600">{formatMoney(item.donGia)}</span>
                     </td>
-                    <td className="p-3 text-slate-400">{item.quyCach || '—'}</td>
+                    <td className="p-3 text-slate-500">{item.quyCach || '—'}</td>
                     <td className="p-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="p-1 bg-slate-800 hover:bg-slate-750 text-slate-400 hover:text-white rounded cursor-pointer"
+                          className="p-1 bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded cursor-pointer"
                           title="Chỉnh sửa"
                         >
                           <Edit2 className="w-3 h-3" />
@@ -458,7 +458,7 @@ function CatalogTable({ mode }: CatalogTableProps) {
                         <button
                           type="button"
                           onClick={() => handleDelete(item.maSanPham, item.tenSanPham)}
-                          className="p-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded cursor-pointer"
+                          className="p-1 bg-red-50 hover:bg-red-50 text-red-600 hover:text-red-700 rounded cursor-pointer"
                           title="Xóa"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -474,7 +474,7 @@ function CatalogTable({ mode }: CatalogTableProps) {
 
         {/* Bulk delete bar */}
         {selectedRows.size > 0 && (
-          <div className="bg-slate-950 px-4 py-2 border-t border-slate-850 flex items-center gap-2 text-[10px]">
+          <div className="bg-white px-4 py-2 border-t border-slate-200 flex items-center gap-2 text-[10px]">
             <span className="text-amber-500 font-bold">Đã chọn: {selectedRows.size}</span>
             <button
               onClick={handleBulkDelete}
@@ -487,25 +487,25 @@ function CatalogTable({ mode }: CatalogTableProps) {
 
         {/* Pagination */}
         {totalItems > 0 && (
-          <div className="bg-slate-950 px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-[10.5px]">
+          <div className="bg-white px-4 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-500 text-[10.5px]">
             <div>
-              Hiển thị từ <span className="font-bold text-slate-200">{startIndex + 1}</span> đến{' '}
-              <span className="font-bold text-slate-200">{Math.min(startIndex + pageSize, totalItems)}</span>{' '}
-              trong tổng số <span className="font-bold text-slate-200">{totalItems}</span> sản phẩm
+              Hiển thị từ <span className="font-bold text-slate-800">{startIndex + 1}</span> đến{' '}
+              <span className="font-bold text-slate-800">{Math.min(startIndex + pageSize, totalItems)}</span>{' '}
+              trong tổng số <span className="font-bold text-slate-800">{totalItems}</span> sản phẩm
             </div>
 
             <div className="flex items-center gap-1">
               <button
                 disabled={activePage === 1}
                 onClick={() => setCurrentPage(1)}
-                className="p-1 rounded bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed text-[10px] px-2 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+                className="p-1 rounded bg-white border border-slate-200 text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-[10px] px-2 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
               >
                 Đầu
               </button>
               <button
                 disabled={activePage === 1}
                 onClick={() => setCurrentPage(activePage - 1)}
-                className="p-1 rounded bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-800 hover:text-white transition cursor-pointer"
+                className="p-1 rounded bg-white border border-slate-200 text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
@@ -520,8 +520,8 @@ function CatalogTable({ mode }: CatalogTableProps) {
                         onClick={() => setCurrentPage(pageNum)}
                         className={`w-6 h-6 text-center text-[10.5px] font-bold rounded transition cursor-pointer ${
                           activePage === pageNum
-                            ? `${accentPageActive} text-white font-black border shadow-sm`
-                            : 'bg-slate-900 text-slate-400 border border-slate-800 hover:bg-slate-800 hover:text-white'
+                            ? `${accentPageActive} text-slate-900 font-black border shadow-sm`
+                            : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                         }`}
                       >
                         {pageNum}
@@ -537,14 +537,14 @@ function CatalogTable({ mode }: CatalogTableProps) {
               <button
                 disabled={activePage === totalPages}
                 onClick={() => setCurrentPage(activePage + 1)}
-                className="p-1 rounded bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-800 hover:text-white transition cursor-pointer"
+                className="p-1 rounded bg-white border border-slate-200 text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
               <button
                 disabled={activePage === totalPages}
                 onClick={() => setCurrentPage(totalPages)}
-                className="p-1 rounded bg-slate-900 border border-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed text-[10px] px-2 hover:bg-slate-800 hover:text-white transition cursor-pointer"
+                className="p-1 rounded bg-white border border-slate-200 text-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-[10px] px-2 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
               >
                 Cuối
               </button>
@@ -556,85 +556,85 @@ function CatalogTable({ mode }: CatalogTableProps) {
       {/* Add/Edit Modal */}
       {showFormModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in text-left">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 w-full max-w-lg shadow-2xl space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-              <h3 className={`font-extrabold text-white text-xs uppercase tracking-wider ${accentLabel}`}>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 w-full max-w-lg shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+              <h3 className={`font-extrabold text-slate-900 text-xs uppercase tracking-wider ${accentLabel}`}>
                 {modalMode === 'add' ? `✨ Thêm Sản Phẩm ${isMua ? 'MUA' : 'BÁN'} Mới` : `⚙️ Cập Nhật Sản Phẩm ${isMua ? 'MUA' : 'BÁN'}`}
               </h3>
-              <button type="button" onClick={() => setShowFormModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setShowFormModal(false)} className="text-slate-500 hover:text-slate-900 cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-400">Mã sản phẩm (tự sinh) *</label>
+                <label className="text-[10px] uppercase font-bold text-slate-500">Mã sản phẩm (tự sinh) *</label>
                 <input
                   type="text"
                   value={fMaSanPham}
                   disabled
-                  className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-500 font-mono cursor-not-allowed"
+                  className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-500 font-mono cursor-not-allowed"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-400">Tên sản phẩm *</label>
+                <label className="text-[10px] uppercase font-bold text-slate-500">Tên sản phẩm *</label>
                 <input
                   type="text"
                   required
                   value={fTenSanPham}
                   onChange={(e) => setFTenSanPham(e.target.value)}
                   placeholder={isMua ? 'VD: Ván MDF An Cường 18mm...' : 'VD: Tủ bếp Melamine...'}
-                  className={`w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none ${accentHeaderBorder}`}
+                  className={`w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none ${accentHeaderBorder}`}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-slate-400">Đơn vị tính</label>
+                  <label className="text-[10px] uppercase font-bold text-slate-500">Đơn vị tính</label>
                   <input
                     type="text"
                     value={fDonViTinh}
                     onChange={(e) => setFDonViTinh(e.target.value)}
                     placeholder="Tấm, Cây, Mét, Cái..."
-                    className={`w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none ${accentHeaderBorder}`}
+                    className={`w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none ${accentHeaderBorder}`}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] uppercase font-bold text-slate-400">Đơn giá (đ)</label>
+                  <label className="text-[10px] uppercase font-bold text-slate-500">Đơn giá (đ)</label>
                   <input
                     type="number"
                     min={0}
                     value={fDonGia}
                     onChange={(e) => setFDonGia(e.target.value)}
                     placeholder="0"
-                    className={`w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 font-mono focus:outline-none ${accentHeaderBorder}`}
+                    className={`w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 font-mono focus:outline-none ${accentHeaderBorder}`}
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] uppercase font-bold text-slate-400">Quy cách</label>
+                <label className="text-[10px] uppercase font-bold text-slate-500">Quy cách</label>
                 <input
                   type="text"
                   value={fQuyCach}
                   onChange={(e) => setFQuyCach(e.target.value)}
                   placeholder="VD: Dày 18mm, cao 2.2m..."
-                  className={`w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none ${accentHeaderBorder}`}
+                  className={`w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none ${accentHeaderBorder}`}
                 />
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-[10.5px] px-4 py-2 rounded-lg cursor-pointer"
+                  className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-[10.5px] px-4 py-2 rounded-lg cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className={`${accentBtnSolid} text-white font-bold text-[10.5px] px-4 py-2 rounded-lg cursor-pointer flex items-center gap-1`}
+                  className={`${accentBtnSolid} text-slate-900 font-bold text-[10.5px] px-4 py-2 rounded-lg cursor-pointer flex items-center gap-1`}
                 >
                   <Check className="w-3 h-3" />
                   {modalMode === 'add' ? 'Thêm sản phẩm' : 'Lưu thay đổi'}
@@ -652,26 +652,26 @@ export default function WarehouseDataManagement() {
   const [activeTab, setActiveTab] = useState<'mua' | 'ban'>('mua');
 
   return (
-    <div className="space-y-4 text-slate-200" id="warehouse_data_panel">
+    <div className="space-y-4 text-slate-800" id="warehouse_data_panel">
       {/* Sub-tabs: Danh mục MUA / BÁN */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-            <Package className="w-4 h-4 text-teal-400" />
+          <h2 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+            <Package className="w-4 h-4 text-teal-600" />
             Dữ Liệu Kho — Danh Mục Sản Phẩm
           </h2>
           <p className="text-[10.5px] text-slate-500 mt-0.5">
             Quản lý danh mục sản phẩm MUA / BÁN, đồng bộ lên Supabase
           </p>
         </div>
-        <div className="flex gap-1.5 bg-slate-900 border border-slate-800 rounded-lg p-1 shrink-0">
+        <div className="flex gap-1.5 bg-white border border-slate-200 rounded-lg p-1 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('mua')}
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'mua'
                 ? 'bg-emerald-600 text-white shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <ShoppingCart className="w-3.5 h-3.5" />
@@ -683,7 +683,7 @@ export default function WarehouseDataManagement() {
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'ban'
                 ? 'bg-amber-600 text-white shadow'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Package className="w-3.5 h-3.5" />

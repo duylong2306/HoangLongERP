@@ -628,7 +628,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
 
     return (
       <div 
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-[9999] text-slate-100 font-sans animate-fadeIn select-text"
+        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-[9999] text-slate-800 font-sans animate-fadeIn select-text"
         onClick={(e) => {
           e.stopPropagation();
           setActiveConnectedTool(null);
@@ -636,7 +636,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
         }}
       >
         <div 
-          className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col p-6 space-y-4"
+          className="bg-white border border-slate-200 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col p-6 space-y-4"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2.5 text-amber-500">
@@ -644,9 +644,9 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
             <h3 className="text-base font-extrabold uppercase tracking-wide">Xác nhận Yêu cầu phê duyệt</h3>
           </div>
           
-          <div className="space-y-3 text-sm text-slate-300">
-            <p className="font-medium text-slate-200">Bạn đang thực hiện gửi yêu cầu phê duyệt cho hạng mục thi công:</p>
-            <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs text-amber-400">
+          <div className="space-y-3 text-sm text-slate-600">
+            <p className="font-medium text-slate-800">Bạn đang thực hiện gửi yêu cầu phê duyệt cho hạng mục thi công:</p>
+            <div className="bg-white p-3 rounded-lg border border-slate-200 font-mono text-xs text-amber-600">
               #{activeTask.code} - {activeTask.name}
             </div>
 
@@ -656,7 +656,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
               <select
                 value={customApproverId || ''}
                 onChange={(e) => setCustomApproverId(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 w-full text-xs text-slate-200 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
+                className="bg-white border border-slate-200 rounded-lg p-2.5 w-full text-xs text-slate-800 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
               >
                 <option value="">Chọn người phê duyệt...</option>
                 {employees.map((emp: any) => (
@@ -667,26 +667,26 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
               </select>
             </div>
             
-            <ul className="space-y-2 list-disc pl-4 text-xs text-slate-400">
-              <li>Trạng thái công việc sẽ tự động chuyển sang <strong className="text-amber-400">Chờ duyệt</strong>.</li>
-              <li>Tiến độ hoàn thành dự kiến tự động đặt là <strong className="text-indigo-400">90%</strong>.</li>
-              <li>Người chịu trách nhiệm phê duyệt chính: <strong className="text-white">{employees.find(e => e.id === customApproverId)?.name || assigner?.name || 'Người giao việc'}</strong>.</li>
+            <ul className="space-y-2 list-disc pl-4 text-xs text-slate-500">
+              <li>Trạng thái công việc sẽ tự động chuyển sang <strong className="text-amber-600">Chờ duyệt</strong>.</li>
+              <li>Tiến độ hoàn thành dự kiến tự động đặt là <strong className="text-[#0d47c9]">90%</strong>.</li>
+              <li>Người chịu trách nhiệm phê duyệt chính: <strong className="text-slate-900">{employees.find(e => e.id === customApproverId)?.name || assigner?.name || 'Người giao việc'}</strong>.</li>
               <li>Nhật ký thi công và Bình luận dự án sẽ tự động thông báo khẩn đến các cấp chỉ huy.</li>
             </ul>
             
-            <p className="text-[11px] text-rose-400 italic font-semibold">
+            <p className="text-[11px] text-rose-600 italic font-semibold">
               * Lưu ý: Khi đã gửi duyệt, bạn sẽ không thể chỉnh sửa thông tin cho tới khi có kết quả duyệt từ cấp trên.
             </p>
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-800/60">
+          <div className="flex justify-end gap-2.5 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={() => {
                 setActiveConnectedTool(null);
                 setConnectedTaskId(null);
               }}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-755 text-slate-300 font-bold rounded-xl cursor-pointer transition text-xs border-none"
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-755 text-slate-600 font-bold rounded-xl cursor-pointer transition text-xs border-none"
             >
               Hủy bỏ
             </button>
@@ -714,7 +714,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
   if (!selectedProject) {
     return (
       <div
-        className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-[150] animate-fadeIn select-text text-slate-200"
+        className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-[150] animate-fadeIn select-text text-slate-800"
         onClick={(e) => {
           e.stopPropagation();
           setActiveConnectedTool(null);
@@ -722,14 +722,14 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
         }}
       >
         <div
-          className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl"
+          className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2.5 text-amber-500 mb-3">
             <AlertCircle className="w-5 h-5" />
-            <h3 className="font-extrabold text-[14px] text-white">Không tìm thấy Dự án</h3>
+            <h3 className="font-extrabold text-[14px] text-slate-900">Không tìm thấy Dự án</h3>
           </div>
-          <p className="text-[12px] text-slate-300 mb-4 leading-relaxed">
+          <p className="text-[12px] text-slate-600 mb-4 leading-relaxed">
             Không thể mở Công cụ liên thông vì dự án liên kết của công việc này không tồn tại hoặc đã bị xóa khỏi hệ thống.
           </p>
           <div className="flex justify-end">
@@ -738,7 +738,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 setActiveConnectedTool(null);
                 setConnectedTaskId(null);
               }}
-              className="bg-slate-800 hover:bg-slate-755 text-white px-4 py-2 rounded-xl cursor-pointer transition-colors font-bold text-[12px]"
+              className="bg-slate-100 hover:bg-slate-755 text-slate-900 px-4 py-2 rounded-xl cursor-pointer transition-colors font-bold text-[12px]"
             >
               Đóng
             </button>
@@ -750,7 +750,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
 
   return (
     <div
-      className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex z-[150] p-4 overflow-y-auto animate-fadeIn select-text text-slate-200"
+      className="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex z-[150] p-4 overflow-y-auto animate-fadeIn select-text text-slate-800"
       id="connected-tools-modal"
       onClick={(e) => {
         e.stopPropagation();
@@ -759,21 +759,21 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
       }}
     >
       <div
-        className={`bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl p-6 shadow-2xl flex flex-col m-auto ${
+        className={`bg-white border border-slate-200 rounded-2xl w-full max-w-4xl p-6 shadow-2xl flex flex-col m-auto ${
           activeConnectedTool === 'material' ? 'h-[100vh]' : 'max-h-[96vh]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         
         {/* Modal Header */}
-        <div className="flex justify-between items-center pb-4 border-b border-slate-800 shrink-0">
+        <div className="flex justify-between items-center pb-4 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3">
             <div className={`p-2.5 rounded-xl ${
-              (activeConnectedTool as any) === 'approval' ? 'bg-sky-500/10 text-sky-400' :
-              activeConnectedTool === 'cost' ? 'bg-emerald-500/10 text-emerald-400' :
-              activeConnectedTool === 'material' ? 'bg-amber-500/10 text-amber-400' :
-              activeConnectedTool === 'quotation' ? 'bg-indigo-500/10 text-indigo-400' :
-              'bg-rose-500/10 text-rose-400'
+              (activeConnectedTool as any) === 'approval' ? 'bg-sky-50 text-sky-600' :
+              activeConnectedTool === 'cost' ? 'bg-emerald-50 text-emerald-600' :
+              activeConnectedTool === 'material' ? 'bg-amber-50 text-amber-600' :
+              activeConnectedTool === 'quotation' ? 'bg-[#e8efff] text-[#0d47c9]' :
+              'bg-rose-50 text-rose-600'
             }`}>
               {(activeConnectedTool as any) === 'approval' && <Shield className="w-5 h-5" />}
               {activeConnectedTool === 'cost' && <DollarSign className="w-5 h-5" />}
@@ -784,7 +784,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
               {activeConnectedTool === 'liquidation' && <Award className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="font-extrabold text-[15px] text-white">
+              <h3 className="font-extrabold text-[15px] text-slate-900">
                 {(activeConnectedTool as any) === 'approval' && 'YÊU CẦU PHÊ DUYỆT'}
                 {activeConnectedTool === 'cost' && 'ĐỀ XUẤT CHI PHÍ THI CÔNG'}
                 {activeConnectedTool === 'material' && 'ĐỀ XUẤT CUNG ỨNG VẬT TƯ'}
@@ -793,8 +793,8 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 {activeConnectedTool === 'acceptance' && 'BIÊN BẢN NGHIỆM THU TIẾN ĐỘ'}
                 {activeConnectedTool === 'liquidation' && 'BIÊN BẢN THANH LÝ QUYẾT TOÁN'}
               </h3>
-              <p className="text-[10px] text-slate-400 font-medium mt-0.5">
-                Mã dự án: <span className="font-bold text-indigo-400">{selectedProject.code}</span> • Tên dự án: <span className="font-bold text-white">{selectedProject.name}</span>
+              <p className="text-[10px] text-slate-500 font-medium mt-0.5">
+                Mã dự án: <span className="font-bold text-[#0d47c9]">{selectedProject.code}</span> • Tên dự án: <span className="font-bold text-slate-900">{selectedProject.name}</span>
               </p>
             </div>
           </div>
@@ -807,7 +807,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
               setCtCostLogs([]);
               setCtMaterialLogs([]);
             }}
-            className="p-1.5 bg-slate-800 hover:bg-slate-755 text-slate-400 hover:text-white rounded-lg cursor-pointer transition-colors"
+            className="p-1.5 bg-slate-100 hover:bg-slate-755 text-slate-500 hover:text-slate-900 rounded-lg cursor-pointer transition-colors"
             title="Đóng cửa sổ"
           >
             <X className="w-5 h-5" />
@@ -824,23 +824,23 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
           {(activeConnectedTool as any) === 'approval' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-3 bg-slate-950/40 p-4 border border-slate-800/80 rounded-xl">
-                  <h4 className="font-extrabold text-white text-[12px] border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                <div className="space-y-3 bg-slate-50 p-4 border border-slate-200 rounded-xl">
+                  <h4 className="font-extrabold text-slate-900 text-[12px] border-b border-slate-200 pb-1.5 flex items-center justify-between">
                     <span>Thông tin ý kiến phê duyệt</span>
-                    <span className="text-[10px] text-emerald-400 font-mono">Đang soạn thảo</span>
+                    <span className="text-[10px] text-emerald-600 font-mono">Đang soạn thảo</span>
                   </h4>
                   <div className="space-y-3">
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Mục đích/Nội dung trình ký:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Mục đích/Nội dung trình ký:</label>
                       <input 
                         type="text" 
                         value={ctApprovalSubject} 
                         onChange={(e) => setCtApprovalSubject(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-white outline-none focus:border-indigo-500 font-semibold"
+                        className="w-full bg-white border border-slate-200 rounded p-2 text-slate-900 outline-none focus:border-[#0d47c9] font-semibold"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Cấp bậc phê duyệt:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Cấp bậc phê duyệt:</label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -851,8 +851,8 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                           }}
                           className={`py-1.5 rounded font-black text-center border cursor-pointer text-[10px] ${
                             ctApprovalType === '1-level' 
-                              ? 'bg-sky-500/10 border-sky-400 text-sky-400' 
-                              : 'bg-slate-900 border-slate-800 text-slate-400'
+                              ? 'bg-sky-50 border-sky-400 text-sky-600' 
+                              : 'bg-white border-slate-200 text-slate-500'
                           }`}
                         >
                           Duyệt 1 Cấp (Nhanh)
@@ -866,8 +866,8 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                           }}
                           className={`py-1.5 rounded font-black text-center border cursor-pointer text-[10px] ${
                             ctApprovalType === 'multi-level' 
-                              ? 'bg-indigo-500/10 border-indigo-400 text-indigo-400' 
-                              : 'bg-slate-900 border-slate-800 text-slate-400'
+                              ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' 
+                              : 'bg-white border-slate-200 text-slate-500'
                           }`}
                         >
                           Duyệt Nhiều Cấp (Liên phòng)
@@ -888,7 +888,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             setCtApprovalLogs([]);
                             setCtApprovalCurrentStepIdx(0);
                           }}
-                          className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 w-full text-xs text-slate-200 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
+                          className="bg-white border border-slate-200 rounded-lg p-2.5 w-full text-xs text-slate-800 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
                         >
                           <option value="">Chọn người duyệt...</option>
                           {employees.map((emp: any) => (
@@ -900,11 +900,11 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <label className="text-[10px] text-slate-400 block font-bold">Thứ tự các phòng ban duyệt:</label>
+                        <label className="text-[10px] text-slate-500 block font-bold">Thứ tự các phòng ban duyệt:</label>
                         <div className="space-y-2">
                           {ctApprovalSteps.map((step, idx) => (
-                            <div key={step.id} className="flex gap-2 items-center bg-slate-900 duration-150 p-2 border border-slate-800 rounded-lg">
-                              <span className="font-mono text-indigo-400 font-extrabold w-4">{idx + 1}.</span>
+                            <div key={step.id} className="flex gap-2 items-center bg-white duration-150 p-2 border border-slate-200 rounded-lg">
+                              <span className="font-mono text-[#0d47c9] font-extrabold w-4">{idx + 1}.</span>
                               <div className="flex-1 space-y-1">
                                 <input 
                                   type="text" 
@@ -914,7 +914,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                     next[idx].levelName = e.target.value;
                                     setCtApprovalSteps(next);
                                   }}
-                                  className="bg-transparent text-white font-bold border-b border-transparent hover:border-slate-800 focus:border-indigo-500 text-[10px] outline-none w-full"
+                                  className="bg-transparent text-slate-900 font-bold border-b border-transparent hover:border-slate-300 focus:border-[#0d47c9] text-[10px] outline-none w-full"
                                 />
                                 <select
                                   value={step.approverId}
@@ -925,7 +925,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                     setCtApprovalLogs([]);
                                     setCtApprovalCurrentStepIdx(0);
                                   }}
-                                  className="bg-slate-950 border border-slate-800 rounded-lg p-1.5 w-full text-[10px] text-slate-200 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
+                                  className="bg-white border border-slate-200 rounded-lg p-1.5 w-full text-[10px] text-slate-800 focus:outline-none focus:border-emerald-500 font-sans cursor-pointer"
                                 >
                                   <option value="">Chọn người duyệt...</option>
                                   {employees.map((emp: any) => (
@@ -943,7 +943,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                   setCtApprovalLogs([]);
                                   setCtApprovalCurrentStepIdx(0);
                                 }}
-                                className="p-1 text-slate-500 hover:text-red-400 transition-colors cursor-pointer"
+                                className="p-1 text-slate-500 hover:text-red-700 transition-colors cursor-pointer"
                                 title="Xóa cấp"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -964,7 +964,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             setCtApprovalLogs([]);
                             setCtApprovalCurrentStepIdx(0);
                           }}
-                          className="text-[9.5px] bg-slate-900 hover:bg-slate-800 text-indigo-400 hover:text-indigo-300 font-bold px-2 py-1 rounded border border-dashed border-slate-850 w-full transition-colors"
+                          className="text-[9.5px] bg-white hover:bg-slate-100 text-[#0d47c9] hover:text-[#0a3aa8] font-bold px-2 py-1 rounded border border-dashed border-slate-200 w-full transition-colors"
                         >
                           + Thêm cấp duyệt mới
                         </button>
@@ -1016,21 +1016,21 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 </div>
 
                 {/* Simulation Console Screen */}
-                <div className="space-y-3 bg-slate-950/80 p-4 border border-slate-800 rounded-xl relative flex flex-col justify-between">
+                <div className="space-y-3 bg-slate-50 p-4 border border-slate-200 rounded-xl relative flex flex-col justify-between">
                   <div className="space-y-3">
-                    <h4 className="font-extrabold text-white text-[12px] border-b border-slate-800 pb-1.5 flex items-center gap-2">
+                    <h4 className="font-extrabold text-slate-900 text-[12px] border-b border-slate-200 pb-1.5 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
                       <span>Hệ thống Kiểm thử liên thông & Giả lập duyệt số</span>
                     </h4>
 
-                    <div className="bg-slate-900 border border-slate-800 max-h-48 overflow-y-auto p-3 rounded-lg font-mono text-[9.5px] space-y-1.5 text-slate-300 shadow-inner">
+                    <div className="bg-white border border-slate-200 max-h-48 overflow-y-auto p-3 rounded-lg font-mono text-[9.5px] space-y-1.5 text-slate-600 shadow-inner">
                       {ctApprovalLogs.length === 0 ? (
                         <div className="py-8 text-center text-slate-500 italic">
                           Hệ thống đang rảnh. Hãy cấu hình bên trái rồi bấm nút "Gửi trình duyệt liên thông" để kích hoạt giả lập kiểm thử.
                         </div>
                       ) : (
                         ctApprovalLogs.map((log, i) => (
-                          <div key={i} className={`pb-1 ${log.includes('🔔') || log.includes('Success') ? 'text-emerald-400' : log.includes('Notification') ? 'text-cyan-400' : 'text-slate-355 bg-transparent'}`}>
+                          <div key={i} className={`pb-1 ${log.includes('🔔') || log.includes('Success') ? 'text-emerald-600' : log.includes('Notification') ? 'text-cyan-600' : 'text-slate-355 bg-transparent'}`}>
                             {log}
                           </div>
                         ))
@@ -1038,22 +1038,22 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                     </div>
 
                     {ctApprovalLogs.length > 0 && (
-                      <div className="bg-slate-900/65 border border-slate-850 p-3 rounded-lg space-y-2.5">
+                      <div className="bg-slate-50 border border-slate-200 p-3 rounded-lg space-y-2.5">
                         {(() => {
                           const currentStep = ctApprovalSteps[ctApprovalCurrentStepIdx];
-                          if (!currentStep) return <span className="text-emerald-400 font-extrabold block text-center py-2">🏆 QUY TRÌNH DUYỆT THÀNH CÔNG HOÀN TOÀN! Toàn bộ các cấp biên bản đã được rà soát ký số vĩnh viễn.</span>;
+                          if (!currentStep) return <span className="text-emerald-600 font-extrabold block text-center py-2">🏆 QUY TRÌNH DUYỆT THÀNH CÔNG HOÀN TOÀN! Toàn bộ các cấp biên bản đã được rà soát ký số vĩnh viễn.</span>;
                           const currentEmp = employees.find(e => e.id === currentStep.approverId);
                           
                           return (
                             <>
                               <div className="flex items-center justify-between text-[10px]">
-                                <span className="text-slate-400">Đang chờ phê duyệt từ:</span> 
-                                <strong className="text-white bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">{currentStep.levelName}</strong>
+                                <span className="text-slate-500">Đang chờ phê duyệt từ:</span> 
+                                <strong className="text-slate-900 bg-[#e8efff] px-2 py-0.5 rounded border border-[#bcd0ff]">{currentStep.levelName}</strong>
                               </div>
-                              <div className="flex justify-between items-center bg-slate-950 p-2.5 rounded-md border border-slate-850">
+                              <div className="flex justify-between items-center bg-white p-2.5 rounded-md border border-slate-200">
                                 <div className="text-[10px]">
-                                  <span className="text-slate-400 block text-[9px]">Họ tên người duyệt:</span>
-                                  <strong className="text-white text-[11px] block">{currentEmp?.name}</strong>
+                                  <span className="text-slate-500 block text-[9px]">Họ tên người duyệt:</span>
+                                  <strong className="text-slate-900 text-[11px] block">{currentEmp?.name}</strong>
                                   <span className="text-slate-500 text-[8.5px] block">Vai trò: {currentEmp?.role === 'director' ? 'Giám đốc ban điều hành' : 'Điều phối viên/PM'}</span>
                                 </div>
                                 <div className="flex gap-2">
@@ -1113,7 +1113,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                       
                                       setCtApprovalLogs([...ctApprovalLogs, logLine, alertLine]);
                                     }}
-                                    className="bg-red-950/40 hover:bg-red-900/60 border border-red-900/40 text-red-400 font-bold text-[10px] px-3 py-1.5 rounded cursor-pointer transition-colors"
+                                    className="bg-red-50 hover:bg-red-900/60 border border-red-900/40 text-red-600 font-bold text-[10px] px-3 py-1.5 rounded cursor-pointer transition-colors"
                                   >
                                     Bác bỏ / Từ chối
                                   </button>
@@ -1136,70 +1136,70 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
 
             return (
               <div className="space-y-4">
-                <div className="bg-slate-950/40 p-5 border border-slate-800 rounded-xl space-y-4">
+                <div className="bg-slate-50 p-5 border border-slate-200 rounded-xl space-y-4">
                   
                   {/* Grid for basic info fields */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Mã Đề Xuất (Tự Sinh):</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Mã Đề Xuất (Tự Sinh):</label>
                       <input 
                         type="text" 
                         value={ctCostProposalId} 
                         disabled 
-                        className="w-full bg-slate-950 border border-slate-800 text-amber-400 font-mono font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
+                        className="w-full bg-white border border-slate-200 text-amber-600 font-mono font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Người Đề Xuất:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Người Đề Xuất:</label>
                       <input 
                         type="text" 
                         value={currentUser?.name || 'Trương Hữu Long'} 
                         disabled 
-                        className="w-full bg-slate-950 border border-slate-800 text-slate-300 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
+                        className="w-full bg-white border border-slate-200 text-slate-600 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Ngày đề xuất:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Ngày đề xuất:</label>
                       <input 
                         type="date" 
                         value={ctCostProposalDate} 
                         onChange={(e) => setCtCostProposalDate(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 text-emerald-400 font-mono font-bold rounded-lg p-2 text-[11px] outline-none focus:border-emerald-500"
+                        className="w-full bg-white border border-slate-200 text-emerald-600 font-mono font-bold rounded-lg p-2 text-[11px] outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div className="md:col-span-2">
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Tên Dự Án:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Tên Dự Án:</label>
                       <input 
                         type="text" 
                         value={selectedProject.name} 
                         disabled 
-                        className="w-full bg-slate-950 border border-slate-800 text-slate-500 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
+                        className="w-full bg-white border border-slate-200 text-slate-500 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Tên Công Việc Con:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Tên Công Việc Con:</label>
                       <input 
                         type="text" 
                         value={activeTask?.name || 'Chi phí phát sinh công trình'} 
                         disabled 
-                        className="w-full bg-slate-950 border border-slate-800 text-slate-500 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
+                        className="w-full bg-white border border-slate-200 text-slate-500 font-bold rounded-lg p-2 cursor-not-allowed select-none text-[11px]"
                       />
                     </div>
                   </div>
 
                   {/* Bảng hạng mục chi tiêu */}
                   <div className="space-y-3">
-                    <div className="flex justify-between items-center border-b border-slate-800 pb-1.5">
-                      <h4 className="font-extrabold text-white text-[11px] uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
+                      <h4 className="font-extrabold text-slate-900 text-[11px] uppercase tracking-wider text-emerald-600 flex items-center gap-1.5">
                         📊 Bảng hạng mục chi tiêu mua sắm lẻ
                       </h4>
-                      <span className="text-[10px] text-slate-400">Cho phép thêm, sửa, xóa nhiều dòng</span>
+                      <span className="text-[10px] text-slate-500">Cho phép thêm, sửa, xóa nhiều dòng</span>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-slate-800 text-slate-400 text-[9.5px] uppercase font-black tracking-wider">
+                          <tr className="border-b border-slate-200 text-slate-500 text-[9.5px] uppercase font-black tracking-wider">
                             <th className="p-2 w-10 text-center">STT</th>
                             <th className="p-2">Hạng mục chi tiêu</th>
                             <th className="p-2 w-44">Số tiền đề xuất (đ)</th>
@@ -1209,8 +1209,8 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                         </thead>
                         <tbody>
                           {ctExpenseRows.map((row, idx) => (
-                            <tr key={row.id} className="border-b border-slate-850 hover:bg-slate-900/40">
-                              <td className="p-2 font-mono text-slate-400 text-center">{idx + 1}</td>
+                            <tr key={row.id} className="border-b border-slate-200 hover:bg-slate-50">
+                              <td className="p-2 font-mono text-slate-500 text-center">{idx + 1}</td>
                               <td className="p-1">
                                 <input 
                                   type="text" 
@@ -1220,7 +1220,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                     next[idx].item = e.target.value;
                                     setCtExpenseRows(next);
                                   }}
-                                  className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white outline-none text-[10.5px] focus:border-emerald-500"
+                                  className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none text-[10.5px] focus:border-emerald-500"
                                   placeholder="Nhập hạng mục chi tiêu..."
                                 />
                               </td>
@@ -1233,7 +1233,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                     next[idx].amount = Number(e.target.value);
                                     setCtExpenseRows(next);
                                   }}
-                                  className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white outline-none text-[10.5px] text-right font-mono text-emerald-400 focus:border-emerald-500"
+                                  className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none text-[10.5px] text-right font-mono text-emerald-600 focus:border-emerald-500"
                                 />
                               </td>
                               <td className="p-1">
@@ -1245,7 +1245,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                     next[idx].note = e.target.value;
                                     setCtExpenseRows(next);
                                   }}
-                                  className="w-full bg-slate-950 border border-slate-800 rounded p-1.5 text-white outline-none text-[10.5px] focus:border-emerald-500"
+                                  className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none text-[10.5px] focus:border-emerald-500"
                                   placeholder="Nhập ghi chú chi tiết..."
                                 />
                               </td>
@@ -1255,7 +1255,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                   onClick={() => {
                                     setCtExpenseRows(ctExpenseRows.filter((r: any) => r.id !== row.id));
                                   }}
-                                  className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded transition-colors cursor-pointer"
+                                  className="p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1280,14 +1280,14 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                           const newRow = { id: `row_${Date.now()}`, item: '', amount: 500000, recipientId: 'emp_3', note: '' };
                           setCtExpenseRows([...ctExpenseRows, newRow]);
                         }}
-                        className="bg-slate-900 border border-dashed border-slate-750 text-indigo-400 font-extrabold hover:bg-slate-850 px-4 py-2 rounded-lg text-[10px] cursor-pointer transition-colors"
+                        className="bg-white border border-dashed border-slate-300 text-[#0d47c9] font-extrabold hover:bg-slate-100 px-4 py-2 rounded-lg text-[10px] cursor-pointer transition-colors"
                       >
                         + Thêm dòng chi mới
                       </button>
                       
-                      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 rounded-xl text-right shadow-lg shadow-emerald-950/15 border border-emerald-500/20">
+                      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2.5 rounded-xl text-right shadow-lg shadow-emerald-600/10 border border-emerald-200">
                         <span className="text-[10px] text-emerald-100/90 block font-bold uppercase tracking-wider">Tổng số tiền đề xuất:</span>
-                        <strong className="text-white text-base font-black font-mono tracking-wide">
+                        <strong className="text-slate-900 text-base font-black font-mono tracking-wide">
                           {ctExpenseRows.reduce((sum, r) => sum + r.amount, 0).toLocaleString('vi-VN')} VNĐ
                         </strong>
                       </div>
@@ -1296,12 +1296,12 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
 
                   {/* Diễn giải field */}
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-bold mb-1">Diễn giải:</label>
+                    <label className="text-[10px] text-slate-500 block font-bold mb-1">Diễn giải:</label>
                     <textarea 
                       value={ctCostDescription}
                       onChange={(e) => setCtCostDescription(e.target.value)}
                       rows={2}
-                      className="w-full bg-slate-950 border border-slate-800 text-slate-200 rounded-lg p-2.5 text-[11px] outline-none focus:border-emerald-500 resize-none"
+                      className="w-full bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 text-[11px] outline-none focus:border-emerald-500 resize-none"
                       placeholder="Nhập lý do, diễn giải mục đích đề xuất chi phí..."
                     />
                   </div>
@@ -1309,7 +1309,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   {/* Người xét duyệt & Người quyết toán */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Người xét duyệt (Nhóm quản trị): <span className="text-rose-400">*</span></label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Người xét duyệt (Nhóm quản trị): <span className="text-rose-600">*</span></label>
                       <SearchableEmployeeSelect
                         value={ctCostApproverId}
                         onChange={(val) => setCtCostApproverId(val)}
@@ -1318,7 +1318,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Người quyết toán (Nhóm quản trị): <span className="text-rose-400">*</span></label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Người quyết toán (Nhóm quản trị): <span className="text-rose-600">*</span></label>
                       <SearchableEmployeeSelect
                         value={ctCostSettlerId}
                         onChange={(val) => setCtCostSettlerId(val)}
@@ -1329,7 +1329,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   </div>
 
                   {/* Submission flow area */}
-                  <div className="border-t border-slate-800 pt-4 flex justify-center">
+                  <div className="border-t border-slate-200 pt-4 flex justify-center">
                     <div className="max-w-md w-full space-y-2 text-center">
                       <button
                         type="button"
@@ -1456,15 +1456,15 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
           {/* 3. ĐỀ XUẤT VẬT TƯ */}
           {activeConnectedTool === 'material' && (
             <div className="space-y-4">
-              <div className="bg-slate-950/40 p-4 border border-slate-800 rounded-xl space-y-4">
+              <div className="bg-slate-50 p-4 border border-slate-200 rounded-xl space-y-4">
 
                 {/* Header */}
-                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-                  <h4 className="font-extrabold text-white text-[12px] flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-amber-400" />
+                <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                  <h4 className="font-extrabold text-slate-900 text-[12px] flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-amber-600" />
                     ĐỀ XUẤT VẬT TƯ
                   </h4>
-                  <span className="text-[10px] text-slate-400">Gửi tới bảng Điều phối vật tư của Kho</span>
+                  <span className="text-[10px] text-slate-500">Gửi tới bảng Điều phối vật tư của Kho</span>
                 </div>
 
                 {/* Toolbar: Excel + Thêm dòng */}
@@ -1553,7 +1553,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                       };
                       setCtMaterialRows([...ctMaterialRows, newRow]);
                     }}
-                    className="bg-slate-900 border border-dashed border-slate-700 text-amber-400 font-extrabold hover:bg-slate-850 px-3.5 py-1.5 rounded-lg text-[10px] cursor-pointer transition-all"
+                    className="bg-white border border-dashed border-slate-300 text-amber-600 font-extrabold hover:bg-slate-100 px-3.5 py-1.5 rounded-lg text-[10px] cursor-pointer transition-all"
                   >
                     + Thêm dòng vật tư mới
                   </button>
@@ -1563,7 +1563,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 text-[9.5px]">
+                      <tr className="border-b border-slate-200 text-slate-500 text-[9.5px]">
                         <th className="p-2 w-8">STT</th>
                         <th className="p-2 min-w-[220px]">Tên sản phẩm</th>
                         <th className="p-2 w-24">Số lượng</th>
@@ -1575,7 +1575,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                     </thead>
                     <tbody>
                       {ctMaterialRows.map((row, idx) => (
-                        <tr key={row.id} className="border-b border-slate-850 hover:bg-slate-900/40">
+                        <tr key={row.id} className="border-b border-slate-200 hover:bg-slate-50">
                           <td className="p-2 font-mono text-slate-500 text-center">{idx + 1}</td>
 
                           {/* Tên sản phẩm — autocomplete Danh mục MUA */}
@@ -1605,7 +1605,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                   }
                                   setCtMaterialRows(next);
                                 }}
-                                className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-white outline-none text-[10.5px] font-semibold"
+                                className="w-full bg-white border border-slate-200 rounded p-1 text-slate-900 outline-none text-[10.5px] font-semibold"
                                 placeholder="Nhập tên sản phẩm hoặc chọn từ Danh mục MUA..."
                               />
                             </div>
@@ -1622,7 +1622,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                 next[idx].qty = Number(e.target.value);
                                 setCtMaterialRows(next);
                               }}
-                              className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-white outline-none text-[10.5px] text-right font-mono text-yellow-400"
+                              className="w-full bg-white border border-slate-200 rounded p-1 text-slate-900 outline-none text-[10.5px] text-right font-mono text-yellow-600"
                             />
                           </td>
 
@@ -1636,7 +1636,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                 next[idx].unit = e.target.value;
                                 setCtMaterialRows(next);
                               }}
-                              className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-white outline-none text-[10.5px]"
+                              className="w-full bg-white border border-slate-200 rounded p-1 text-slate-900 outline-none text-[10.5px]"
                               placeholder="Bộ/Cái/Tấm..."
                             />
                           </td>
@@ -1651,7 +1651,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                 next[idx].spec = e.target.value;
                                 setCtMaterialRows(next);
                               }}
-                              className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-white outline-none text-[10.5px]"
+                              className="w-full bg-white border border-slate-200 rounded p-1 text-slate-900 outline-none text-[10.5px]"
                               placeholder="Quy cách..."
                             />
                           </td>
@@ -1666,7 +1666,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                                 next[idx].note = e.target.value;
                                 setCtMaterialRows(next);
                               }}
-                              className="w-full bg-slate-950 border border-slate-800 rounded p-1 text-white outline-none text-[10.5px]"
+                              className="w-full bg-white border border-slate-200 rounded p-1 text-slate-900 outline-none text-[10.5px]"
                               placeholder="Ghi chú..."
                             />
                           </td>
@@ -1678,7 +1678,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                               onClick={() => {
                                 setCtMaterialRows(ctMaterialRows.filter((r: any) => r.id !== row.id));
                               }}
-                              className="p-1 text-slate-500 hover:text-red-400 cursor-pointer transition-colors"
+                              className="p-1 text-slate-500 hover:text-red-700 cursor-pointer transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1705,7 +1705,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
           {ctCatalogOpenIdx !== null && ctCatalogRect && createPortal(
             <div
               ref={ctCatalogDropdownRef}
-              className={`fixed z-[9999] ${ctCatalogOpenUp ? 'mb-1' : 'mt-1'} max-h-60 overflow-y-auto bg-slate-950 border border-slate-700 rounded-lg shadow-2xl divide-y divide-slate-900`}
+              className={`fixed z-[9999] ${ctCatalogOpenUp ? 'mb-1' : 'mt-1'} max-h-60 overflow-y-auto bg-white border border-slate-300 rounded-lg shadow-2xl divide-y divide-slate-900`}
               style={{
                 left: ctCatalogRect.left,
                 width: ctCatalogRect.width,
@@ -1719,10 +1719,10 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   key={p.ma_san_pham ?? p.id ?? String(p.tenSanPham)}
                   type="button"
                   onClick={() => selectCatalogItem(p)}
-                  className="w-full text-left p-2 hover:bg-slate-800/80 text-white text-[11px] font-medium transition-colors block"
+                  className="w-full text-left p-2 hover:bg-slate-100 text-slate-900 text-[11px] font-medium transition-colors block"
                 >
-                  <div className="font-bold text-amber-400">{p.tenSanPham}</div>
-                  <div className="text-slate-400 text-[9.5px]">
+                  <div className="font-bold text-amber-600">{p.tenSanPham}</div>
+                  <div className="text-slate-500 text-[9.5px]">
                     {p.ma_san_pham || p.maSanPham ? `Mã: ${p.ma_san_pham || p.maSanPham} · ` : ''}{p.donViTinh || ''} · {p.quyCach || ''}
                   </div>
                 </button>
@@ -1740,14 +1740,14 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
           {/* 4. LÀM BÁO GIÁ */}
           {activeConnectedTool === 'quotation' && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-950/40 border border-slate-800 rounded-xl space-y-4">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
                 <div className="flex gap-4 border-b border-slate-805 pb-3">
                   <div className="w-1/3">
-                    <label className="text-[10px] text-slate-400 block font-black mb-1">Chọn Lĩnh Vực / Module thầu:</label>
+                    <label className="text-[10px] text-slate-500 block font-black mb-1">Chọn Lĩnh Vực / Module thầu:</label>
                     <select 
                       value={ctQuoteSector}
                       onChange={(e) => setCtQuoteSector(e.target.value as any)}
-                      className="w-full bg-slate-900 border border-slate-800 text-white rounded p-1.5 focus:border-indigo-500 outline-none cursor-pointer font-bold"
+                      className="w-full bg-white border border-slate-200 text-slate-900 rounded p-1.5 focus:border-[#0d47c9] outline-none cursor-pointer font-bold"
                     >
                       <option value="furniture">Nội thất gỗ & Tủ kệ</option>
                       <option value="construction">Nội thất gỗ & Xây dựng thô</option>
@@ -1755,29 +1755,29 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                     </select>
                   </div>
                   <div className="w-2/3">
-                    <label className="text-[10px] text-slate-400 block font-bold mb-1">Thiết lập tiêu đề báo giá kinh tế:</label>
+                    <label className="text-[10px] text-slate-500 block font-bold mb-1">Thiết lập tiêu đề báo giá kinh tế:</label>
                     <input 
                       type="text" 
                       value={ctQuoteTitle} 
                       onChange={(e) => setCtQuoteTitle(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 font-bold text-white outline-none"
+                      className="w-full bg-white border border-slate-200 rounded p-1.5 font-bold text-slate-900 outline-none"
                     />
                   </div>
                 </div>
 
                 {ctQuoteSector === 'furniture' && (
-                  <div className="p-4 bg-indigo-950/15 border border-indigo-900/30 rounded-xl space-y-3.5" id="sector_furn_link_card">
+                  <div className="p-4 bg-[#e8efff] border border-[#bcd0ff] rounded-xl space-y-3.5" id="sector_furn_link_card">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-400 shrink-0">
+                      <div className="p-2.5 bg-[#e8efff] rounded-xl text-[#0d47c9] shrink-0">
                         <Calculator className="w-6 h-6 animate-pulse" />
                       </div>
                       <div>
-                        <strong className="text-white text-[12.5px] block">🚪 Phân hệ ước lượng định mức BÁO GIÁ NỘI THẤT GỖ</strong>
-                        <span className="text-slate-400 block text-[10px] mt-0.5 font-medium">Bảng đo tính tủ bếp gỗ công nghiệp, tủ áo MDF mộc xưởng An Cường chuyên sâu.</span>
+                        <strong className="text-slate-900 text-[12.5px] block">🚪 Phân hệ ước lượng định mức BÁO GIÁ NỘI THẤT GỖ</strong>
+                        <span className="text-slate-500 block text-[10px] mt-0.5 font-medium">Bảng đo tính tủ bếp gỗ công nghiệp, tủ áo MDF mộc xưởng An Cường chuyên sâu.</span>
                       </div>
                     </div>
-                    <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-850 space-y-2 shadow-inner leading-relaxed">
-                      <p className="text-slate-300 text-[10.5px]">
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 shadow-inner leading-relaxed">
+                      <p className="text-slate-600 text-[10.5px]">
                         Hệ thống đã nhận diện dự án mộc phân hệ <strong>Nội thất gỗ</strong>. Sau khi lập xong báo giá bên Bộ máy Estimator, kết quả file nghiệm thu thầu sẽ tự động kết nối lưu trữ ngược về hồ sơ tài liệu của dự án này:
                       </p>
                       <div className="pt-1.5 flex gap-2">
@@ -1794,7 +1794,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             window.dispatchEvent(switchEvent);
                             setActiveConnectedTool(null);
                           }}
-                          className="bg-indigo-650 hover:bg-indigo-550 text-white font-extrabold text-[10.5px] px-5 py-2 rounded-xl cursor-pointer transition-all hover:scale-[1.01]"
+                          className="bg-indigo-650 hover:bg-indigo-550 text-slate-900 font-extrabold text-[10.5px] px-5 py-2 rounded-xl cursor-pointer transition-all hover:scale-[1.01]"
                         >
                           🚀 Liên kết sang Model BÁO GIÁ NỘI THẤT ngay
                         </button>
@@ -1804,18 +1804,18 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 )}
 
                 {ctQuoteSector === 'construction' && (
-                  <div className="p-4 bg-amber-950/15 border border-amber-900/30 rounded-xl space-y-3.5" id="sector_const_link_card">
+                  <div className="p-4 bg-amber-50 border border-amber-900/30 rounded-xl space-y-3.5" id="sector_const_link_card">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-amber-500/10 rounded-xl text-amber-400 shrink-0">
+                      <div className="p-2.5 bg-amber-50 rounded-xl text-amber-600 shrink-0">
                         <Sliders className="w-6 h-6 animate-pulse" />
                       </div>
                       <div>
-                        <strong className="text-white text-[12.5px] block">🏗️ Phân hệ dự toán định mức BÁO GIÁ XÂY DỰNG THÔ</strong>
-                        <span className="text-slate-400 block text-[10px] mt-0.5 font-medium">Đo tính diện tích sàn, dầm cột móng băng và bóc xi măng cát đá thép hình sỉ lẻ.</span>
+                        <strong className="text-slate-900 text-[12.5px] block">🏗️ Phân hệ dự toán định mức BÁO GIÁ XÂY DỰNG THÔ</strong>
+                        <span className="text-slate-500 block text-[10px] mt-0.5 font-medium">Đo tính diện tích sàn, dầm cột móng băng và bóc xi măng cát đá thép hình sỉ lẻ.</span>
                       </div>
                     </div>
-                    <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-850 space-y-2 shadow-inner leading-relaxed">
-                      <p className="text-slate-300 text-[10.5px]">
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 shadow-inner leading-relaxed">
+                      <p className="text-slate-600 text-[10.5px]">
                         Hệ thống đã nhận diện dự án phân hệ <strong>Xây dựng hoàn thiện</strong>. Phiếu ước lượng thầu thô xây móng sẽ được trích xuất kỹ thuật và trả về đồng bộ danh sách hợp đồng dự án của bạn ngay sau khi lưu trữ:
                       </p>
                       <div className="pt-1.5 flex gap-2">
@@ -1842,18 +1842,18 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                 )}
 
                 {ctQuoteSector === 'mechanical' && (
-                  <div className="p-4 bg-pink-950/15 border border-pink-900/30 rounded-xl space-y-3.5" id="sector_mech_link_card">
+                  <div className="p-4 bg-pink-50 border border-pink-900/30 rounded-xl space-y-3.5" id="sector_mech_link_card">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-pink-500/10 rounded-xl text-pink-400 shrink-0">
+                      <div className="p-2.5 bg-pink-50 rounded-xl text-pink-600 shrink-0">
                         <Shield className="w-6 h-6 animate-pulse" />
                       </div>
                       <div>
-                        <strong className="text-white text-[12.5px] block">⚙️ Phân hệ định mức kỹ nghệ BÁO GIÁ CƠ KHÍ & CNC</strong>
-                        <span className="text-slate-400 block text-[10px] mt-0.5 font-medium">Lập kế hoạch khối lượng thép hộp mạ kẽm, cổng rèm sắt mỹ rèn CNC uốn nghệ thuật.</span>
+                        <strong className="text-slate-900 text-[12.5px] block">⚙️ Phân hệ định mức kỹ nghệ BÁO GIÁ CƠ KHÍ & CNC</strong>
+                        <span className="text-slate-500 block text-[10px] mt-0.5 font-medium">Lập kế hoạch khối lượng thép hộp mạ kẽm, cổng rèm sắt mỹ rèn CNC uốn nghệ thuật.</span>
                       </div>
                     </div>
-                    <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-850 space-y-2 shadow-inner leading-relaxed">
-                      <p className="text-slate-300 text-[10.5px]">
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 shadow-inner leading-relaxed">
+                      <p className="text-slate-600 text-[10.5px]">
                         Hệ thống đã nhận diện dự án phân hệ <strong>Cơ khí kết cấu mộc xưởng</strong>. Toàn bộ bảng bóc sắt hộp ống và tiền sơn tĩnh điện kẽm nhúng ép nóng sẽ được lưu trữ đồng bộ thẳng vào tài liệu thầu dự án:
                       </p>
                       <div className="pt-1.5 flex gap-2">
@@ -1888,9 +1888,9 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
             <div className="space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Controls & Editor Area (Left 5 cols) */}
-                <div className="lg:col-span-5 p-4 bg-slate-950/40 border border-slate-800 rounded-xl space-y-4">
-                  <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-                    <h4 className="font-extrabold text-white text-[12px] flex items-center gap-1.5">
+                <div className="lg:col-span-5 p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
+                  <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                    <h4 className="font-extrabold text-slate-900 text-[12px] flex items-center gap-1.5">
                       {activeConnectedTool === 'contract' && '📝 Thiết lập & Biên tập Hợp đồng'}
                       {activeConnectedTool === 'acceptance' && '✅ Nghiệm thu khối lượng'}
                       {activeConnectedTool === 'liquidation' && '🤝 Biên bản Thanh lý Quyết toán'}
@@ -1914,7 +1914,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                           ctDocAcceptRate
                         );
                       }}
-                      className="bg-slate-900 border border-slate-800 text-white rounded px-2 py-0.5 text-[9.5px] cursor-pointer outline-none"
+                      className="bg-white border border-slate-200 text-slate-900 rounded px-2 py-0.5 text-[9.5px] cursor-pointer outline-none"
                     >
                       <option value="furniture">Lĩnh vực: Nội thất gỗ</option>
                       <option value="construction">Lĩnh vực: Xây dựng thô</option>
@@ -1923,9 +1923,9 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   </div>
 
                   {/* Link to Quotation Source & Templates Selection */}
-                  <div className="bg-slate-900/50 p-2.5 rounded-lg border border-slate-800/60 grid grid-cols-1 gap-2.0">
+                  <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 grid grid-cols-1 gap-2.0">
                     <div className="space-y-1">
-                      <label className="text-[9px] text-indigo-400 block font-bold uppercase tracking-wider">🔗 Liên kết dữ liệu Báo giá nguồn:</label>
+                      <label className="text-[9px] text-[#0d47c9] block font-bold uppercase tracking-wider">🔗 Liên kết dữ liệu Báo giá nguồn:</label>
                       <select
                         value={ctDocSelectedQuoteId}
                         onChange={(e) => {
@@ -1945,7 +1945,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             ctDocAcceptRate
                           );
                         }}
-                        className="w-full bg-slate-950 border border-slate-800 text-white rounded p-1.5 text-[10px] cursor-pointer outline-none font-medium text-ellipsis overflow-hidden"
+                        className="w-full bg-white border border-slate-200 text-slate-900 rounded p-1.5 text-[10px] cursor-pointer outline-none font-medium text-ellipsis overflow-hidden"
                       >
                         {ctQuoteRows && ctQuoteRows.length > 0 && (
                           <option value="draft">Báo giá nháp hiện thời ({ctQuoteRows.reduce((s, r) => s + r.qty * r.price, 0).toLocaleString('vi-VN')}đ)</option>
@@ -1958,7 +1958,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                     </div>
 
                     <div className="space-y-1 mt-1">
-                      <label className="text-[9px] text-indigo-400 block font-bold uppercase tracking-wider">📋 Mẫu cấu trúc văn bản thợ thầu:</label>
+                      <label className="text-[9px] text-[#0d47c9] block font-bold uppercase tracking-wider">📋 Mẫu cấu trúc văn bản thợ thầu:</label>
                       <select
                         value={ctDocTemplateId}
                         onChange={(e) => {
@@ -1978,7 +1978,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             ctDocAcceptRate
                           );
                         }}
-                        className="w-full bg-slate-950 border border-slate-800 text-white rounded p-1.5 text-[10px] cursor-pointer outline-none font-medium"
+                        className="w-full bg-white border border-slate-200 text-slate-900 rounded p-1.5 text-[10px] cursor-pointer outline-none font-medium"
                       >
                         <option value="mau_chuan">Mẫu Hoàng Long gỗ dán tiêu chuẩn (Đầy đủ)</option>
                         <option value="mau_rut_gon">Mẫu Biên nhận Tối giản rút gọn (Tiểu mục)</option>
@@ -1990,50 +1990,50 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[10px] text-slate-400 block font-bold mb-1">Đại diện Bên A (Chủ nhà):</label>
+                        <label className="text-[10px] text-slate-500 block font-bold mb-1">Đại diện Bên A (Chủ nhà):</label>
                         <input 
                           type="text" 
                           value={ctDocRepA}
                           onChange={(e) => {
                             setCtDocRepA(e.target.value);
                           }}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none focus:border-indigo-500 text-[10.5px]"
+                          className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none focus:border-[#0d47c9] text-[10.5px]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-400 block font-bold mb-1">Chức vụ Bên A:</label>
+                        <label className="text-[10px] text-slate-500 block font-bold mb-1">Chức vụ Bên A:</label>
                         <input 
                           type="text" 
                           value={ctDocPosA}
                           onChange={(e) => {
                             setCtDocPosA(e.target.value);
                           }}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none focus:border-indigo-500 text-[10.5px]"
+                          className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none focus:border-[#0d47c9] text-[10.5px]"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[10px] text-slate-400 block font-bold mb-1">Đại diện Bên B (Nhà thầu):</label>
+                        <label className="text-[10px] text-slate-500 block font-bold mb-1">Đại diện Bên B (Nhà thầu):</label>
                         <input 
                           type="text" 
                           value={ctDocRepB}
                           onChange={(e) => {
                             setCtDocRepB(e.target.value);
                           }}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none focus:border-indigo-500 text-[10.5px]"
+                          className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none focus:border-[#0d47c9] text-[10.5px]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-400 block font-bold mb-1">Chức vụ Bên B:</label>
+                        <label className="text-[10px] text-slate-500 block font-bold mb-1">Chức vụ Bên B:</label>
                         <input 
                           type="text" 
                           value={ctDocPosB}
                           onChange={(e) => {
                             setCtDocPosB(e.target.value);
                           }}
-                          className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none focus:border-indigo-500 text-[10.5px]"
+                          className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none focus:border-[#0d47c9] text-[10.5px]"
                         />
                       </div>
                     </div>
@@ -2041,31 +2041,31 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                     {activeConnectedTool === 'contract' && (
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] text-slate-400 block font-bold mb-1">Thời hạn bảo hành kỹ thuật:</label>
+                          <label className="text-[10px] text-slate-500 block font-bold mb-1">Thời hạn bảo hành kỹ thuật:</label>
                           <input 
                             type="text" 
                             value={ctDocWarranty}
                             onChange={(e) => {
                               setCtDocWarranty(e.target.value);
                             }}
-                            className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none font-semibold text-[10.5px]"
+                            className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none font-semibold text-[10.5px]"
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] text-slate-400 block font-bold mb-1 col-span-1">Hạn thi bàn giao thầu:</label>
+                          <label className="text-[10px] text-slate-500 block font-bold mb-1 col-span-1">Hạn thi bàn giao thầu:</label>
                           <input 
                             type="text" 
                             value={selectedProject.endDate || 'Chưa cập nhật'} 
                             disabled
-                            className="w-full bg-slate-950 border border-slate-800 text-slate-500 rounded p-1.5 text-[10.5px] cursor-not-allowed font-medium"
+                            className="w-full bg-white border border-slate-200 text-slate-500 rounded p-1.5 text-[10.5px] cursor-not-allowed font-medium"
                           />
                         </div>
                       </div>
                     )}
 
                     {activeConnectedTool === 'acceptance' && (
-                      <div className="p-2.5 bg-emerald-950/20 border border-emerald-900/30 rounded-lg space-y-2">
-                        <label className="text-[10px] text-emerald-400 block font-bold">Thước đo Nghiệm thu tiến độ (%):</label>
+                      <div className="p-2.5 bg-emerald-50 border border-emerald-900/30 rounded-lg space-y-2">
+                        <label className="text-[10px] text-emerald-600 block font-bold">Thước đo Nghiệm thu tiến độ (%):</label>
                         <div className="flex items-center gap-3">
                           <input 
                             type="range" 
@@ -2090,32 +2090,32 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                             }}
                             className="flex-1 accent-emerald-500 cursor-pointer"
                           />
-                          <span className="font-mono font-black text-emerald-400 text-[11px] bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-900/30">{ctDocAcceptRate}%</span>
+                          <span className="font-mono font-black text-emerald-600 text-[11px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-900/30">{ctDocAcceptRate}%</span>
                         </div>
                       </div>
                     )}
 
                     {activeConnectedTool === 'liquidation' && (
-                      <div className="p-2.5 bg-amber-950/20 border border-amber-900/30 rounded-lg space-y-1">
-                        <span className="text-[9px] text-amber-400 block font-bold uppercase tracking-wide">💰 Ước chi phí thanh toán dứt điểm:</span>
-                        <span className="text-[11.5px] text-white block font-mono font-extrabold">{selectedProject.contractValue.toLocaleString('vi-VN')} VNĐ</span>
+                      <div className="p-2.5 bg-amber-50 border border-amber-900/30 rounded-lg space-y-1">
+                        <span className="text-[9px] text-amber-600 block font-bold uppercase tracking-wide">💰 Ước chi phí thanh toán dứt điểm:</span>
+                        <span className="text-[11.5px] text-slate-900 block font-mono font-extrabold">{selectedProject.contractValue.toLocaleString('vi-VN')} VNĐ</span>
                       </div>
                     )}
 
                     <div>
-                      <label className="text-[10px] text-slate-400 block font-bold mb-1">Địa điểm ký biên bản:</label>
+                      <label className="text-[10px] text-slate-500 block font-bold mb-1">Địa điểm ký biên bản:</label>
                       <input 
                         type="text" 
                         value={ctDocLocation}
                         onChange={(e) => {
                           setCtDocLocation(e.target.value);
                         }}
-                        className="w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white outline-none text-[10.5px] font-semibold"
+                        className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none text-[10.5px] font-semibold"
                       />
                     </div>
 
                     {/* Free text custom editor textbox */}
-                    <div className="space-y-1 pt-1 border-t border-slate-800/80">
+                    <div className="space-y-1 pt-1 border-t border-slate-200">
                       <div className="flex justify-between items-center mb-1">
                         <label className="text-[9.5px] text-amber-500 block font-bold uppercase tracking-wider">✍️ Soạn thảo văn bản tự do:</label>
                         <button
@@ -2142,7 +2142,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                               }
                             });
                           }}
-                          className="text-slate-300 hover:text-white font-extrabold text-[8.5px] bg-slate-800 border border-slate-700 px-2 py-0.5 rounded cursor-pointer transition-colors"
+                          className="text-slate-600 hover:text-slate-900 font-extrabold text-[8.5px] bg-slate-100 border border-slate-300 px-2 py-0.5 rounded cursor-pointer transition-colors"
                         >
                           Sync Lại Mẫu
                         </button>
@@ -2151,7 +2151,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                         value={ctDocCustomText}
                         onChange={(e) => setCtDocCustomText(e.target.value)}
                         placeholder="Nhập hoặc tùy chỉnh nội dung văn bản thầu thợ tại đây..."
-                        className="w-full h-48 bg-slate-900 border border-slate-800 text-slate-100 rounded-lg p-2.5 text-[10px] font-mono leading-relaxed outline-none focus:border-indigo-500 shadow-inner resize-y"
+                        className="w-full h-48 bg-white border border-slate-200 text-slate-800 rounded-lg p-2.5 text-[10px] font-mono leading-relaxed outline-none focus:border-[#0d47c9] shadow-inner resize-y"
                       />
                     </div>
 
@@ -2169,7 +2169,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                           URL.revokeObjectURL(url);
                           addToast({ title: '📄 Thành công', message: `Tải tệp tin văn bản tùy chỉnh [${activeConnectedTool === 'contract' ? 'Hợp đồng' : activeConnectedTool === 'acceptance' ? 'N nghiệm thu' : 'Thanh lý'}] hoàn tất thành công!`, type: 'success' });
                         }}
-                        className="bg-slate-900 hover:bg-slate-850 border border-slate-800 text-slate-300 hover:text-white font-bold py-2 rounded-xl text-center cursor-pointer transition-all hover:scale-[1.01] text-[10.5px]"
+                        className="bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 font-bold py-2 rounded-xl text-center cursor-pointer transition-all hover:scale-[1.01] text-[10.5px]"
                       >
                         📥 Tải tài liệu TXT (.txt)
                       </button>
@@ -2360,7 +2360,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
                         );
                       })
                     ) : (
-                      <div className="text-slate-400 text-center py-24 italic">Mẫu văn bản thô rỗng. Vui lòng bấm "Sync Lại Mẫu" để nạp dữ liệu.</div>
+                      <div className="text-slate-500 text-center py-24 italic">Mẫu văn bản thô rỗng. Vui lòng bấm "Sync Lại Mẫu" để nạp dữ liệu.</div>
                     )}
                   </div>
                   <div className="pt-4 border-t border-amber-250/50 mt-4 text-center">
@@ -2375,7 +2375,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
 
         {/* Footer cố định sát đáy cửa sổ — Nút Gửi đề xuất (chỉ hiện với ĐỀ XUẤT CUNG ỨNG VẬT TƯ) */}
         {activeConnectedTool === 'material' && (
-          <div className="border-t border-slate-800 pt-3 pb-1 shrink-0">
+          <div className="border-t border-slate-200 pt-3 pb-1 shrink-0">
             <button
               type="button"
               onClick={async () => {
@@ -2510,16 +2510,16 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
       {/* Fallback Local Confirmation Modal */}
       {props.setConfirmDialog === undefined && localConfirmDialog && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4 animate-fadeIn">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-5 text-slate-200 shadow-2xl overflow-hidden animate-scaleIn font-sans">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 text-slate-800 shadow-2xl overflow-hidden animate-scaleIn font-sans">
             <div className="flex items-start gap-4">
-              <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-full text-red-400 shrink-0 mt-0.5">
+              <div className="p-2.5 bg-red-50 border border-red-200 rounded-full text-red-600 shrink-0 mt-0.5">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="font-extrabold text-[14px] text-white">
+                <h4 className="font-extrabold text-[14px] text-slate-900">
                   {localConfirmDialog.title}
                 </h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">
+                <p className="text-[11px] text-slate-500 leading-relaxed font-semibold">
                   {localConfirmDialog.message}
                 </p>
               </div>
@@ -2529,7 +2529,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
               <button
                 type="button"
                 onClick={() => setLocalConfirmDialog(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-755 text-slate-300 font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-755 text-slate-600 font-bold text-[10px] rounded-lg cursor-pointer transition-colors"
               >
                 {localConfirmDialog.cancelText || 'Hủy bỏ'}
               </button>

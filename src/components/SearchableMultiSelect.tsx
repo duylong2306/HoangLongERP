@@ -60,7 +60,7 @@ const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
       {/* Control — hiển thị các chip đã chọn, click để mở dropdown */}
       <div
         onClick={() => { if (!disabled) setIsOpen(true); }}
-        className={`w-full min-h-[34px] bg-slate-950 border border-slate-800 rounded px-2 py-1 flex flex-wrap items-center gap-1 ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:border-slate-700'}`}
+        className={`w-full min-h-[34px] bg-white border border-slate-200 rounded px-2 py-1 flex flex-wrap items-center gap-1 ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer hover:border-slate-300'}`}
       >
         {value.length === 0 ? (
           <span className="text-slate-500 text-xs px-0.5">{placeholder}</span>
@@ -86,15 +86,15 @@ const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
       {isOpen && !disabled && (
         <>
           <div className="fixed inset-0 z-[190]" onClick={() => setIsOpen(false)} />
-          <div className="absolute left-0 right-0 mt-1 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl z-[200] overflow-hidden min-w-[220px]">
-            <div className="p-2 border-b border-slate-800">
+          <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-2xl z-[200] overflow-hidden min-w-[220px]">
+            <div className="p-2 border-b border-slate-200">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white text-[10.5px] outline-none focus:border-sky-500"
+                className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900 text-[10.5px] outline-none focus:border-sky-500"
               />
             </div>
 
@@ -106,8 +106,8 @@ const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => toggle(opt.id)}
-                    className={`w-full text-left px-3 py-2 hover:bg-slate-900 transition-colors text-[10.5px] flex items-center gap-2 ${
-                      checked ? 'bg-slate-900 text-sky-400 font-semibold' : 'text-slate-200'
+                    className={`w-full text-left px-3 py-2 hover:bg-slate-50 transition-colors text-[10.5px] flex items-center gap-2 ${
+                      checked ? 'bg-white text-sky-600 font-semibold' : 'text-slate-800'
                     }`}
                   >
                     <input type="checkbox" checked={checked} onChange={() => {}} className="pointer-events-none accent-sky-500 h-3 w-3" />
@@ -120,9 +120,9 @@ const SearchableMultiSelect: React.FC<SearchableMultiSelectProps> = ({
               )}
             </div>
 
-            <div className="flex items-center justify-between px-3 py-1.5 border-t border-slate-800 bg-slate-950">
-              <span className="text-[10px] text-slate-500">Đã chọn: <span className="text-sky-400 font-bold">{value.length}</span></span>
-              <button type="button" onClick={() => setIsOpen(false)} className="text-[10px] text-slate-400 hover:text-white font-bold">
+            <div className="flex items-center justify-between px-3 py-1.5 border-t border-slate-200 bg-white">
+              <span className="text-[10px] text-slate-500">Đã chọn: <span className="text-sky-600 font-bold">{value.length}</span></span>
+              <button type="button" onClick={() => setIsOpen(false)} className="text-[10px] text-slate-500 hover:text-slate-900 font-bold">
                 Xong
               </button>
             </div>

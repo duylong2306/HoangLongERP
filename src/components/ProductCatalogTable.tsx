@@ -940,20 +940,20 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
   return (
     <div className="space-y-4" id="accounting_product_catalog_panel">
       {/* Upper stats bar & Category Filtering */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-3" id="catalog_filters_section">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-3" id="catalog_filters_section">
         {/* Category Filter Dropdown */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider whitespace-nowrap">Bộ lọc danh mục:</span>
+          <span className="text-[11px] font-extrabold uppercase text-slate-500 tracking-wider whitespace-nowrap">Bộ lọc danh mục:</span>
           <select
             value={selectedCategory}
             onChange={(e) => {
               setSelectedCategory(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-slate-900 text-xs font-bold text-slate-200 border border-slate-800 rounded-lg px-3 py-1.5 outline-none cursor-pointer focus:border-orange-500 transition-colors"
+            className="bg-white text-xs font-bold text-slate-800 border border-slate-200 rounded-lg px-3 py-1.5 outline-none cursor-pointer focus:border-orange-500 transition-colors"
           >
             {uniqueCategories.map(cat => (
-              <option key={cat} value={cat} className="bg-slate-950 text-slate-200">
+              <option key={cat} value={cat} className="bg-white text-slate-800">
                 {cat === 'all' ? 'Tất cả' : cat}
               </option>
             ))}
@@ -962,21 +962,21 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
 
         {/* Action Controls */}
         <div className="flex items-center justify-end gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
-            <span className="text-[11px] font-bold text-slate-400 whitespace-nowrap">Xem trên trang:</span>
+          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Xem trên trang:</span>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-transparent text-xs font-extrabold text-orange-400 outline-none cursor-pointer"
+              className="bg-transparent text-xs font-extrabold text-orange-600 outline-none cursor-pointer"
             >
-              <option value={5} className="bg-slate-950 text-slate-200">5 dòng</option>
-              <option value={10} className="bg-slate-950 text-slate-200">10 dòng</option>
-              <option value={20} className="bg-slate-950 text-slate-200">20 dòng</option>
-              <option value={50} className="bg-slate-950 text-slate-200">50 dòng</option>
-              <option value={100} className="bg-slate-950 text-slate-200">100 dòng</option>
+              <option value={5} className="bg-white text-slate-800">5 dòng</option>
+              <option value={10} className="bg-white text-slate-800">10 dòng</option>
+              <option value={20} className="bg-white text-slate-800">20 dòng</option>
+              <option value={50} className="bg-white text-slate-800">50 dòng</option>
+              <option value={100} className="bg-white text-slate-800">100 dòng</option>
             </select>
           </div>
 
@@ -990,7 +990,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
 
           <button
             onClick={handleExportExcel}
-            className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 rounded-lg transition-all shadow hover:shadow-indigo-600/10 active:scale-[0.98] cursor-pointer"
+            className="flex items-center gap-1 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs px-3 py-2 rounded-lg transition-all shadow hover:shadow-[#0d47c9]/10 active:scale-[0.98] cursor-pointer"
             title="Xuất Excel danh mục sản phẩm"
           >
             <Download className="w-3.5 h-3.5" />
@@ -1080,7 +1080,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                   );
                                 })
                               ) : (
-                                <span className="text-slate-400 italic text-[10px]">Chưa cấu hình chất liệu</span>
+                                <span className="text-slate-500 italic text-[10px]">Chưa cấu hình chất liệu</span>
                               )}
                               
                               <button
@@ -1123,7 +1123,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
                                   );
                                 })
                               ) : (
-                                <span className="text-slate-400 italic text-[10px]">Chưa cấu hình đơn giá</span>
+                                <span className="text-slate-500 italic text-[10px]">Chưa cấu hình đơn giá</span>
                               )}
                               
                               <button
@@ -1277,7 +1277,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
               <button 
                 onClick={() => setShowFormModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1409,21 +1409,21 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
               <button 
                 onClick={() => setShowPriceModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Product description header */}
-            <div className="bg-slate-900 text-slate-100 px-5 py-3 border-b border-slate-850 flex items-center justify-between">
+            <div className="bg-white text-slate-800 px-5 py-3 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Sản phẩm áp dụng</div>
-                <div className="text-xs font-black text-white mt-0.5">{priceModalProduct.id} - {priceModalProduct.tenSanPham}</div>
+                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Sản phẩm áp dụng</div>
+                <div className="text-xs font-black text-slate-900 mt-0.5">{priceModalProduct.id} - {priceModalProduct.tenSanPham}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Đơn vị</div>
-                <div className="text-xs font-bold text-orange-400 mt-0.5">{priceModalProduct.donVi}</div>
+                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Đơn vị</div>
+                <div className="text-xs font-bold text-orange-600 mt-0.5">{priceModalProduct.donVi}</div>
               </div>
             </div>
 
@@ -1598,7 +1598,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               <button
                 type="button"
                 onClick={() => setShowPriceModal(false)}
-                className="bg-slate-900 hover:bg-slate-850 text-white font-bold px-4 py-2 rounded-xl transition cursor-pointer text-xs"
+                className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-4 py-2 rounded-xl transition cursor-pointer text-xs"
               >
                 Hoàn thành & Đóng
               </button>
@@ -1623,21 +1623,21 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               </div>
               <button 
                 onClick={() => setShowMaterialModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Product description header */}
-            <div className="bg-slate-900 text-slate-100 px-5 py-3 border-b border-slate-850 flex items-center justify-between">
+            <div className="bg-white text-slate-800 px-5 py-3 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-450">Sản phẩm áp dụng</div>
-                <div className="text-xs font-black text-white mt-0.5">{materialModalProduct.id} - {materialModalProduct.tenSanPham}</div>
+                <div className="text-xs font-black text-slate-900 mt-0.5">{materialModalProduct.id} - {materialModalProduct.tenSanPham}</div>
               </div>
               <div className="text-right">
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-450">Đơn vị</div>
-                <div className="text-xs font-bold text-orange-400 mt-0.5">{materialModalProduct.donVi}</div>
+                <div className="text-xs font-bold text-orange-600 mt-0.5">{materialModalProduct.donVi}</div>
               </div>
             </div>
 
@@ -1802,7 +1802,7 @@ export default function ProductCatalogTable({ searchTerm }: ProductCatalogTableP
               <button
                 type="button"
                 onClick={() => setShowMaterialModal(false)}
-                className="bg-slate-900 hover:bg-slate-850 text-white font-bold px-4 py-2 rounded-xl transition cursor-pointer text-xs"
+                className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-4 py-2 rounded-xl transition cursor-pointer text-xs"
               >
                 Hoàn thành & Đóng
               </button>

@@ -121,22 +121,22 @@ export default function DocumentTemplatesEditor() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-xs text-slate-500 animate-pulse font-bold uppercase tracking-widest bg-slate-900/10 rounded-xl border border-slate-800">
+      <div className="py-20 text-center text-xs text-slate-500 animate-pulse font-bold uppercase tracking-widest bg-slate-50 rounded-xl border border-slate-200">
         Đang đồng bộ cấu trúc mẫu hồ sơ thông minh...
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 font-sans text-slate-200" id="document_templates_workspace">
+    <div className="space-y-6 font-sans text-slate-800" id="document_templates_workspace">
       
       {/* Visual Tab Bar Selector */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900/60 p-4 rounded-xl border border-slate-800 shadow-inner">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-inner">
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
             onClick={() => setActiveSubTab('common')}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'common' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white bg-slate-950/40'}`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'common' ? 'bg-emerald-600 text-white' : 'text-slate-500 hover:text-white bg-slate-50'}`}
           >
             <Settings className="w-3.5 h-3.5" />
             Thông Tin Chung (Bên B)
@@ -145,36 +145,36 @@ export default function DocumentTemplatesEditor() {
           <button
             type="button"
             onClick={() => setActiveSubTab('quote')}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'quote' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white bg-slate-950/40'}`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'quote' ? 'bg-amber-600 text-white' : 'text-slate-500 hover:text-white bg-slate-50'}`}
           >
-            <FileText className="w-3.5 h-3.5 text-amber-400" />
+            <FileText className="w-3.5 h-3.5 text-amber-600" />
             Mẫu Báo Giá
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSubTab('contract')}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'contract' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white bg-slate-950/40'}`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'contract' ? 'bg-[#0d47c9] text-white' : 'text-slate-500 hover:text-white bg-slate-50'}`}
           >
-            <FileText className="w-3.5 h-3.5 text-indigo-400" />
+            <FileText className="w-3.5 h-3.5 text-[#0d47c9]" />
             Mẫu Hợp Đồng
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSubTab('acceptance')}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'acceptance' ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white bg-slate-950/40'}`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'acceptance' ? 'bg-cyan-600 text-white' : 'text-slate-500 hover:text-white bg-slate-50'}`}
           >
-            <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+            <UserCheck className="w-3.5 h-3.5 text-cyan-600" />
             Mẫu Nghiệm Thu
           </button>
 
           <button
             type="button"
             onClick={() => setActiveSubTab('liquidation')}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'liquidation' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white bg-slate-950/40'}`}
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'liquidation' ? 'bg-rose-600 text-white' : 'text-slate-500 hover:text-white bg-slate-50'}`}
           >
-            <Shield className="w-3.5 h-3.5 text-rose-400" />
+            <Shield className="w-3.5 h-3.5 text-rose-600" />
             Mẫu Thanh Lý
           </button>
         </div>
@@ -196,13 +196,13 @@ export default function DocumentTemplatesEditor() {
       </div>
 
       {/* Editor Panels Container */}
-      <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-5">
         
         {/* PANEL 1: COMMON INFO */}
         {activeSubTab === 'common' && (
           <div className="space-y-4">
-            <div className="border-b border-slate-800 pb-2 mb-3">
-              <h4 className="font-extrabold text-xs text-slate-300 uppercase tracking-widest text-[#00a651]">
+            <div className="border-b border-slate-200 pb-2 mb-3">
+              <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-widest text-[#00a651]">
                 Cấu hình thông tin pháp lý & liên hệ của nhà thầu (Bên B)
               </h4>
               <p className="text-[10px] text-slate-500 mt-1">Các dữ liệu sau tự động ánh xạ đồng bộ sang tất cả hồ sơ: Báo giá, Hợp đồng, Nghiệm thu, và Thanh lý.</p>
@@ -210,144 +210,144 @@ export default function DocumentTemplatesEditor() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tên Doanh Nghiệp (Pháp lý):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tên Doanh Nghiệp (Pháp lý):</label>
                 <input
                   type="text"
                   value={template.companyName}
                   onChange={(e) => handleFieldChange('companyName', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tên thương hiệu dạng ngắn:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tên thương hiệu dạng ngắn:</label>
                 <input
                   type="text"
                   value={template.brandLabel}
                   onChange={(e) => handleFieldChange('brandLabel', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400 font-mono">Slogan/Brand Sublabel:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500 font-mono">Slogan/Brand Sublabel:</label>
                 <input
                   type="text"
                   value={template.brandSublabel}
                   onChange={(e) => handleFieldChange('brandSublabel', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Mã Số Thuế:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Mã Số Thuế:</label>
                 <input
                   type="text"
                   value={template.companyTaxCode}
                   onChange={(e) => handleFieldChange('companyTaxCode', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Hotline liên hệ:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Hotline liên hệ:</label>
                 <input
                   type="text"
                   value={template.companyPhone}
                   onChange={(e) => handleFieldChange('companyPhone', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Email giao dịch:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Email giao dịch:</label>
                 <input
                   type="text"
                   value={template.companyEmail}
                   onChange={(e) => handleFieldChange('companyEmail', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Website:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Website:</label>
                 <input
                   type="text"
                   value={template.companyWebsite}
                   onChange={(e) => handleFieldChange('companyWebsite', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Đại diện ký nhận (Bên B):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Đại diện ký nhận (Bên B):</label>
                 <input
                   type="text"
                   value={template.signingRep}
                   onChange={(e) => handleFieldChange('signingRep', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Chức vụ đại điện:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Chức vụ đại điện:</label>
                 <input
                   type="text"
                   value={template.repRole}
                   onChange={(e) => handleFieldChange('repRole', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-medium"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-medium"
                 />
               </div>
 
               <div className="space-y-1 md:col-span-2">
-                <label className="block text-[10.5px] font-bold text-slate-400">Trụ sở pháp lý (Đà Lạt):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Trụ sở pháp lý (Đà Lạt):</label>
                 <input
                   type="text"
                   value={template.companyAddress}
                   onChange={(e) => handleFieldChange('companyAddress', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
 
               <div className="space-y-1 md:col-span-2">
-                <label className="block text-[10.5px] font-bold text-slate-400">Địa chỉ văn phòng giao dịch thầu (Lâm Hà):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Địa chỉ văn phòng giao dịch thầu (Lâm Hà):</label>
                 <input
                   type="text"
                   value={template.bizLocation}
                   onChange={(e) => handleFieldChange('bizLocation', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
             </div>
 
-            <div className="border-t border-slate-800/60 pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="border-t border-slate-200 pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tên ngân hàng tài khoản chính:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tên ngân hàng tài khoản chính:</label>
                 <input
                   type="text"
                   value={template.bankName}
                   onChange={(e) => handleFieldChange('bankName', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Số tài khoản chuyển khoản:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Số tài khoản chuyển khoản:</label>
                 <input
                   type="text"
                   value={template.bankAccountNo}
                   onChange={(e) => handleFieldChange('bankAccountNo', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono font-bold"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono font-bold"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tên chủ tài khoản chính:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tên chủ tài khoản chính:</label>
                 <input
                   type="text"
                   value={template.bankAccountName}
                   onChange={(e) => handleFieldChange('bankAccountName', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs uppercase"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs uppercase"
                 />
               </div>
             </div>
@@ -357,8 +357,8 @@ export default function DocumentTemplatesEditor() {
         {/* PANEL 2: BÁO GIÁ EDIT */}
         {activeSubTab === 'quote' && (
           <div className="space-y-4">
-            <div className="border-b border-slate-800 pb-2 mb-3">
-              <h4 className="font-extrabold text-xs text-slate-300 uppercase tracking-widest text-[#00a651]">
+            <div className="border-b border-slate-200 pb-2 mb-3">
+              <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-widest text-[#00a651]">
                 Cài đặt chi tiết văn bản Báo Giá
               </h4>
               <p className="text-[10px] text-slate-500 mt-1">Các đoạn văn chào hỏi, lời giới thiệu và điều khoản cam kết mộc thầu.</p>
@@ -366,63 +366,63 @@ export default function DocumentTemplatesEditor() {
 
             <div className="space-y-4">
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề Báo Giá (In Hoa):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề Báo Giá (In Hoa):</label>
                 <input
                   type="text"
                   value={template.quoteTitle}
                   onChange={(e) => handleFieldChange('quoteTitle', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-white uppercase"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-slate-900 uppercase"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Lời Chào Lập Đầu (Dòng 1):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Lời Chào Lập Đầu (Dòng 1):</label>
                 <textarea
                   rows={2}
                   value={template.quoteGreetingRow1}
                   onChange={(e) => handleFieldChange('quoteGreetingRow1', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Lời Dẫn Gửi Báo Giá (Dòng 2):</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Lời Dẫn Gửi Báo Giá (Dòng 2):</label>
                 <textarea
                   rows={2}
                   value={template.quoteGreetingRow2}
                   onChange={(e) => handleFieldChange('quoteGreetingRow2', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-800 pt-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-200 pt-3">
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Thời gian thực hiện mặc định:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Thời gian thực hiện mặc định:</label>
                   <input
                     type="text"
                     value={template.termsExecutionTime}
                     onChange={(e) => handleFieldChange('termsExecutionTime', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Chính sách bảo hành thầu:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Chính sách bảo hành thầu:</label>
                   <input
                     type="text"
                     value={template.termsWarranty}
                     onChange={(e) => handleFieldChange('termsWarranty', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-300"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-600"
                   />
                 </div>
 
                 <div className="space-y-1 md:col-span-2">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Mục lục Lưu Ý Khách Hàng (Tuyên Bố):</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Mục lục Lưu Ý Khách Hàng (Tuyên Bố):</label>
                   <textarea
                     rows={3}
                     value={template.termsDisclaimer}
                     onChange={(e) => handleFieldChange('termsDisclaimer', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                   />
                 </div>
               </div>
@@ -433,8 +433,8 @@ export default function DocumentTemplatesEditor() {
         {/* PANEL 3: HỢP ĐỒNG EDIT */}
         {activeSubTab === 'contract' && (
           <div className="space-y-4">
-            <div className="border-b border-slate-800 pb-2 mb-3">
-              <h4 className="font-extrabold text-xs text-slate-300 uppercase tracking-widest text-[#00a651]">
+            <div className="border-b border-slate-200 pb-2 mb-3">
+              <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-widest text-[#00a651]">
                 Cấu hình các điều khoản Hợp Đồng thi công
               </h4>
               <p className="text-[10px] text-slate-500 mt-1">Điều chỉnh các cơ sở pháp lý, số ngày bàn giao thầu và chính sách kiểm định gỗ xưởng.</p>
@@ -443,53 +443,53 @@ export default function DocumentTemplatesEditor() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-3 space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề hợp đồng (In Hoa):</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề hợp đồng (In Hoa):</label>
                   <input
                     type="text"
                     value={template.contractTitle}
                     onChange={(e) => handleFieldChange('contractTitle', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-white uppercase"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-slate-900 uppercase"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Số ngày thi công hoàn thiện:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Số ngày thi công hoàn thiện:</label>
                   <input
                     type="text"
                     value={template.contractDurationDays}
                     onChange={(e) => handleFieldChange('contractDurationDays', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono font-bold text-emerald-400 text-center"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono font-bold text-emerald-600 text-center"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Điều 1.1: Khối lượng công việc thi công thầu:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Điều 1.1: Khối lượng công việc thi công thầu:</label>
                 <textarea
                   rows={2}
                   value={template.article1_1}
                   onChange={(e) => handleFieldChange('article1_1', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Điều 1.2: Sử dụng chất liệu, xuất xứ vật tư:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Điều 1.2: Sử dụng chất liệu, xuất xứ vật tư:</label>
                 <textarea
                   rows={2}
                   value={template.article1_2}
                   onChange={(e) => handleFieldChange('article1_2', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Điều 5: Định nghĩa điều khoản nghiệm thu và bảo hành 12 tháng:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Điều 5: Định nghĩa điều khoản nghiệm thu và bảo hành 12 tháng:</label>
                 <textarea
                   rows={3}
                   value={template.article5}
                   onChange={(e) => handleFieldChange('article5', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono text-cyan-200 resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-mono text-cyan-200 resize-y"
                 />
               </div>
             </div>
@@ -499,8 +499,8 @@ export default function DocumentTemplatesEditor() {
         {/* PANEL 4: NGHIỆM THU EDIT */}
         {activeSubTab === 'acceptance' && (
           <div className="space-y-4">
-            <div className="border-b border-slate-800 pb-2 mb-3">
-              <h4 className="font-extrabold text-xs text-slate-300 uppercase tracking-widest text-[#00a651]">
+            <div className="border-b border-slate-200 pb-2 mb-3">
+              <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-widest text-[#00a651]">
                 Thiết lập Mẫu Biên Bản Nghiệm Thu & Bàn Giao
               </h4>
               <p className="text-[10px] text-slate-500 mt-1">Cấu hình tiêu chuẩn chất lượng gỗ tháo dỡ, tốc độ lắp ráp, và các kết luận pháp lý bàn giao.</p>
@@ -509,73 +509,73 @@ export default function DocumentTemplatesEditor() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề Biên Bản (In Hoa):</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề Biên Bản (In Hoa):</label>
                   <input
                     type="text"
                     value={template.acceptanceTitle}
                     onChange={(e) => handleFieldChange('acceptanceTitle', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-white uppercase"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-slate-900 uppercase"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề phụ giải nghĩa:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề phụ giải nghĩa:</label>
                   <input
                     type="text"
                     value={template.acceptanceSubtitle}
                     onChange={(e) => handleFieldChange('acceptanceSubtitle', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-400 italic"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-500 italic"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tên công trình đại diện:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tên công trình đại diện:</label>
                   <input
                     type="text"
                     value={template.workName}
                     onChange={(e) => handleFieldChange('workName', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tên hạng mục mặc định:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tên hạng mục mặc định:</label>
                   <input
                     type="text"
                     value={template.subWorkName}
                     onChange={(e) => handleFieldChange('subWorkName', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tiêu chuẩn chất lượng vật tư mới 100%:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tiêu chuẩn chất lượng vật tư mới 100%:</label>
                 <textarea
                   rows={2}
                   value={template.acceptanceCriteria}
                   onChange={(e) => handleFieldChange('acceptanceCriteria', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tiêu chuẩn kỹ thuật tiến độ, hướng dẫn sử dụng:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Tiêu chuẩn kỹ thuật tiến độ, hướng dẫn sử dụng:</label>
                 <textarea
                   rows={2}
                   value={template.acceptanceSpeed}
                   onChange={(e) => handleFieldChange('acceptanceSpeed', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
-              <div className="space-y-1 border-t border-slate-800/60 pt-3">
-                <label className="block text-[10.5px] font-bold text-slate-400">Kết Luận Nghiệm Thu đưa công trình vào vận hành:</label>
+              <div className="space-y-1 border-t border-slate-200 pt-3">
+                <label className="block text-[10.5px] font-bold text-slate-500">Kết Luận Nghiệm Thu đưa công trình vào vận hành:</label>
                 <textarea
                   rows={2}
                   value={template.acceptanceConclusion}
                   onChange={(e) => handleFieldChange('acceptanceConclusion', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold text-emerald-400 resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold text-emerald-600 resize-y"
                 />
               </div>
             </div>
@@ -585,8 +585,8 @@ export default function DocumentTemplatesEditor() {
         {/* PANEL 5: THANH LÝ EDIT */}
         {activeSubTab === 'liquidation' && (
           <div className="space-y-4">
-            <div className="border-b border-slate-800 pb-2 mb-3">
-              <h4 className="font-extrabold text-xs text-slate-300 uppercase tracking-widest text-[#00a651]">
+            <div className="border-b border-slate-200 pb-2 mb-3">
+              <h4 className="font-extrabold text-xs text-slate-600 uppercase tracking-widest text-[#00a651]">
                 Chỉnh sửa Mẫu Biên Bản Thanh Lý Hợp Đồng thầu
               </h4>
               <p className="text-[10px] text-slate-500 mt-1">Sửa đổi căn bản các tuyên bố chấm dứt nghĩa vụ, quyền lợi và miễn trừ tranh chấp.</p>
@@ -595,53 +595,53 @@ export default function DocumentTemplatesEditor() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề Thanh Lý (In Hoa):</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề Thanh Lý (In Hoa):</label>
                   <input
                     type="text"
                     value={template.liquidationTitle}
                     onChange={(e) => handleFieldChange('liquidationTitle', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-white uppercase"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-bold text-slate-900 uppercase"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[10.5px] font-bold text-slate-400">Tiêu đề phụ giải nghĩa:</label>
+                  <label className="block text-[10.5px] font-bold text-slate-500">Tiêu đề phụ giải nghĩa:</label>
                   <input
                     type="text"
                     value={template.liquidationSubtitle}
                     onChange={(e) => handleFieldChange('liquidationSubtitle', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-400 italic"
+                    className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs text-slate-500 italic"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Khoản 1: Chất lượng công trình nghiệm thu đúng tiến độ:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Khoản 1: Chất lượng công trình nghiệm thu đúng tiến độ:</label>
                 <textarea
                   rows={2}
                   value={template.liquidationClause1}
                   onChange={(e) => handleFieldChange('liquidationClause1', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-[10.5px] font-bold text-slate-400">Khoản 2: Sự nhất trí của khách hàng về tiêu chuẩn mỹ thuật:</label>
+                <label className="block text-[10.5px] font-bold text-slate-500">Khoản 2: Sự nhất trí của khách hàng về tiêu chuẩn mỹ thuật:</label>
                 <textarea
                   rows={2}
                   value={template.liquidationClause2}
                   onChange={(e) => handleFieldChange('liquidationClause2', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs resize-y"
                 />
               </div>
 
-              <div className="space-y-1 border-t border-slate-800/60 pt-3">
-                <label className="block text-[10.5px] font-bold text-slate-400">Tuyên bố cam kết chung và thanh toán dứt điểm:</label>
+              <div className="space-y-1 border-t border-slate-200 pt-3">
+                <label className="block text-[10.5px] font-bold text-slate-500">Tuyên bố cam kết chung và thanh toán dứt điểm:</label>
                 <textarea
                   rows={2}
                   value={template.liquidationAgreement}
                   onChange={(e) => handleFieldChange('liquidationAgreement', e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 hover:border-slate-700 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold text-rose-450 resize-y"
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-[#00a651] outline-none rounded-lg px-3.5 py-2 text-xs font-semibold text-rose-450 resize-y"
                 />
               </div>
             </div>

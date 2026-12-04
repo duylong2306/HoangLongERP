@@ -1549,7 +1549,7 @@ export default function SubcontractorEstimator({
             {feedback.message}
           </div>
         )}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-slate-800 pb-1 gap-4">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-slate-200 pb-1 gap-4">
           <div className="flex flex-wrap gap-4">
             <button
               type="button"
@@ -1557,7 +1557,7 @@ export default function SubcontractorEstimator({
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'contract' 
                   ? 'text-amber-500 border-b-2 border-amber-500' 
-                  : 'text-slate-400 hover:text-slate-300'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               📜 Mẫu HĐ Giao Khoán Thầu Phụ
@@ -1568,7 +1568,7 @@ export default function SubcontractorEstimator({
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'acceptance' 
                   ? 'text-amber-500 border-b-2 border-amber-500' 
-                  : 'text-slate-400 hover:text-slate-300'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               📋 Mẫu Biên Bản Nghiệm Thu
@@ -1579,7 +1579,7 @@ export default function SubcontractorEstimator({
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'liquidation' 
                   ? 'text-amber-500 border-b-2 border-amber-500' 
-                  : 'text-slate-400 hover:text-slate-300'
+                  : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               🤝 Mẫu Biên Bản Thanh Lý
@@ -1594,7 +1594,7 @@ export default function SubcontractorEstimator({
               onClick={handleSetAsDefault}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
-                  ? 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed opacity-50'
+                  ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
                   : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border-pink-200 cursor-pointer active:scale-95'
               }`}
             >
@@ -1606,7 +1606,7 @@ export default function SubcontractorEstimator({
               onClick={handleRestoreDefault}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
-                  ? 'bg-slate-800/50 text-slate-500 border-slate-800 cursor-not-allowed opacity-50'
+                  ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
                   : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 cursor-pointer active:scale-95'
               }`}
             >
@@ -1615,14 +1615,14 @@ export default function SubcontractorEstimator({
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl text-slate-100">
-          <div className="mb-4 border-b border-slate-800 pb-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl text-slate-800">
+          <div className="mb-4 border-b border-slate-200 pb-4">
             <h4 className="font-extrabold text-base text-amber-500 uppercase tracking-wider flex items-center gap-2">
               {activeTemplateTab === 'contract' && "📜 Soạn thảo Mẫu Hợp đồng Giao khoán Thầu phụ"}
               {activeTemplateTab === 'acceptance' && "📋 Soạn thảo Mẫu Biên bản Nghiệm thu Thầu phụ"}
               {activeTemplateTab === 'liquidation' && "🤝 Soạn thảo Mẫu Biên bản Thanh lý Thầu phụ"}
             </h4>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               {activeTemplateTab === 'contract' && "Cho phép tùy chỉnh nội dung hợp đồng giao khoán kết quả công việc với tổ thợ, đội khoán, hoặc thầu phụ liên kết. Các biến trong ngoặc vuông [] sẽ tự động được thay thế bằng dữ liệu thực tế khi xuất in."}
               {activeTemplateTab === 'acceptance' && "Cho phép tùy chỉnh nội dung biên bản nghiệm thu bàn giao kết quả công việc của thầu phụ/tổ đội khoán. Các biến trong ngoặc vuông [] sẽ tự động được thay thế bằng dữ liệu thực tế."}
               {activeTemplateTab === 'liquidation' && "Cho phép tùy chỉnh nội dung biên bản thanh lý hợp đồng giao khoán, quyết toán giá trị thi công và tất toán tài chính. Các biến trong ngoặc vuông [] sẽ tự động được thay thế bằng dữ liệu thực tế."}
@@ -1662,135 +1662,135 @@ export default function SubcontractorEstimator({
                 />
               )}
             </div>
-            <div className="col-span-12 lg:col-span-4 bg-slate-950 border border-slate-800 rounded-xl p-4 self-start space-y-4">
+            <div className="col-span-12 lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 self-start space-y-4">
               <div>
-                <h5 className="font-bold text-xs text-amber-400 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-amber-600 uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
-                <p className="text-[10px] text-slate-400 mb-3 leading-relaxed">
+                <p className="text-[10px] text-slate-500 mb-3 leading-relaxed">
                   Sao chép các mã bên dưới dán vào bất kỳ vị trí nào trong mẫu hợp đồng thầu phụ. Hệ thống sẽ tự động thay bằng dữ liệu thực tế khi kết xuất:
                 </p>
               </div>
               <div className="space-y-2 text-xs overflow-y-auto max-h-[450px] pr-1">
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SO_HD]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số Hợp đồng thầu phụ</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SO_HD]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số Hợp đồng thầu phụ</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[TEN_CTY]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Tên doanh nghiệp Bên A</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[TEN_CTY]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Tên doanh nghiệp Bên A</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[MST_CTY]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Mã số thuế Bên A</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[MST_CTY]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Mã số thuế Bên A</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[DIA_CHI_CTY]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Địa chỉ Bên A</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[DIA_CHI_CTY]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Địa chỉ Bên A</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[DAI_DIEN_A]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Người đại diện Bên A</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[DAI_DIEN_A]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Người đại diện Bên A</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[CHUC_VU_A]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Chức vụ đại diện A</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[CHUC_VU_A]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Chức vụ đại diện A</span>
                 </div>
                 
                 {/* Bên B */}
-                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-800">Thông tin Bên B</div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[HO_TEN_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Họ tên Bên B nhận khoán</span>
+                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">Thông tin Bên B</div>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[HO_TEN_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Họ tên Bên B nhận khoán</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[GIOI_TINH_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Giới tính Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[GIOI_TINH_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Giới tính Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[NGAY_SINH_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Ngày sinh Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[NGAY_SINH_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Ngày sinh Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[CCCD_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số CCCD Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[CCCD_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số CCCD Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[NGAY_CAP_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Ngày cấp CCCD</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[NGAY_CAP_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Ngày cấp CCCD</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[NOI_CAP_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Nơi cấp CCCD</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[NOI_CAP_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Nơi cấp CCCD</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[DIA_CHI_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Địa chỉ thường trú B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[DIA_CHI_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Địa chỉ thường trú B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SDT_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">SĐT Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SDT_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">SĐT Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[EMAIL_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Email Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[EMAIL_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Email Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[MST_CN_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Mã số thuế cá nhân B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[MST_CN_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Mã số thuế cá nhân B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[STK_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số tài khoản Bên B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[STK_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số tài khoản Bên B</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[NGAN_HANG_B]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Ngân hàng thụ hưởng B</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[NGAN_HANG_B]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Ngân hàng thụ hưởng B</span>
                 </div>
 
                 {/* Scope & Money */}
-                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-800">Phạm vi &amp; Tài chính</div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[TEN_CONG_VIEC_KHOAN]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Tên công việc khoán</span>
+                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">Phạm vi &amp; Tài chính</div>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[TEN_CONG_VIEC_KHOAN]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Tên công việc khoán</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[MO_TA_KQ_BAN_GIAO]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Kết quả phải bàn giao</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[MO_TA_KQ_BAN_GIAO]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Kết quả phải bàn giao</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SO_NGAY_THANH_TOAN]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Hạn thanh toán (số ngày)</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SO_NGAY_THANH_TOAN]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Hạn thanh toán (số ngày)</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SO_BIEN_BAN_NT]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số biên bản nghiệm thu</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SO_BIEN_BAN_NT]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số biên bản nghiệm thu</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SO_THANH_LY]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số biên bản thanh lý</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SO_THANH_LY]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số biên bản thanh lý</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[NGAY_NGHIEM_THU]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Ngày nghiệm thu thầu phụ</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[NGAY_NGHIEM_THU]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Ngày nghiệm thu thầu phụ</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-850 pb-1.5 gap-2">
-                  <code className="text-amber-400 select-all font-mono font-bold">[SO_TIEN_CON_LAI]</code>
-                  <span className="text-slate-400 text-[10px] text-right">Số tiền còn lại sau tạm ứng</span>
+                <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
+                  <code className="text-amber-600 select-all font-mono font-bold">[SO_TIEN_CON_LAI]</code>
+                  <span className="text-slate-500 text-[10px] text-right">Số tiền còn lại sau tạm ứng</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Success Alert Banner indicating autosave is active */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-950 border border-slate-850 p-5 rounded-xl shadow-xl mt-6">
-            <div className="flex items-center gap-3 text-xs text-slate-300">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl shadow-xl mt-6">
+            <div className="flex items-center gap-3 text-xs text-slate-600">
               <span className="flex h-2.5 w-2.5 relative shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
               </span>
               <div>
-                <span className="font-bold text-amber-400">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
+                <span className="font-bold text-amber-600">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
               </div>
             </div>
             
@@ -1803,7 +1803,7 @@ export default function SubcontractorEstimator({
                 }}
                 className={`w-full sm:w-auto px-5 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95 ${
                   isTemplateEditable
-                    ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-500/50'
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-200'
                     : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
                 }`}
               >
@@ -1837,7 +1837,7 @@ export default function SubcontractorEstimator({
                 }}
                 className={`w-full sm:w-auto px-5 py-3 font-extrabold text-xs uppercase tracking-wider rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 ${
                   dbSaving || !isTemplateEditable
-                    ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed pointer-events-none'
+                    ? 'bg-slate-100 text-slate-500 border border-slate-300 cursor-not-allowed pointer-events-none'
                     : 'bg-amber-500 hover:bg-amber-400 text-white'
                 }`}
               >
@@ -1853,11 +1853,11 @@ export default function SubcontractorEstimator({
 
   return (
     <div className="space-y-6">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-left" id="linked_project_info_panel">
-          <div className="border-b border-slate-800 pb-2.5 flex items-center justify-between">
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 text-left" id="linked_project_info_panel">
+          <div className="border-b border-slate-200 pb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FolderOpen className="w-4 h-4 text-blue-500" />
-              <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-200">
+              <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-800">
                 Thông tin dự án liên kết
               </h3>
             </div>
@@ -1866,7 +1866,7 @@ export default function SubcontractorEstimator({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Chọn dự án hiện có */}
             <div className="relative">
-              <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">
                 Liên kết Dự Án từ phòng dự án <span className="text-rose-500 font-bold">*</span>
               </label>
               
@@ -1874,13 +1874,13 @@ export default function SubcontractorEstimator({
                 type="button"
                 onClick={() => !isLocked && setIsProjDropdownOpen(!isProjDropdownOpen)}
                 disabled={isLocked}
-                className={`w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-700 transition-all flex items-center justify-between shadow-md ${
+                className={`w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between shadow-md ${
                   isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
                 <span className="truncate">
                   {selectedProjectId ? (
-                    <span className="text-blue-400 font-extrabold">📂 {projects.find(p => p.id === selectedProjectId)?.name}</span>
+                    <span className="text-blue-600 font-extrabold">📂 {projects.find(p => p.id === selectedProjectId)?.name}</span>
                   ) : (
                     <span className="text-slate-500 font-medium">🔍 Gõ tìm hoặc chọn Dự án...</span>
                   )}
@@ -1889,14 +1889,14 @@ export default function SubcontractorEstimator({
               </button>
 
               {isProjDropdownOpen && (
-                <div className="absolute left-0 mt-1.5 w-full bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
+                <div className="absolute left-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
                   <div className="relative mb-2">
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-500 transition-all"
+                      className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-400 transition-all"
                       placeholder="Tìm dự án theo tên hoặc mã..."
                     />
                     <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
@@ -1931,10 +1931,10 @@ export default function SubcontractorEstimator({
                             className={`w-full text-left px-2.5 py-2 rounded-lg text-xs cursor-pointer block transition-all ${
                               selectedProjectId === p.id 
                                 ? 'bg-blue-50 text-blue-700 border border-blue-200 font-bold' 
-                                : 'text-slate-400 hover:bg-slate-900 hover:text-slate-250'
+                                : 'text-slate-500 hover:bg-slate-50 hover:text-slate-250'
                             }`}
                           >
-                            <div className="font-bold text-slate-200 text-left flex items-center justify-between">
+                            <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                               <span className="truncate">{p.name}</span>
                               {hasArchive && (
                                 <span className="ml-1.5 shrink-0 inline-flex items-center gap-0.5 text-[8px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-black border border-blue-200">
@@ -1954,7 +1954,7 @@ export default function SubcontractorEstimator({
 
             {/* Công việc con (nhiệm vụ liên kết) */}
             <div className="relative">
-              <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">
+              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">
                 Công việc con liên kết
               </label>
               <select
@@ -1971,8 +1971,8 @@ export default function SubcontractorEstimator({
                     }
                   }
                 }}
-                className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                  isLocked || !selectedProjectId ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-emerald-500"
+                className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                  isLocked || !selectedProjectId ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-emerald-500"
                 }`}
               >
                 {!selectedProjectId ? (
@@ -2010,13 +2010,13 @@ export default function SubcontractorEstimator({
 
             {/* Tên khách hàng */}
             <div className="relative">
-              <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
               
               <button
                 type="button"
                 onClick={() => !isLocked && setIsCustDropdownOpen(!isCustDropdownOpen)}
                 disabled={isLocked}
-                className={`w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-700 transition-all flex items-center justify-between shadow-md ${
+                className={`w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between shadow-md ${
                   isLocked ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                 }`}
               >
@@ -2027,14 +2027,14 @@ export default function SubcontractorEstimator({
               </button>
 
               {isCustDropdownOpen && (
-                <div className="absolute left-0 mt-1.5 w-full bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
+                <div className="absolute left-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
                   <div className="relative mb-2">
                     <input
                       type="text"
                       value={custSearchQuery}
                       onChange={(e) => setCustSearchQuery(e.target.value)}
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-500 transition-all"
+                      className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-400 transition-all"
                       placeholder="Tìm khách hàng..."
                     />
                     <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2063,10 +2063,10 @@ export default function SubcontractorEstimator({
                           className={`w-full text-left px-2.5 py-2 rounded-lg text-xs cursor-pointer block transition-all ${
                             selectedCustomerId === c.id 
                               ? 'bg-blue-50 text-blue-700 border border-blue-200 font-bold' 
-                              : 'text-slate-400 hover:bg-slate-900 hover:text-slate-250'
+                              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-250'
                           }`}
                         >
-                          <div className="font-bold text-slate-200 text-left">{c.name}</div>
+                          <div className="font-bold text-slate-800 text-left">{c.name}</div>
                           <div className="text-[10px] text-slate-500 text-left mt-0.5">
                             SĐT: {c.phone} | {c.address}
                           </div>
@@ -2082,7 +2082,7 @@ export default function SubcontractorEstimator({
                   <button
                     type="button"
                     onClick={() => setShowQuickCreateCust(true)}
-                    className="text-[9px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-0.5 cursor-pointer hover:underline"
+                    className="text-[9px] text-blue-600 hover:text-blue-700 font-bold flex items-center gap-0.5 cursor-pointer hover:underline"
                   >
                     ➕ Tạo khách hàng nhanh
                   </button>
@@ -2092,24 +2092,24 @@ export default function SubcontractorEstimator({
 
             {/* Số điện thoại */}
             <div>
-              <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
               <input
                 type="text"
                 value={customerPhone}
                 disabled={true}
-                className="w-full rounded-xl p-2.5 border border-slate-850 text-slate-400 bg-slate-950 cursor-not-allowed font-semibold text-xs border-dashed"
+                className="w-full rounded-xl p-2.5 border border-slate-200 text-slate-500 bg-white cursor-not-allowed font-semibold text-xs border-dashed"
                 placeholder="Chọn Khách hàng để nạp SĐT *"
               />
             </div>
 
             {/* Địa chỉ công trình */}
             <div className="md:col-span-2">
-              <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ công trình <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ công trình <span className="text-rose-500 font-bold">*</span></label>
               <input
                 type="text"
                 value={customerAddress}
                 disabled={true}
-                className="w-full rounded-xl p-2.5 border border-slate-850 text-slate-400 bg-slate-950 cursor-not-allowed font-semibold text-xs border-dashed"
+                className="w-full rounded-xl p-2.5 border border-slate-200 text-slate-500 bg-white cursor-not-allowed font-semibold text-xs border-dashed"
                 placeholder="Chọn Khách hàng để nạp Địa chỉ *"
               />
             </div>
@@ -2117,11 +2117,11 @@ export default function SubcontractorEstimator({
         </div>
 
         {/* BOTTOM COLUMN: CONTRACT DETAILS & INPUTS */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-6 text-left" id="contract_inputs_panel">
-          <div className="border-b border-slate-800 pb-2.5 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-6 text-left" id="contract_inputs_panel">
+          <div className="border-b border-slate-200 pb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Briefcase className="w-4 h-4 text-amber-500" />
-              <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-200">
+              <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-800">
                 Chi tiết Hợp Đồng Thầu Phụ Giao Khoán
               </h3>
             </div>
@@ -2134,37 +2134,37 @@ export default function SubcontractorEstimator({
 
           <div className="space-y-6">
             {/* PHẦN 1: THÔNG TIN HỢP ĐỒNG & BÊN NHẬN KHOÁN (BÊN B) */}
-            <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="border-b border-slate-850 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div className="border-b border-slate-200 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
                 <User className="w-3.5 h-3.5" />
                 <span>BÊN NHẬN KHOÁN (BÊN B)</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Mã HĐ Thầu Phụ */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mã HĐ Thầu Phụ <span className="text-blue-500 font-bold">(Tự sinh)</span></label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mã HĐ Thầu Phụ <span className="text-blue-500 font-bold">(Tự sinh)</span></label>
                   <input
                     type="text"
                     value={contractCode}
                     disabled={true}
-                    className="w-full rounded-xl p-2.5 border border-slate-850 bg-slate-950 text-blue-400 font-mono font-bold text-xs cursor-not-allowed"
+                    className="w-full rounded-xl p-2.5 border border-slate-200 bg-white text-blue-600 font-mono font-bold text-xs cursor-not-allowed"
                   />
                 </div>
 
                 {/* Tên Thầu Phụ liên kết */}
                 <div className="relative">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Thầu Phụ liên kết <span className="text-rose-500 font-bold">*</span>{isSupplierLocked && <span className="text-emerald-400 font-normal ml-1">(Đã khóa từ công việc)</span>}</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Thầu Phụ liên kết <span className="text-rose-500 font-bold">*</span>{isSupplierLocked && <span className="text-emerald-600 font-normal ml-1">(Đã khóa từ công việc)</span>}</label>
                   <button
                     type="button"
                     onClick={() => !isLocked && !isSupplierLocked && setIsSupDropdownOpen(!isSupDropdownOpen)}
                     disabled={isLocked || isSupplierLocked}
-                    className={`w-full bg-slate-950 text-slate-200 border border-slate-800 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-700 transition-all flex items-center justify-between shadow-md ${
+                    className={`w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between shadow-md ${
                       (isLocked || isSupplierLocked) ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
                     }`}
                   >
                     <span className="truncate">
                       {selectedSupplierId ? (
-                        <span className="text-emerald-400 font-extrabold">🤝 {suppliers.find(s => s.id === selectedSupplierId)?.name}</span>
+                        <span className="text-emerald-600 font-extrabold">🤝 {suppliers.find(s => s.id === selectedSupplierId)?.name}</span>
                       ) : (
                         <span className="text-slate-500 font-medium">Chọn Thầu Phụ liên kết...</span>
                       )}
@@ -2173,14 +2173,14 @@ export default function SubcontractorEstimator({
                   </button>
 
                   {isSupDropdownOpen && (
-                    <div className="absolute left-0 mt-1.5 w-full bg-slate-950 border border-slate-800 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
+                    <div className="absolute left-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 z-55 max-h-70 overflow-y-auto">
                       <div className="relative mb-2">
                         <input
                           type="text"
                           value={supSearchQuery}
                           onChange={(e) => setSupSearchQuery(e.target.value)}
                           onClick={(e) => e.stopPropagation()}
-                          className="w-full bg-slate-900 text-slate-100 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-500 transition-all"
+                          className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-blue-500 font-medium placeholder-slate-400 transition-all"
                           placeholder="Tìm thầu phụ theo tên..."
                         />
                         <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
@@ -2213,10 +2213,10 @@ export default function SubcontractorEstimator({
                               className={`w-full text-left px-2.5 py-2 rounded-lg text-xs cursor-pointer block transition-all ${
                                 selectedSupplierId === s.id
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold'
-                                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                               }`}
                             >
-                              <div className="font-bold text-slate-200 text-left">{s.name}</div>
+                              <div className="font-bold text-slate-800 text-left">{s.name}</div>
                               <div className="text-[10px] text-slate-500 text-left mt-0.5">
                                 Mã: <span className="font-mono text-emerald-500 font-bold">{s.id}</span> | Đại diện: {s.representative}
                               </div>
@@ -2230,14 +2230,14 @@ export default function SubcontractorEstimator({
 
                 {/* Họ tên Bên B */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Họ tên nhận khoán (Bên B) <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Họ tên nhận khoán (Bên B) <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={hoTenB}
                     disabled={isLocked}
                     onChange={(e) => setHoTenB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập họ tên Bên B..."
                   />
@@ -2245,13 +2245,13 @@ export default function SubcontractorEstimator({
 
                 {/* Giới tính */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Giới tính Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Giới tính Bên B</label>
                   <select
                     value={gioiTinhB}
                     disabled={isLocked}
                     onChange={(e) => setGioiTinhB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   >
                     <option value="Nam">Nam</option>
@@ -2261,28 +2261,28 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày sinh */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày sinh Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày sinh Bên B</label>
                   <input
                     type="date"
                     value={ngaySinhB}
                     disabled={isLocked}
                     onChange={(e) => setNgaySinhB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   />
                 </div>
 
                 {/* CCCD số */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Số CCCD Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số CCCD Bên B</label>
                   <input
                     type="text"
                     value={cccdB}
                     disabled={isLocked}
                     onChange={(e) => setCccdB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập số CCCD..."
                   />
@@ -2290,28 +2290,28 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày cấp */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày cấp CCCD</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày cấp CCCD</label>
                   <input
                     type="date"
                     value={ngayCapB}
                     disabled={isLocked}
                     onChange={(e) => setNgayCapB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   />
                 </div>
 
                 {/* Nơi cấp */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Nơi cấp CCCD</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Nơi cấp CCCD</label>
                   <input
                     type="text"
                     value={noiCapB}
                     disabled={isLocked}
                     onChange={(e) => setNoiCapB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Ví dụ: Cục CSQLHC về TTXH"
                   />
@@ -2319,14 +2319,14 @@ export default function SubcontractorEstimator({
 
                 {/* Địa chỉ thường trú */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thường trú</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thường trú</label>
                   <input
                     type="text"
                     value={diaChiB}
                     disabled={isLocked}
                     onChange={(e) => setDiaChiB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập địa chỉ thường trú..."
                   />
@@ -2334,14 +2334,14 @@ export default function SubcontractorEstimator({
 
                 {/* Điện thoại */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Điện thoại Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Điện thoại Bên B</label>
                   <input
                     type="text"
                     value={sdtB}
                     disabled={isLocked}
                     onChange={(e) => setSdtB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập số điện thoại Bên B..."
                   />
@@ -2349,14 +2349,14 @@ export default function SubcontractorEstimator({
 
                 {/* Email */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Email Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Email Bên B</label>
                   <input
                     type="email"
                     value={emailB}
                     disabled={isLocked}
                     onChange={(e) => setEmailB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập email Bên B..."
                   />
@@ -2364,14 +2364,14 @@ export default function SubcontractorEstimator({
 
                 {/* MST cá nhân */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mã số thuế cá nhân Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mã số thuế cá nhân Bên B</label>
                   <input
                     type="text"
                     value={mstCnB}
                     disabled={isLocked}
                     onChange={(e) => setMstCnB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập MST cá nhân..."
                   />
@@ -2379,14 +2379,14 @@ export default function SubcontractorEstimator({
 
                 {/* Số tài khoản */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Số tài khoản Bên B</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số tài khoản Bên B</label>
                   <input
                     type="text"
                     value={stkB}
                     disabled={isLocked}
                     onChange={(e) => setStkB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập số tài khoản..."
                   />
@@ -2394,14 +2394,14 @@ export default function SubcontractorEstimator({
 
                 {/* Ngân hàng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mở tại Ngân hàng</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mở tại Ngân hàng</label>
                   <input
                     type="text"
                     value={nganHangB}
                     disabled={isLocked}
                     onChange={(e) => setNganHangB(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Ví dụ: MB Bank - CN Lâm Đồng"
                   />
@@ -2410,22 +2410,22 @@ export default function SubcontractorEstimator({
             </div>
 
             {/* PHẦN 2: PHẠM VI GIAO KHOÁN & TIẾN ĐỘ */}
-            <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="border-b border-slate-850 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div className="border-b border-slate-200 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
                 <Briefcase className="w-3.5 h-3.5" />
                 <span>ĐIỀU 1 & 2: PHẠM VI GIAO KHOÁN & TIẾN ĐỘ</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Công việc thầu phụ */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Nội dung công việc thầu phụ <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Nội dung công việc thầu phụ <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={workName}
                     disabled={isLocked}
                     onChange={(e) => setWorkName(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Ví dụ: Thi công khung thép mái che, Lắp đặt đá bếp, Gia công tủ áo mộc..."
                   />
@@ -2433,14 +2433,14 @@ export default function SubcontractorEstimator({
 
                 {/* Mô tả kết quả bàn giao */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mô tả kết quả phải bàn giao</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mô tả kết quả phải bàn giao</label>
                   <textarea
                     value={moTaKqBanGiao}
                     disabled={isLocked}
                     onChange={(e) => setMoTaKqBanGiao(e.target.value)}
                     rows={2}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mô tả chất lượng, sản phẩm bàn giao (Ví dụ: Sản phẩm hoàn thiện sơn phủ chống rỉ...)"
                   />
@@ -2448,14 +2448,14 @@ export default function SubcontractorEstimator({
 
                 {/* Địa điểm thực hiện công việc */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Địa điểm thực hiện công việc</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa điểm thực hiện công việc</label>
                   <input
                     type="text"
                     value={diaDiemThucHien}
                     disabled={isLocked}
                     onChange={(e) => setDiaDiemThucHien(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập địa điểm thi công, lắp đặt..."
                   />
@@ -2463,28 +2463,28 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày bắt đầu */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày bắt đầu thực hiện</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày bắt đầu thực hiện</label>
                   <input
                     type="date"
                     value={startDate}
                     disabled={isLocked}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   />
                 </div>
 
                 {/* Ngày kết thúc */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày hoàn thành dự kiến</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày hoàn thành dự kiến</label>
                   <input
                     type="date"
                     value={endDate}
                     disabled={isLocked}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   />
                 </div>
@@ -2492,36 +2492,36 @@ export default function SubcontractorEstimator({
             </div>
 
             {/* PHẦN 3: ĐIỀU KHOẢN TÀI CHÍNH, THANH TOÁN & NGHIỆM THU */}
-            <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="border-b border-slate-850 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div className="border-b border-slate-200 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
                 <CreditCard className="w-3.5 h-3.5" />
                 <span>ĐIỀU 3 & 4: TÀI CHÍNH, THANH TOÁN & NGHIỆM THU</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Giá trị hợp đồng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tổng giá trị hợp đồng (VND) <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tổng giá trị hợp đồng (VND) <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="number"
                     value={contractValue || ''}
                     disabled={isLocked}
                     onChange={(e) => setContractValue(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập giá trị tiền hợp đồng..."
                   />
                   {contractValue > 0 && (
-                    <div className="mt-1 text-[10px] text-emerald-400 font-bold flex flex-col gap-0.5">
+                    <div className="mt-1 text-[10px] text-emerald-600 font-bold flex flex-col gap-0.5">
                       <span>💰 {contractValue.toLocaleString('vi-VN')} VND</span>
-                      <span className="text-slate-400 italic text-[9px] font-normal">({docSoTiengViet(contractValue)} đồng chẵn)</span>
+                      <span className="text-slate-500 italic text-[9px] font-normal">({docSoTiengViet(contractValue)} đồng chẵn)</span>
                     </div>
                   )}
                 </div>
 
                 {/* Tỷ lệ khấu trừ thuế TNCN */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Khấu trừ thuế TNCN (%)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Khấu trừ thuế TNCN (%)</label>
                   <div className="relative">
                     <input
                       type="number"
@@ -2529,8 +2529,8 @@ export default function SubcontractorEstimator({
                       value={tyLeKhauTruTncn}
                       disabled={isLocked}
                       onChange={(e) => setTyLeKhauTruTncn(Number(e.target.value))}
-                      className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 pr-8 ${
-                        isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                      className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white pr-8 ${
+                        isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                       }`}
                       placeholder="Mặc định: 10"
                     />
@@ -2540,14 +2540,14 @@ export default function SubcontractorEstimator({
 
                 {/* Tiền tạm ứng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tiền tạm ứng (nếu có)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tiền tạm ứng (nếu có)</label>
                   <input
                     type="number"
                     value={tienTamUng || ''}
                     disabled={isLocked}
                     onChange={(e) => setTienTamUng(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold font-mono shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập số tiền tạm ứng..."
                   />
@@ -2558,14 +2558,14 @@ export default function SubcontractorEstimator({
 
                 {/* Hạn tạm ứng */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn tạm ứng (số ngày)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn tạm ứng (số ngày)</label>
                   <input
                     type="number"
                     value={soNgayTamUng}
                     disabled={isLocked}
                     onChange={(e) => setSoNgayTamUng(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mặc định: 3"
                   />
@@ -2573,14 +2573,14 @@ export default function SubcontractorEstimator({
 
                 {/* Hạn thanh toán còn lại */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn thanh toán (ngày)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn thanh toán (ngày)</label>
                   <input
                     type="number"
                     value={soNgayThanhToan}
                     disabled={isLocked}
                     onChange={(e) => setSoNgayThanhToan(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mặc định: 5"
                   />
@@ -2588,14 +2588,14 @@ export default function SubcontractorEstimator({
 
                 {/* Tiêu chuẩn nghiệm thu bổ sung */}
                 <div className="md:col-span-4">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tiêu chuẩn nghiệm thu bổ sung</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tiêu chuẩn nghiệm thu bổ sung</label>
                   <textarea
                     value={dieuKhoanNghiemThu}
                     disabled={isLocked}
                     onChange={(e) => setDieuKhoanNghiemThu(e.target.value)}
                     rows={2}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Chi tiết nghiệm thu (mỹ thuật, độ dung sai, dọn dẹp mặt bằng...)"
                   />
@@ -2604,22 +2604,22 @@ export default function SubcontractorEstimator({
             </div>
 
             {/* PHẦN 4: BẢO HÀNH & PHẠT VI PHẠM */}
-            <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="border-b border-slate-850 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div className="border-b border-slate-200 pb-2 flex items-center gap-1.5 text-xs font-bold text-amber-500">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>CHÍNH SÁCH BẢO HÀNH & PHẠT CHẬM TRỄ</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Thời gian bảo hành */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Thời gian bảo hành</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Thời gian bảo hành</label>
                   <input
                     type="text"
                     value={thoiGianBaoHanh}
                     disabled={isLocked}
                     onChange={(e) => setThoiGianBaoHanh(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mặc định: 12 tháng"
                   />
@@ -2627,15 +2627,15 @@ export default function SubcontractorEstimator({
 
                 {/* Tỷ lệ phạt chậm */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Tỷ lệ phạt chậm (%/ngày)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tỷ lệ phạt chậm (%/ngày)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={tyLePhatCham}
                     disabled={isLocked}
                     onChange={(e) => setTyLePhatCham(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mặc định: 0.05"
                   />
@@ -2643,14 +2643,14 @@ export default function SubcontractorEstimator({
 
                 {/* Mức phạt tối đa */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Mức phạt tối đa (%)</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mức phạt tối đa (%)</label>
                   <input
                     type="number"
                     value={mucPhatToiDa}
                     disabled={isLocked}
                     onChange={(e) => setMucPhatToiDa(Number(e.target.value))}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Mặc định: 8"
                   />
@@ -2659,21 +2659,21 @@ export default function SubcontractorEstimator({
             </div>
 
             {/* PHẦN 5: THÔNG TIN QUẢN TRỊ HỒ SƠ */}
-            <div className="bg-slate-950/40 border border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="border-b border-slate-850 pb-2 flex items-center gap-1.5 text-xs font-bold text-slate-400">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+              <div className="border-b border-slate-200 pb-2 flex items-center gap-1.5 text-xs font-bold text-slate-500">
                 <Info className="w-3.5 h-3.5" />
                 <span>THÔNG TIN QUẢN TRỊ HỒ SƠ</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Trạng thái hợp đồng */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Trạng thái Hợp đồng</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Trạng thái Hợp đồng</label>
                   <select
                     value={contractStatus}
                     disabled={isLocked}
                     onChange={(e) => setContractStatus(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   >
                     <option value="Đã Lập">Đã Lập</option>
@@ -2685,50 +2685,50 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày lập */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày lập hồ sơ</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày lập hồ sơ</label>
                   <input
                     type="text"
                     value={createdDate}
                     disabled={true}
-                    className="w-full rounded-xl p-2.5 border border-slate-850 bg-slate-950 text-slate-400 font-semibold text-xs cursor-not-allowed"
+                    className="w-full rounded-xl p-2.5 border border-slate-200 bg-white text-slate-500 font-semibold text-xs cursor-not-allowed"
                   />
                 </div>
 
                 {/* Ngày ký */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày ký hợp đồng</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày ký hợp đồng</label>
                   <input
                     type="date"
                     value={signedDate}
                     disabled={isLocked}
                     onChange={(e) => setSignedDate(e.target.value)}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                   />
                 </div>
 
                 {/* Người tạo */}
                 <div>
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Người tạo hồ sơ</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người tạo hồ sơ</label>
                   <input
                     type="text"
                     value={currentUser?.name || 'Kế toán tổng hợp'}
                     disabled={true}
-                    className="w-full rounded-xl p-2.5 border border-slate-850 bg-slate-950 text-slate-400 font-semibold text-xs cursor-not-allowed"
+                    className="w-full rounded-xl p-2.5 border border-slate-200 bg-white text-slate-500 font-semibold text-xs cursor-not-allowed"
                   />
                 </div>
 
                 {/* Ghi chú */}
                 <div className="md:col-span-4">
-                  <label className="block text-slate-400 font-bold uppercase tracking-wider text-[10px] mb-1">Ghi chú & Thỏa ước thầu phụ</label>
+                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ghi chú & Thỏa ước thầu phụ</label>
                   <textarea
                     value={notes}
                     disabled={isLocked}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={2}
-                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-slate-950 ${
-                      isLocked ? "border-slate-850 text-slate-400 cursor-not-allowed" : "border-slate-800 text-slate-100 focus:border-blue-500"
+                    className={`w-full rounded-xl p-2.5 border text-xs font-semibold shadow-md transition-all outline-none bg-white ${
+                      isLocked ? "border-slate-200 text-slate-500 cursor-not-allowed" : "border-slate-200 text-slate-800 focus:border-blue-500"
                     }`}
                     placeholder="Nhập ghi chú chi tiết, định mức phạt, tạm ứng hoặc các điều khoản phụ trợ..."
                   />
@@ -2738,7 +2738,7 @@ export default function SubcontractorEstimator({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end items-center gap-3 pt-3 border-t border-slate-800/60">
+          <div className="flex justify-end items-center gap-3 pt-3 border-t border-slate-200">
             {/* Nút Chỉnh sửa */}
             <button
               type="button"
@@ -2761,12 +2761,12 @@ export default function SubcontractorEstimator({
               type="button"
               onClick={handleSaveContract}
               disabled={(isCabinetSaved && isLocked) || !selectedProjectId || !customerName.trim() || !selectedSupplierId || !workName.trim() || contractValue <= 0}
-              className={`${isCabinetSaved && isLocked ? 'bg-slate-700 hover:bg-slate-700 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500'} text-white disabled:opacity-30 disabled:cursor-not-allowed font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md active:scale-95`}
+              className={`${isCabinetSaved && isLocked ? 'bg-slate-200 hover:bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 text-white'} disabled:opacity-30 disabled:cursor-not-allowed font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md active:scale-95`}
               title="Lưu hồ sơ HĐ Thầu phụ"
             >
               {isCabinetSaved && isLocked ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-600" />
                   Đã Lưu (Đã Lập)
                 </>
               ) : (
@@ -2781,10 +2781,10 @@ export default function SubcontractorEstimator({
             <button
               type="button"
               onClick={() => setShowPrintPreview(true)}
-              className="bg-slate-800 hover:bg-slate-750 text-white border border-slate-700 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md active:scale-95"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-900 border border-slate-300 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md active:scale-95"
               title="Xem & In Hợp Đồng"
             >
-              <Eye className="w-4 h-4 text-slate-300" />
+              <Eye className="w-4 h-4 text-slate-600" />
               Xem & In
             </button>
           </div>
@@ -2793,48 +2793,48 @@ export default function SubcontractorEstimator({
       {/* QUICK CREATE CUSTOMER MODAL */}
       {showQuickCreateCust && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[110] p-4 text-left">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <h4 className="text-sm font-extrabold uppercase text-blue-400 border-b border-slate-800 pb-2 flex items-center gap-1.5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <h4 className="text-sm font-extrabold uppercase text-blue-600 border-b border-slate-200 pb-2 flex items-center gap-1.5">
               <User className="w-4 h-4" />
               Tạo Khách Hàng Chủ Đầu Tư Nhanh
             </h4>
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Tên Khách Hàng *</label>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Tên Khách Hàng *</label>
                 <input
                   type="text"
                   value={quickCustName}
                   onChange={(e) => setQuickCustName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white outline-none focus:border-blue-500 font-semibold"
+                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 font-semibold"
                   placeholder="Nhập tên khách hàng..."
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Số Điện Thoại *</label>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Số Điện Thoại *</label>
                 <input
                   type="text"
                   value={quickCustPhone}
                   onChange={(e) => setQuickCustPhone(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white outline-none focus:border-blue-500 font-semibold"
+                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 font-semibold"
                   placeholder="Nhập SĐT khách hàng..."
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Địa Chỉ *</label>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Địa Chỉ *</label>
                 <input
                   type="text"
                   value={quickCustAddress}
                   onChange={(e) => setQuickCustAddress(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white outline-none focus:border-blue-500 font-semibold"
+                  className="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:border-blue-500 font-semibold"
                   placeholder="Nhập địa chỉ khách hàng..."
                 />
               </div>
             </div>
-            <div className="flex gap-2 justify-end pt-2 border-t border-slate-800">
+            <div className="flex gap-2 justify-end pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowQuickCreateCust(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-bold rounded-xl cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-100 text-slate-600 text-xs font-bold rounded-xl cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -2878,7 +2878,7 @@ export default function SubcontractorEstimator({
                   setShowPrintPreview(false);
                   setTempPreviewQuote(null);
                 }}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
               >
                 ✕
               </button>
@@ -2925,7 +2925,7 @@ export default function SubcontractorEstimator({
 
               {/* Approval Watermark Stamp */}
               {tempPreviewQuote.isApproved && (
-                <div className="absolute top-20 right-10 md:right-16 transform rotate-12 border-4 border-emerald-500/40 text-emerald-500/50 font-extrabold uppercase px-4 py-2 rounded-lg text-xs tracking-widest font-sans flex items-center gap-1 bg-white/10 shadow-md pointer-events-none select-none z-50">
+                <div className="absolute top-20 right-10 md:right-16 transform rotate-12 border-4 border-emerald-200 text-emerald-500/50 font-extrabold uppercase px-4 py-2 rounded-lg text-xs tracking-widest font-sans flex items-center gap-1 bg-white/10 shadow-md pointer-events-none select-none z-50">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500/50 animate-pulse" />
                   ĐÃ PHÊ DUYỆT
                 </div>
@@ -3217,21 +3217,21 @@ export default function SubcontractorEstimator({
                   <div className="space-y-16">
                     <div>
                       <p className="uppercase text-slate-500">ĐẠI DIỆN BÊN A (GIAO THẦU)</p>
-                      <p className="text-[10px] text-slate-400 font-medium">Ký, đóng dấu và ghi rõ họ tên</p>
+                      <p className="text-[10px] text-slate-500 font-medium">Ký, đóng dấu và ghi rõ họ tên</p>
                     </div>
                     <div className="text-slate-800">
                       <p>{businessInfo?.representative || 'Trương Hữu Long'}</p>
-                      <p className="text-[10px] text-slate-400 font-normal">Giám đốc {businessInfo?.companyName || 'Hoàng Long Lâm Đồng'}</p>
+                      <p className="text-[10px] text-slate-500 font-normal">Giám đốc {businessInfo?.companyName || 'Hoàng Long Lâm Đồng'}</p>
                     </div>
                   </div>
                   <div className="space-y-16">
                     <div>
                       <p className="uppercase text-slate-500">ĐẠI DIỆN BÊN B (NHẬN THẦU PHỤ)</p>
-                      <p className="text-[10px] text-slate-400 font-medium">Ký và ghi rõ họ tên</p>
+                      <p className="text-[10px] text-slate-500 font-medium">Ký và ghi rõ họ tên</p>
                     </div>
                     <div className="text-slate-800">
                       <p>{tempPreviewQuote.representative || selectedSupplier?.representative || 'Chưa ký'}</p>
-                      <p className="text-[10px] text-slate-400 font-normal">{tempPreviewQuote.subcontractorName || 'Tổ thợ thầu phụ'}</p>
+                      <p className="text-[10px] text-slate-500 font-normal">{tempPreviewQuote.subcontractorName || 'Tổ thợ thầu phụ'}</p>
                     </div>
                   </div>
                 </div>

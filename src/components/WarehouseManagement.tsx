@@ -271,29 +271,29 @@ export default function WarehouseManagement() {
   };
 
   return (
-    <div className="space-y-6 text-slate-200" id="warehouse_management_panel">
+    <div className="space-y-6 text-slate-800" id="warehouse_management_panel">
       {/* Header cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Stock Items */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-teal-500/10 text-teal-400">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4">
+          <div className="p-3 rounded-lg bg-teal-50 text-teal-600">
             <Layers className="w-6 h-6" />
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-slate-455 block">Tổng số chủng loại</span>
-            <span className="text-xl font-black text-white font-mono">{inventory.length}</span>
+            <span className="text-xl font-black text-slate-900 font-mono">{inventory.length}</span>
             <span className="text-[9.5px] text-slate-500 block">vật tư phụ kiện lưu trữ</span>
           </div>
         </div>
 
         {/* Total Stock Value */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-400">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4">
+          <div className="p-3 rounded-lg bg-emerald-50 text-emerald-600">
             <DollarSign className="w-6 h-6" />
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-slate-455 block">Giá trị tồn kho</span>
-            <span className="text-xl font-black text-white font-mono">
+            <span className="text-xl font-black text-slate-900 font-mono">
               {inventory.reduce((s, m) => s + (m.qty || 0) * (m.unitPrice || 0), 0).toLocaleString('vi-VN')}đ
             </span>
             <span className="text-[9.5px] text-slate-500 block">tổng SL × đơn giá nhập</span>
@@ -301,8 +301,8 @@ export default function WarehouseManagement() {
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="p-3 rounded-lg bg-rose-500/10 text-rose-400 animate-pulse">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center gap-4">
+          <div className="p-3 rounded-lg bg-rose-50 text-rose-600 animate-pulse">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
@@ -310,15 +310,15 @@ export default function WarehouseManagement() {
             <span className="text-xl font-black text-rose-500 font-mono">
               {inventory.filter(m => m.qty <= m.minAlert).length}
             </span>
-            <span className="text-[9.5px] text-rose-400 block font-semibold">Cần lên kế hoạch thu mua ngay</span>
+            <span className="text-[9.5px] text-rose-600 block font-semibold">Cần lên kế hoạch thu mua ngay</span>
           </div>
         </div>
       </div>
 
       {/* Adding Form */}
       {isAdding && (
-        <form onSubmit={handleAddNewItem} className="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4 animate-fade-in text-left">
-          <h3 className="text-xs font-bold text-teal-400 uppercase tracking-wider border-b border-slate-800 pb-2">
+        <form onSubmit={handleAddNewItem} className="bg-white border border-slate-200 p-5 rounded-xl space-y-4 animate-fade-in text-left">
+          <h3 className="text-xs font-bold text-teal-600 uppercase tracking-wider border-b border-slate-200 pb-2">
             🆕 KHAI BÁO THÊM CHỦNG LOẠI VẬT TƯ MỚI
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -330,7 +330,7 @@ export default function WarehouseManagement() {
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value)}
                 placeholder="VD: MDF-AC-18"
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 uppercase font-mono focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 uppercase font-mono focus:outline-none focus:border-teal-500"
               />
             </div>
             <div className="space-y-1 md:col-span-2">
@@ -341,7 +341,7 @@ export default function WarehouseManagement() {
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="Ví dụ: Bản lề hơi giảm chấn inox 304..."
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
               />
             </div>
             <div className="space-y-1">
@@ -351,7 +351,7 @@ export default function WarehouseManagement() {
                 value={formUnit}
                 onChange={(e) => setFormUnit(e.target.value)}
                 placeholder="Tấm, Cây, Thùng, Cái..."
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
               />
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function WarehouseManagement() {
                 type="number"
                 value={formQty || ''}
                 onChange={(e) => setFormQty(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 font-mono focus:outline-none focus:border-teal-500"
               />
             </div>
             <div className="space-y-1">
@@ -372,7 +372,7 @@ export default function WarehouseManagement() {
                 type="number"
                 value={formPrice || ''}
                 onChange={(e) => setFormPrice(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 font-mono focus:outline-none focus:border-teal-500"
               />
             </div>
             <div className="space-y-1">
@@ -381,7 +381,7 @@ export default function WarehouseManagement() {
                 type="number"
                 value={formMinAlert || ''}
                 onChange={(e) => setFormMinAlert(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 font-mono focus:outline-none focus:border-teal-500"
               />
             </div>
             <div className="space-y-1">
@@ -391,19 +391,19 @@ export default function WarehouseManagement() {
                 value={formLocation}
                 onChange={(e) => setFormLocation(e.target.value)}
                 placeholder="VD: Kệ gỗ mộc xưởng chính"
-                className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-teal-500"
+                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
+          <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
             <button
               type="button"
               onClick={() => {
                 setIsAdding(false);
                 resetForm();
               }}
-              className="bg-slate-800 hover:bg-slate-750 font-bold text-[10.5px] text-slate-300 px-4 py-2 rounded-lg cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 font-bold text-[10.5px] text-slate-600 px-4 py-2 rounded-lg cursor-pointer"
             >
               Hủy
             </button>
@@ -418,42 +418,42 @@ export default function WarehouseManagement() {
       )}
 
       {/* Main filters and list */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xl">
+        <div className="p-4 bg-white border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="relative w-full sm:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Mã vật tư, tên tấm ván..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 outline-none focus:border-teal-500"
+              className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-800 outline-none focus:border-teal-500"
             />
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleExportExcel}
-              className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"
               title="Xuất Excel tồn kho"
             >
-              <Download className="w-3 h-3 text-blue-400" />
+              <Download className="w-3 h-3 text-blue-600" />
               Xuất Excel
             </button>
             <label
-              className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"
               title="Nhập Excel tồn kho"
             >
-              <FileUp className="w-3 h-3 text-emerald-400" />
+              <FileUp className="w-3 h-3 text-emerald-600" />
               Nhập Excel
               <input type="file" accept=".xlsx,.xls" onChange={handleImportExcel} className="hidden" />
             </label>
             <button
               type="button"
               onClick={() => setIsAdding(!isAdding)}
-              className="bg-slate-800 hover:bg-slate-750 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className="bg-slate-100 hover:bg-slate-100 text-slate-600 font-bold text-xs px-3 py-1.5 rounded-lg border border-slate-300 flex items-center gap-1 cursor-pointer"
             >
-              <Plus className="w-3 h-3 text-emerald-400" />
+              <Plus className="w-3 h-3 text-emerald-600" />
               Khai báo mặt hàng mới
             </button>
           </div>
@@ -462,7 +462,7 @@ export default function WarehouseManagement() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-950 text-slate-400 border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider">
+              <tr className="bg-white text-slate-500 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider">
                 <th className="p-3 w-10 text-center">
                   <input
                     type="checkbox"
@@ -481,7 +481,7 @@ export default function WarehouseManagement() {
                 <th className="p-3 w-28 text-center">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-850">
+            <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="p-10 text-center text-slate-500 font-medium">
@@ -495,7 +495,7 @@ export default function WarehouseManagement() {
                   return (
                     <tr
                       key={item.id}
-                      className={`hover:bg-slate-900/40 text-slate-300 transition-colors ${isLow ? 'bg-rose-950/10' : ''} ${selectedRows.has(item.id) ? 'bg-amber-500/10' : ''}`}
+                      className={`hover:bg-slate-50 text-slate-600 transition-colors ${isLow ? 'bg-rose-50' : ''} ${selectedRows.has(item.id) ? 'bg-amber-50' : ''}`}
                     >
                       <td className="p-3 text-center">
                         <input
@@ -505,13 +505,13 @@ export default function WarehouseManagement() {
                           className="w-4 h-4 text-amber-500 border-slate-600 rounded cursor-pointer"
                         />
                       </td>
-                      <td className="p-3 font-mono font-bold text-slate-400">
+                      <td className="p-3 font-mono font-bold text-slate-500">
                         {isEditingThis ? (
                           <input
                             type="text"
                             value={editCode}
                             onChange={(e) => setEditCode(e.target.value)}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-full text-xs text-white uppercase font-mono"
+                            className="bg-white border border-slate-200 rounded p-1 w-full text-xs text-slate-900 uppercase font-mono"
                           />
                         ) : (
                           <div className="flex items-center gap-1.5">
@@ -526,11 +526,11 @@ export default function WarehouseManagement() {
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-full text-xs text-white"
+                            className="bg-white border border-slate-200 rounded p-1 w-full text-xs text-slate-900"
                           />
                         ) : (
                           <div>
-                            <span className="font-semibold block text-white">{item.name}</span>
+                            <span className="font-semibold block text-slate-900">{item.name}</span>
                             {isLow && (
                               <span className="text-[9px] text-rose-450 font-bold uppercase tracking-wider flex items-center gap-0.5 mt-0.5">
                                 ⚠️ Tồn cực thấp (Ngưỡng {item.minAlert})
@@ -539,20 +539,20 @@ export default function WarehouseManagement() {
                           </div>
                         )}
                       </td>
-                      <td className="p-3 text-center text-slate-400 font-medium">
+                      <td className="p-3 text-center text-slate-500 font-medium">
                         {isEditingThis ? (
                           <input
                             type="text"
                             value={editUnit}
                             onChange={(e) => setEditUnit(e.target.value)}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-12 text-center text-xs text-white"
+                            className="bg-white border border-slate-200 rounded p-1 w-12 text-center text-xs text-slate-900"
                           />
                         ) : (
                           item.unit
                         )}
                       </td>
                       <td className="p-3 text-right">
-                        <span className={`font-mono font-black text-xs ${isLow ? 'text-rose-500' : 'text-emerald-400'}`}>
+                        <span className={`font-mono font-black text-xs ${isLow ? 'text-rose-500' : 'text-emerald-600'}`}>
                           {item.qty}
                         </span>
                       </td>
@@ -562,10 +562,10 @@ export default function WarehouseManagement() {
                             type="number"
                             value={editPrice || ''}
                             onChange={(e) => setEditPrice(Number(e.target.value))}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-20 text-right text-xs text-white font-mono"
+                            className="bg-white border border-slate-200 rounded p-1 w-20 text-right text-xs text-slate-900 font-mono"
                           />
                         ) : (
-                          <span className="font-mono text-slate-400">
+                          <span className="font-mono text-slate-500">
                             {item.unitPrice ? `${item.unitPrice.toLocaleString('vi-VN')} đ` : '—'}
                           </span>
                         )}
@@ -576,19 +576,19 @@ export default function WarehouseManagement() {
                             type="number"
                             value={editMin || ''}
                             onChange={(e) => setEditMin(Number(e.target.value))}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-16 text-right text-xs text-white font-mono"
+                            className="bg-white border border-slate-200 rounded p-1 w-16 text-right text-xs text-slate-900 font-mono"
                           />
                         ) : (
                           <span className="font-mono text-slate-500 font-semibold">{item.minAlert}</span>
                         )}
                       </td>
-                      <td className="p-3 text-slate-400">
+                      <td className="p-3 text-slate-500">
                         {isEditingThis ? (
                           <input
                             type="text"
                             value={editLoc}
                             onChange={(e) => setEditLoc(e.target.value)}
-                            className="bg-slate-950 border border-slate-800 rounded p-1 w-full text-xs text-white"
+                            className="bg-white border border-slate-200 rounded p-1 w-full text-xs text-slate-900"
                           />
                         ) : (
                           <div className="flex items-center gap-1 text-[11px]">
@@ -603,7 +603,7 @@ export default function WarehouseManagement() {
                             <button
                               type="button"
                               onClick={() => handleSaveEdit(item.id)}
-                              className="p-1 bg-teal-500/10 hover:bg-teal-500/20 text-teal-400 rounded cursor-pointer"
+                              className="p-1 bg-teal-50 hover:bg-teal-50 text-teal-600 rounded cursor-pointer"
                               title="Lưu"
                             >
                               <Check className="w-4 h-4" />
@@ -611,7 +611,7 @@ export default function WarehouseManagement() {
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="p-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded cursor-pointer"
+                              className="p-1 bg-rose-50 hover:bg-rose-50 text-rose-600 rounded cursor-pointer"
                               title="Hủy"
                             >
                               <X className="w-4 h-4" />
@@ -622,7 +622,7 @@ export default function WarehouseManagement() {
                             <button
                               type="button"
                               onClick={() => handleEditClick(item)}
-                              className="p-1 bg-slate-800 hover:bg-slate-750 text-slate-400 hover:text-white rounded cursor-pointer"
+                              className="p-1 bg-slate-100 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded cursor-pointer"
                               title="Chỉnh sửa thông số"
                             >
                               <Edit2 className="w-3 h-3" />
@@ -630,7 +630,7 @@ export default function WarehouseManagement() {
                             <button
                               type="button"
                               onClick={() => handleDeleteItem(item.id, item.name)}
-                              className="p-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 rounded cursor-pointer"
+                              className="p-1 bg-red-50 hover:bg-red-50 text-red-600 hover:text-red-700 rounded cursor-pointer"
                               title="Xóa khỏi sổ kho"
                             >
                               <Trash2 className="w-3 h-3" />
@@ -646,7 +646,7 @@ export default function WarehouseManagement() {
           </table>
         </div>
         {selectedRows.size > 0 && (
-          <div className="bg-slate-950 px-4 py-2 border-t border-slate-850 flex items-center gap-2 text-[10px]">
+          <div className="bg-white px-4 py-2 border-t border-slate-200 flex items-center gap-2 text-[10px]">
             <span className="text-amber-500 font-bold">Đã chọn: {selectedRows.size}</span>
             <button
               onClick={handleBulkDelete}

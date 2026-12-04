@@ -72,7 +72,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
         value={isOpen ? search : selectedLabel}
         onFocus={() => { if (!disabled) { setSearch(''); setIsOpen(true); } }}
         placeholder={placeholder}
-        className="w-full bg-slate-950 border border-slate-800 rounded px-2.5 py-1.5 text-white font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       />
 
       {/* Dropdown */}
@@ -81,16 +81,16 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
           {/* Overlay bắt sự kiện click ra ngoài */}
           <div className="fixed inset-0 z-[190]" onClick={() => setIsOpen(false)} />
 
-          <div className="absolute left-0 right-0 mt-1 bg-slate-950 border border-slate-800 rounded-lg shadow-2xl z-[200] overflow-hidden">
+          <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-2xl z-[200] overflow-hidden">
             {/* Ô tìm kiếm */}
-            <div className="p-2 border-b border-slate-800">
+            <div className="p-2 border-b border-slate-200">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white text-[10.5px] outline-none focus:border-sky-500"
+                className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900 text-[10.5px] outline-none focus:border-sky-500"
               />
             </div>
 
@@ -101,8 +101,8 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => { onChange(opt.id); setSearch(''); setIsOpen(false); }}
-                  className={`w-full text-left px-3 py-2 hover:bg-slate-900 transition-colors text-[10.5px] ${
-                    opt.id === value ? 'bg-slate-900 text-sky-400 font-semibold' : 'text-slate-200'
+                  className={`w-full text-left px-3 py-2 hover:bg-slate-50 transition-colors text-[10.5px] ${
+                    opt.id === value ? 'bg-white text-sky-600 font-semibold' : 'text-slate-800'
                   }`}
                 >
                   {opt.label}

@@ -1618,7 +1618,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={() => setActiveTemplateTab('quote')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'quote' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1629,7 +1629,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={() => setActiveTemplateTab('contract')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'contract' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1640,7 +1640,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={() => setActiveTemplateTab('acceptance')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'acceptance' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1651,7 +1651,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={() => setActiveTemplateTab('liquidation')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'liquidation' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1662,7 +1662,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={() => setActiveTemplateTab('legal')}
               className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
                 activeTemplateTab === 'legal' 
-                  ? 'text-indigo-600 border-b-2 border-indigo-600' 
+                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -1679,8 +1679,8 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={handleSetAsDefault}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
-                  ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-50'
-                  : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 cursor-pointer active:scale-95'
+                  ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
+                  : 'bg-[#e8efff] hover:bg-[#e8efff] text-[#0d47c9] border-[#bcd0ff] cursor-pointer active:scale-95'
               }`}
             >
               ⭐ Đặt làm mặc định
@@ -1691,7 +1691,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               onClick={handleRestoreDefault}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm border ${
                 dbSaving || !isTemplateEditable
-                  ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-50'
+                  ? 'bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed opacity-50'
                   : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 cursor-pointer active:scale-95'
               }`}
             >
@@ -1705,8 +1705,8 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
           <>
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <div className="mb-6">
-                <h4 className="font-extrabold text-base text-indigo-700 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-indigo-600 animate-pulse"></span>
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[#0d47c9] animate-pulse"></span>
                   Cấu hình Header Báo giá (Logo & Doanh nghiệp) - Xây Dựng
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1728,7 +1728,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           alt="Company Logo" 
                         />
                       ) : (
-                        <div className="text-[10px] text-slate-400 font-semibold px-2">Mặc định (SVG)</div>
+                        <div className="text-[10px] text-slate-500 font-semibold px-2">Mặc định (SVG)</div>
                       )}
                     </div>
                   </div>
@@ -1757,7 +1757,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                       />
                       <label 
                         htmlFor={isTemplateEditable ? "company-logo-input-construction-tmpl" : undefined}
-                        className={`px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
+                        className={`px-4 py-2 bg-[#e8efff] text-[#0d47c9] hover:bg-[#e8efff] border border-[#bcd0ff] rounded-xl text-xs font-bold cursor-pointer transition-all duration-200 ${
                           !isTemplateEditable ? 'opacity-40 cursor-not-allowed pointer-events-none' : ''
                         }`}
                       >
@@ -1776,7 +1776,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         </button>
                       )}
                     </div>
-                    <p className="text-[10px] text-slate-400">Hỗ trợ các định dạng PNG, JPG, WEBP. Ảnh tự động chuyển thành Base64 lưu trữ offline.</p>
+                    <p className="text-[10px] text-slate-500">Hỗ trợ các định dạng PNG, JPG, WEBP. Ảnh tự động chuyển thành Base64 lưu trữ offline.</p>
                   </div>
                 </div>
 
@@ -1789,7 +1789,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                       value={companyLogoText}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanyLogoText(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-indigo-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: HOANG LONG"
                     />
                   </div>
@@ -1800,7 +1800,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                       value={companySlogan}
                       disabled={!isTemplateEditable}
                       onChange={(e) => setCompanySlogan(e.target.value)}
-                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-indigo-500 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full text-xs p-3 border border-slate-200 bg-white text-slate-800 rounded-lg outline-none focus:border-[#0d47c9] transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="Ví dụ: Construction - Furniture - Doors"
                     />
                   </div>
@@ -1833,7 +1833,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
             {/* Thông tin điều khoản và lưu ý tùy biến */}
             <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <div className="mb-4">
-                <h4 className="font-extrabold text-base text-indigo-700 uppercase tracking-wider flex items-center gap-2">
+                <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider flex items-center gap-2">
                   📝 Điều khoản & Ghi chú Báo giá Xây Dựng
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1854,7 +1854,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
         {activeTemplateTab === 'contract' && (
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-indigo-700 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📜 Soạn thảo Mẫu Hợp đồng Thi công Xây Dựng
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1876,7 +1876,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-indigo-700 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -1940,7 +1940,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
         {activeTemplateTab === 'acceptance' && (
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-indigo-700 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 📋 Soạn thảo Mẫu Biên bản Nghiệm thu Bàn giao Xây Dựng
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -1959,7 +1959,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-indigo-700 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -2003,7 +2003,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
         {activeTemplateTab === 'liquidation' && (
           <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="mb-2 border-b border-slate-200 pb-4">
-              <h4 className="font-extrabold text-base text-indigo-700 uppercase tracking-wider">
+              <h4 className="font-extrabold text-base text-[#0d47c9] uppercase tracking-wider">
                 🤝 Soạn thảo Mẫu Biên bản Thanh lý Hợp đồng Xây Dựng
               </h4>
               <p className="text-xs text-slate-500 mt-1">
@@ -2022,7 +2022,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 />
               </div>
               <div className="col-span-12 lg:col-span-4 bg-slate-50 border border-slate-200 rounded-xl p-4 self-start">
-                <h5 className="font-bold text-xs text-indigo-700 uppercase tracking-wider mb-2">
+                <h5 className="font-bold text-xs text-[#0d47c9] uppercase tracking-wider mb-2">
                   Hướng dẫn chèn biến (Placeholders)
                 </h5>
                 <p className="text-[10px] text-slate-500 mb-4 leading-relaxed">
@@ -2075,10 +2075,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
           <div className="flex items-center gap-3 text-xs text-slate-600">
             <span className="flex h-2.5 w-2.5 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-600"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0d47c9]"></span>
             </span>
             <div>
-              <span className="font-bold text-indigo-700">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
+              <span className="font-bold text-[#0d47c9]">Chế độ tự động lưu cục bộ đang hoạt động:</span> Thay đổi được lưu vào trình duyệt này. Để đồng bộ và dùng chung cho toàn bộ ứng dụng trên các thiết bị khác nhau, vui lòng bấm nút lưu lên Cơ sở dữ liệu đám mây.
             </div>
           </div>
           
@@ -2091,8 +2091,8 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               }}
               className={`w-full sm:w-auto px-5 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md active:scale-95 ${
                 isTemplateEditable
-                  ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-500/50'
-                  : 'bg-indigo-600/15 text-indigo-700 hover:bg-indigo-600/25 border border-indigo-500/30'
+                  ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-200'
+                  : 'bg-[#e8efff] text-[#0d47c9] hover:bg-[#e8efff] border border-[#bcd0ff]'
               }`}
             >
               {isTemplateEditable ? '🔒 Khóa' : '✍️ Chỉnh sửa'}
@@ -2136,8 +2136,8 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               }}
               className={`w-full sm:w-auto px-5 py-3 font-extrabold text-xs uppercase tracking-wider rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 ${
                 dbSaving || !isTemplateEditable
-                  ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed pointer-events-none'
-                  : 'bg-indigo-650 hover:bg-indigo-600 text-white'
+                  ? 'bg-slate-200 text-slate-500 border border-slate-300 cursor-not-allowed pointer-events-none'
+                  : 'bg-indigo-650 hover:bg-[#0a3aa8] text-white'
               }`}
             >
               {dbSaving ? <MiniLoader size={16} /> : <Save className="w-4 h-4" />}
@@ -2196,7 +2196,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   <button
                     type="button"
                     onClick={() => setIsProjDropdownOpen(!isProjDropdownOpen)}
-                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-left hover:border-slate-350 focus:border-indigo-500 transition-all flex items-center justify-between shadow-sm cursor-pointer animate-none"
+                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-medium text-left hover:border-slate-350 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm cursor-pointer animate-none"
                   >
                     <span className="truncate font-semibold">
                       {selectedProjectId ? (
@@ -2221,10 +2221,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           onClick={(e) => e.stopPropagation()} // stop close dropdown
-                          className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 font-medium placeholder-slate-400 transition-all"
+                          className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                           placeholder="Tìm dự án theo tên hoặc mã..."
                         />
-                        <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-2.5" />
+                        <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
                       </div>
 
                       {/* Options list */}
@@ -2274,14 +2274,14 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                 }}
                                 className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                   selectedProjectId === p.id 
-                                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-300 font-bold' 
+                                    ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-bold' 
                                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                                 }`}
                               >
                                 <div className="font-bold text-slate-800 text-left flex items-center justify-between">
                                     <span>{p.name}</span>
                                     {hasArchive && (
-                                      <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-black border border-indigo-200">
+                                      <span className="ml-1.5 inline-flex items-center gap-0.5 text-[9px] bg-[#e8efff] text-indigo-600 px-1.5 py-0.5 rounded font-black border border-[#bcd0ff]">
                                         📁 ĐÃ CÓ HS
                                       </span>
                                     )}
@@ -2307,7 +2307,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     className={`w-full rounded-lg p-2.5 border text-xs font-semibold shadow-sm transition-all outline-none ${
                       selectedProjectId 
                         ? "bg-slate-50 border-slate-200 text-slate-550 cursor-not-allowed border-dashed" 
-                        : "bg-white border-slate-200 text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        : "bg-white border-slate-200 text-slate-900 focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9]"
                     }`}
                     placeholder={selectedProjectId ? "" : "Nhập tên Dự án thầu... *"}
                   />
@@ -2320,12 +2320,12 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   <button
                     type="button"
                     onClick={() => setIsCustDropdownOpen(!isCustDropdownOpen)}
-                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-350 focus:border-indigo-500 transition-all flex items-center justify-between shadow-sm cursor-pointer"
+                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs text-left hover:border-slate-350 focus:border-[#0d47c9] transition-all flex items-center justify-between shadow-sm cursor-pointer"
                   >
                     <span className="truncate">
-                      {customerName || <span className="text-slate-400 font-normal">Chọn chủ thầu từ danh sách *</span>}
+                      {customerName || <span className="text-slate-500 font-normal">Chọn chủ thầu từ danh sách *</span>}
                     </span>
-                    <span className="text-[10px] text-slate-400">▼</span>
+                    <span className="text-[10px] text-slate-500">▼</span>
                   </button>
 
                   {/* Dropdown list of customers */}
@@ -2337,10 +2337,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           value={custSearchQuery}
                           onChange={(e) => setCustSearchQuery(e.target.value)}
                           onClick={(e) => e.stopPropagation()} // stop close dropdown
-                          className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 font-medium placeholder-slate-400 transition-all"
+                          className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400 transition-all"
                           placeholder="Tìm khách hàng theo tên hoặc SĐT..."
                         />
-                        <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-2.5" />
+                        <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-2.5" />
                       </div>
 
                       <div className="space-y-1">
@@ -2365,7 +2365,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                               onClick={() => handleSelectCustomer(c)}
                               className={`w-full text-left px-2.5 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                 selectedCustomerId === c.id 
-                                  ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold' 
+                                  ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-bold' 
                                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                               }`}
                             >
@@ -2385,7 +2385,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     <button
                       type="button"
                       onClick={() => setShowQuickCreateCust(true)}
-                      className="text-[10px] text-indigo-600 hover:text-indigo-700 font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
+                      className="text-[10px] text-indigo-600 hover:text-[#0a3aa8] font-semibold flex items-center gap-0.5 cursor-pointer hover:underline"
                     >
                       ➕ Tạo khách hàng nhanh
                     </button>
@@ -2401,7 +2401,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     type="text"
                     value={customerRepresentative}
                     onChange={(e) => setCustomerRepresentative(e.target.value)}
-                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs focus:border-indigo-500 transition-all shadow-sm"
+                    className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 outline-none font-semibold text-xs focus:border-[#0d47c9] transition-all shadow-sm"
                     placeholder="Mặc định theo Tên khách hàng"
                   />
                 </div>
@@ -2439,7 +2439,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               {/* Header của form */}
               <div className="bg-slate-100 px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-indigo-50 flex items-center justify-center border border-indigo-200">
+                  <div className="w-6 h-6 rounded-lg bg-[#e8efff] flex items-center justify-center border border-[#bcd0ff]">
                     <Calculator className="w-3.5 h-3.5 text-indigo-600 animate-pulse" />
                   </div>
                   <div>
@@ -2472,11 +2472,11 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           value={chieuDai}
                           onChange={(e) => setChieuDai(Math.max(0, parseFloat(e.target.value) || 0))}
                           disabled={isLocked}
-                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-indigo-500 transition-all text-center"
+                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-[#0d47c9] transition-all text-center"
                         />
-                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-400 font-bold">m</span>
+                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-bold">m</span>
                       </div>
-                      <p className="sm:col-span-12 text-[10px] text-slate-400 font-medium italic -mt-2">Đo theo mép ngoài tường bao</p>
+                      <p className="sm:col-span-12 text-[10px] text-slate-500 font-medium italic -mt-2">Đo theo mép ngoài tường bao</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -2491,11 +2491,11 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           value={chieuRong}
                           onChange={(e) => setChieuRong(Math.max(0, parseFloat(e.target.value) || 0))}
                           disabled={isLocked}
-                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-indigo-500 transition-all text-center"
+                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-[#0d47c9] transition-all text-center"
                         />
-                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-400 font-bold">m</span>
+                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-bold">m</span>
                       </div>
-                      <p className="sm:col-span-12 text-[10px] text-slate-400 font-medium italic -mt-2">Đo theo mép ngoài tường bao</p>
+                      <p className="sm:col-span-12 text-[10px] text-slate-500 font-medium italic -mt-2">Đo theo mép ngoài tường bao</p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
@@ -2510,11 +2510,11 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           value={soTang}
                           onChange={(e) => setSoTang(Math.max(0, parseFloat(e.target.value) || 0))}
                           disabled={isLocked}
-                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-indigo-500 transition-all text-center"
+                          className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold font-mono outline-none focus:border-[#0d47c9] transition-all text-center"
                         />
-                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-400 font-bold">tầng</span>
+                        <span className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-bold">tầng</span>
                       </div>
-                      <p className="sm:col-span-12 text-[10px] text-slate-400 font-medium italic -mt-2">Nhà cấp 4 = 1 tầng; Có mái lửng lẻ thì ghi 1.5</p>
+                      <p className="sm:col-span-12 text-[10px] text-slate-500 font-medium italic -mt-2">Nhà cấp 4 = 1 tầng; Có mái lửng lẻ thì ghi 1.5</p>
                     </div>
                   </div>
 
@@ -2534,10 +2534,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           type="button"
                           onClick={() => !isLocked && setIsHouseDropdownOpen(!isHouseDropdownOpen)}
                           disabled={isLocked}
-                          className="w-full bg-white disabled:opacity-60 text-indigo-900 border border-slate-200 rounded-lg px-3 py-2 text-xs hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-indigo-500/20 font-bold"
+                          className="w-full bg-white disabled:opacity-60 text-indigo-900 border border-slate-200 rounded-lg px-3 py-2 text-xs hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-[#0d47c9] font-bold"
                         >
                           <span className="truncate">{selectedHouseType || '0'}</span>
-                          <span className="text-slate-400 ml-1.5 shrink-0 text-[10px]">▼</span>
+                          <span className="text-slate-500 ml-1.5 shrink-0 text-[10px]">▼</span>
                         </button>
                         
                         {isHouseDropdownOpen && (
@@ -2549,9 +2549,9 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                 onChange={(e) => setHouseTypeSearchQuery(e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
                                 placeholder="Gõ tìm nhanh loại nhà..."
-                                className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-md pl-7 pr-2.5 py-1 text-[11px] outline-none focus:border-indigo-500 font-medium placeholder-slate-400"
+                                className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-md pl-7 pr-2.5 py-1 text-[11px] outline-none focus:border-[#0d47c9] font-medium placeholder-slate-400"
                               />
-                              <Search className="w-3 h-3 text-slate-400 absolute left-2 top-2" />
+                              <Search className="w-3 h-3 text-slate-500 absolute left-2 top-2" />
                             </div>
                             <div className="space-y-0.5">
                               {houseEstimatePrices
@@ -2567,7 +2567,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                     }}
                                     className={`w-full text-left px-2.5 py-1.5 rounded text-[11px] cursor-pointer transition-colors ${
                                       selectedHouseType === house.type 
-                                        ? 'bg-indigo-50 text-indigo-700 font-extrabold border-l-2 border-indigo-500' 
+                                        ? 'bg-[#e8efff] text-[#0d47c9] font-extrabold border-l-2 border-[#bcd0ff]' 
                                         : 'text-slate-700 hover:bg-slate-50'
                                     }`}
                                   >
@@ -2581,7 +2581,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           </div>
                         )}
                       </div>
-                      <p className="sm:col-span-12 text-[10px] text-slate-400 font-medium italic -mt-2">Chọn trong các loại nhà tiêu chuẩn định vị</p>
+                      <p className="sm:col-span-12 text-[10px] text-slate-500 font-medium italic -mt-2">Chọn trong các loại nhà tiêu chuẩn định vị</p>
                     </div>
 
                     {/* Diện tích thi công mỗi tầng & Tổng diện tích sàn */}
@@ -2624,9 +2624,9 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         value={donGiaKhaiToan}
                         onChange={(e) => setDonGiaKhaiToan(Math.max(0, parseInt(e.target.value) || 0))}
                         disabled={isLocked}
-                        className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-black font-mono outline-none focus:border-indigo-500 transition-all text-center"
+                        className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-black font-mono outline-none focus:border-[#0d47c9] transition-all text-center"
                       />
-                      <span className="absolute right-3 top-2.5 text-[10px] text-slate-400 font-bold">đ/m² sàn</span>
+                      <span className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-bold">đ/m² sàn</span>
                     </div>
                     {(() => {
                       const matched = houseEstimatePrices.find(h => h.type === selectedHouseType);
@@ -2651,9 +2651,9 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         value={nganSachNoiThat}
                         onChange={(e) => setNganSachNoiThat(Math.max(0, parseInt(e.target.value) || 0))}
                         disabled={isLocked}
-                        className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-black font-mono outline-none focus:border-indigo-500 transition-all text-center"
+                        className="w-full bg-[#f8fafc] disabled:opacity-60 text-[#1e3a8a] border border-slate-200 rounded-lg px-3 py-2 text-xs font-black font-mono outline-none focus:border-[#0d47c9] transition-all text-center"
                       />
-                      <span className="absolute right-3 top-2.5 text-[10px] text-slate-400 font-bold">đầu đồng</span>
+                      <span className="absolute right-3 top-2.5 text-[10px] text-slate-500 font-bold">đầu đồng</span>
                     </div>
                     <div className="text-[10px] text-slate-500 font-medium mt-1 text-left leading-relaxed">
                       Cơ bản: 50M-100M | Khá: 100M-300M | Cao cấp: 300M - 1.5 tỷ
@@ -2667,7 +2667,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     type="button"
                     onClick={handleCalculateHouseEstimate}
                     disabled={isLocked}
-                    className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 disabled:cursor-not-allowed text-white font-extrabold text-xs uppercase tracking-wider px-8 py-3 rounded-xl transition-all cursor-pointer shadow-lg flex items-center gap-2"
+                    className="bg-[#0d47c9] hover:bg-indigo-700 disabled:opacity-30 disabled:cursor-not-allowed text-white font-extrabold text-xs uppercase tracking-wider px-8 py-3 rounded-xl transition-all cursor-pointer shadow-lg flex items-center gap-2"
                   >
                     <Sliders className="w-4 h-4" />
                     ⚡ Tính Toán Báo Giá
@@ -2689,7 +2689,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     {/* Danh mục */}
                     <div className="relative md:col-span-12 lg:col-span-5 text-left">
                       <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Hạng Mục {isCatDropdownOpen ? "(Đang lọc)" : ""}
                       </label>
                       <button
@@ -2699,7 +2699,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           setIsProdDropdownOpen(false);
                           setSearchCategoryQuery('');
                         }}
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-3 text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-indigo-500/20"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-xl p-3 text-xs text-left hover:border-slate-300 transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-[#0d47c9]"
                       >
                         <span className="truncate font-semibold">{selectedCategory || "--- Chọn hạng mục ---"}</span>
                         <Sliders className="w-3.5 h-3.5 text-indigo-500 shrink-0 ml-2" />
@@ -2713,10 +2713,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                               value={searchCategoryQuery}
                               onChange={(e) => setSearchCategoryQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 transition-all font-medium placeholder-slate-400"
+                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] transition-all font-medium placeholder-slate-400"
                               placeholder="Tìm nhanh danh mục công tác..."
                             />
-                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                           </div>
                           <div className="space-y-1">
                             {categories
@@ -2731,7 +2731,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                   }}
                                   className={`w-full text-left px-3 py-2 rounded-lg text-xs cursor-pointer block transition-all ${
                                     selectedCategory === cat 
-                                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-extrabold' 
+                                      ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-extrabold' 
                                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
@@ -2749,7 +2749,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     {/* Sản phẩm */}
                     <div className="relative md:col-span-12 lg:col-span-5 text-left font-sans">
                       <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Công Tác Thi Công {isProdDropdownOpen ? "(Đang tìm)" : ""}
                       </label>
                       <button
@@ -2759,7 +2759,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           setIsCatDropdownOpen(false);
                           setSearchProductQuery('');
                         }}
-                        className={`w-full bg-white text-slate-800 border rounded-xl p-3 text-xs text-left transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-indigo-500/20 ${
+                        className={`w-full bg-white text-slate-800 border rounded-xl p-3 text-xs text-left transition-all flex items-center justify-between cursor-pointer focus:ring-1 focus:ring-[#0d47c9] ${
                           selectedCategory ? 'border-slate-200 hover:border-slate-350' : 'border-slate-200 opacity-50 cursor-not-allowed'
                         }`}
                         disabled={!selectedCategory}
@@ -2776,10 +2776,10 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                               value={searchProductQuery}
                               onChange={(e) => setSearchProductQuery(e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-indigo-500 transition-all font-medium placeholder-slate-400"
+                              className="w-full bg-slate-50 text-slate-800 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none focus:border-[#0d47c9] transition-all font-medium placeholder-slate-400"
                               placeholder="Tìm nhanh công tác..."
                             />
-                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
                           </div>
                           <div className="space-y-1">
                             {catalogProducts
@@ -2791,7 +2791,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                   onClick={() => handleProductSelect(prod)}
                                   className={`w-full text-left px-3 py-2.5 rounded-lg text-xs cursor-pointer block transition-all ${
                                     selectedProduct?.id === prod.id
-                                      ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-extrabold' 
+                                      ? 'bg-[#e8efff] text-[#0d47c9] border border-[#bcd0ff] font-extrabold' 
                                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                                   }`}
                                 >
@@ -2829,7 +2829,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           min={1}
                           value={productQty}
                           onChange={(e) => setProductQty(Math.max(1, parseInt(e.target.value) || 1))}
-                          className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl p-3 text-xs font-bold font-mono outline-none focus:border-indigo-500 text-center"
+                          className="w-full bg-white text-slate-900 border border-slate-200 rounded-xl p-3 text-xs font-bold font-mono outline-none focus:border-[#0d47c9] text-center"
                         />
                       </div>
                     </div>
@@ -2864,7 +2864,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                 onClick={() => handleMaterialOptionChange(mat.tenChatLieu)}
                                 className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer leading-normal max-w-[170px] truncate ${
                                   isSelected 
-                                    ? 'bg-indigo-50 border-indigo-500 text-indigo-700 font-extrabold' 
+                                    ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9] font-extrabold' 
                                     : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                                 }`}
                                 title={mat.tenChatLieu + (mat.ghiChu ? ` (${mat.ghiChu})` : '')}
@@ -2878,7 +2878,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                             onClick={() => handleMaterialOptionChange('Tự nhập')}
                             className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${
                               selectedMaterialOption === 'Tự nhập' 
-                                ? 'bg-indigo-50 border-indigo-500 text-indigo-700 font-extrabold' 
+                                ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9] font-extrabold' 
                                 : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                             }`}
                           >
@@ -2894,7 +2894,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           setCustomMaterial(e.target.value);
                           setSelectedMaterialOption('Tự nhập');
                         }}
-                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 text-xs outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/20 resize-none font-semibold leading-relaxed"
+                        className="w-full bg-white text-slate-800 border border-slate-200 rounded-lg p-2.5 text-xs outline-none focus:border-[#0d47c9] focus:ring-1 focus:ring-[#0d47c9] resize-none font-semibold leading-relaxed"
                         placeholder="Hãy lựa chọn phương án vật liệu định mức hoặc ghi chú tự do chi tiết mác vữa, loại đá, phi sắt tại đây..."
                       />
                     </div>
@@ -2921,7 +2921,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                               key={pr.id} 
                               className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-all text-left ${
                                 isSelected 
-                                  ? 'bg-indigo-50 border-indigo-500 text-indigo-750 shadow-sm ring-1 ring-indigo-500/10' 
+                                  ? 'bg-[#e8efff] border-[#bcd0ff] text-indigo-750 shadow-sm ring-1 ring-[#0d47c9]' 
                                   : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                               }`}
                             >
@@ -2934,7 +2934,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                               />
                               <div className="pt-0.5">
                                 <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
-                                  isSelected ? 'border-indigo-500 bg-indigo-600' : 'border-slate-300 bg-white'
+                                  isSelected ? 'border-[#bcd0ff] bg-[#0d47c9]' : 'border-slate-300 bg-white'
                                 }`}>
                                   {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white"></div>}
                                 </div>
@@ -2953,7 +2953,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         <label 
                           className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-all text-left ${
                             selectedPriceOption === 'Tự chọn' 
-                              ? 'bg-indigo-50 border-indigo-500 text-indigo-750 shadow-sm ring-1 ring-indigo-500/10' 
+                              ? 'bg-[#e8efff] border-[#bcd0ff] text-indigo-750 shadow-sm ring-1 ring-[#0d47c9]' 
                               : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
                           }`}
                         >
@@ -2966,7 +2966,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           />
                           <div className="pt-0.5">
                             <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
-                              selectedPriceOption === 'Tự chọn' ? 'border-indigo-500 bg-indigo-600' : 'border-slate-300 bg-white'
+                              selectedPriceOption === 'Tự chọn' ? 'border-[#bcd0ff] bg-[#0d47c9]' : 'border-slate-300 bg-white'
                             }`}>
                               {selectedPriceOption === 'Tự chọn' && <div className="w-1.5 h-1.5 rounded-full bg-white"></div>}
                             </div>
@@ -2983,7 +2983,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                                 }}
                                 disabled={selectedPriceOption !== 'Tự chọn'}
                                 placeholder="Gõ đơn giá..."
-                                className="w-full bg-white text-indigo-600 border border-slate-200 rounded px-2 py-0.5 text-[11px] font-bold font-mono focus:border-indigo-500 outline-none"
+                                className="w-full bg-white text-indigo-600 border border-slate-200 rounded px-2 py-0.5 text-[11px] font-bold font-mono focus:border-[#0d47c9] outline-none"
                               />
                             </div>
                           </div>
@@ -3007,7 +3007,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                 {/* BƯỚC 3: TỔNG HỢP & NẠP VÀO BẢNG BÚT TOÁN */}
                 {selectedProduct && (
-                  <div className="bg-indigo-50 border border-indigo-200/60 rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4 animate-none text-left">
+                  <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4 animate-none text-left">
                     <div className="space-y-1 text-center md:text-left">
                       <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
                         HOẠT ĐỘNG KIỂM SOÁT KIÊN QUYẾT TỔNG QUAN
@@ -3031,7 +3031,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                       <button
                         type="button"
                         onClick={handleAddProductToQuote}
-                        className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-550 active:bg-indigo-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-indigo-700/20"
+                        className="w-full sm:w-auto bg-[#0d47c9] hover:bg-indigo-550 active:bg-indigo-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-[#0d47c9]/10"
                       >
                         <Plus className="w-4 h-4 shrink-0" />
                         Thêm công tác
@@ -3058,7 +3058,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         type="text"
                         value={customProductOtherName}
                         onChange={(e) => setCustomProductOtherName(e.target.value)}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-indigo-500 outline-none font-semibold transition-all placeholder-slate-400"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-semibold transition-all placeholder-slate-400"
                         placeholder="Ví dụ: Thiết kế kết cấu móng lót phụ dùng coffa nhựa..."
                       />
                     </div>
@@ -3073,7 +3073,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         min="1"
                         value={customProductOtherQty}
                         onChange={(e) => setCustomProductOtherQty(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-indigo-500 outline-none font-bold font-mono transition-all text-center"
+                        className="w-full bg-white text-slate-950 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-bold font-mono transition-all text-center"
                       />
                     </div>
 
@@ -3087,14 +3087,14 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         min="0"
                         value={customProductOtherUnitPrice}
                         onChange={(e) => setCustomProductOtherUnitPrice(Math.max(0, parseInt(e.target.value) || 0))}
-                        className="w-full bg-white text-indigo-600 border border-slate-200 rounded-xl p-3 text-xs focus:border-indigo-500 outline-none font-bold font-mono transition-all"
+                        className="w-full bg-white text-indigo-600 border border-slate-200 rounded-xl p-3 text-xs focus:border-[#0d47c9] outline-none font-bold font-mono transition-all"
                         placeholder="Nhập giá công tác..."
                       />
                     </div>
                   </div>
 
                   {/* Summary row */}
-                  <div className="bg-indigo-50 border border-indigo-200/60 rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center md:text-left">
                       <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
                         BÁO CÁO TỔNG HỢP CÔNG TÁC NGOÀI
@@ -3118,7 +3118,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                       <button
                         type="button"
                         onClick={handleAddCustomOtherProduct}
-                        className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-550 active:bg-indigo-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-indigo-700/20"
+                        className="w-full sm:w-auto bg-[#0d47c9] hover:bg-indigo-550 active:bg-indigo-700 text-white font-extrabold py-3 px-6 rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg hover:shadow-[#0d47c9]/10"
                       >
                         <Plus className="w-4 h-4 shrink-0" />
                         Thêm công tác
@@ -3151,7 +3151,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 <tbody>
                   {quoteItems.length === 0 ? (
                     <tr>
-                      <td colSpan={quoteItems.some(i => i.ratioPercent !== undefined) ? 9 : 8} className="text-center py-8 text-slate-400 font-medium italic">
+                      <td colSpan={quoteItems.some(i => i.ratioPercent !== undefined) ? 9 : 8} className="text-center py-8 text-slate-500 font-medium italic">
                         Chưa có công tác thi công nào trong rà soát thầu xây thô này. Hãy bấm Tính Toán phía trên để tạo báo giá khái toán.
                       </td>
                     </tr>
@@ -3218,7 +3218,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
             <div className="grid grid-cols-1 gap-2 border-t border-slate-200 pt-3 text-[11px]">
               <div>
                 <label className="block text-slate-600 font-semibold mb-0.5 text-left">Tiền bằng chữ sơ ước</label>
-                <div className="bg-slate-50 border border-slate-200 text-indigo-700 rounded px-2.5 py-1.5 font-bold italic text-left">
+                <div className="bg-slate-50 border border-slate-200 text-[#0d47c9] rounded px-2.5 py-1.5 font-bold italic text-left">
                   {totalWithVat > 0 ? (
                     (() => {
                       const words = docSoTiengViet(Math.round(totalWithVat));
@@ -3303,7 +3303,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   });
                 }}
                 disabled={!isConstructionSaved || !isLocked}
-                className="bg-indigo-600 text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+                className="bg-[#0d47c9] text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
                 title={!isConstructionSaved ? "Vui lòng lưu hồ sơ trước khi Xem & In" : !isLocked ? "Vui lòng hoàn tất chỉnh sửa và lưu trước khi Xem & In" : "Xem chi tiết & In ấn"}
               >
                 <Printer className="w-4 h-4" />
@@ -3323,7 +3323,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
             <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-4xl text-slate-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 print-portal-card">
               <div className="bg-slate-50 px-6 py-4.5 border-b border-slate-200 flex items-center justify-between print-hide">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-indigo-50 flex items-center justify-center border border-indigo-200">
+                  <div className="w-8 h-8 rounded-xl bg-[#e8efff] flex items-center justify-center border border-[#bcd0ff]">
                     <FileText className="w-4 h-4 text-[#4f46e5]" />
                   </div>
                   <div>
@@ -3335,7 +3335,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 </div>
                 <button
                   onClick={() => setSavedQuoteForPreview(null)}
-                  className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                  className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
                 >
                   ✕
                 </button>
@@ -3442,16 +3442,16 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
       {showExistsAlert && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[250] p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 text-slate-100 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 text-slate-800 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
             <div className="flex flex-col items-center text-center space-y-4">
               <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-amber-500" />
               </div>
-              <h4 className="font-extrabold text-base uppercase text-white tracking-wide">
+              <h4 className="font-extrabold text-base uppercase text-slate-900 tracking-wide">
                 Hồ Sơ Đã Tồn Tại!
               </h4>
-              <p className="text-sm text-slate-300 leading-relaxed font-semibold">
-                Hồ sơ Dự án này đã có dự toán được tạo lập, vui lòng vào phòng ban <strong className="text-indigo-400 font-extrabold">Lưu Trữ Hồ Sơ</strong> để theo dõi hoặc chỉnh sửa.
+              <p className="text-sm text-slate-600 leading-relaxed font-semibold">
+                Hồ sơ Dự án này đã có dự toán được tạo lập, vui lòng vào phòng ban <strong className="text-[#0d47c9] font-extrabold">Lưu Trữ Hồ Sơ</strong> để theo dõi hoặc chỉnh sửa.
               </p>
               <button
                 type="button"
@@ -3478,7 +3478,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   type="text"
                   value={quickCustName}
                   onChange={(e) => setQuickCustName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-indigo-500 font-medium text-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-[#0d47c9] font-medium text-slate-900"
                   placeholder="Nhập tên khách hàng..."
                 />
               </div>
@@ -3488,7 +3488,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   type="text"
                   value={quickCustPhone}
                   onChange={(e) => setQuickCustPhone(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-indigo-500 font-medium text-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-[#0d47c9] font-medium text-slate-900"
                   placeholder="Nhập số điện thoại..."
                 />
               </div>
@@ -3498,7 +3498,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   type="text"
                   value={quickCustAddress}
                   onChange={(e) => setQuickCustAddress(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-indigo-500 font-medium text-slate-900"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-[#0d47c9] font-medium text-slate-900"
                   placeholder="Nhập địa chỉ..."
                 />
               </div>
@@ -3519,7 +3519,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               <button
                 type="button"
                 onClick={handleQuickCreateCustomer}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-extrabold hover:bg-indigo-700 transition-colors shadow cursor-pointer opacity-90 hover:opacity-100"
+                className="px-4 py-2 bg-[#0d47c9] text-white rounded-xl text-xs font-extrabold hover:bg-indigo-700 transition-colors shadow cursor-pointer opacity-90 hover:opacity-100"
               >
                 Lưu khách hàng
               </button>

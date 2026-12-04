@@ -204,15 +204,15 @@ export default function ConstructionFinalQuote({
   };
 
   return (
-    <div className="space-y-4 w-full text-slate-100 font-sans text-left" id="final_construction_quote_component">
+    <div className="space-y-4 w-full text-slate-800 font-sans text-left" id="final_construction_quote_component">
       
       {/* Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-xl shadow-sm print:hidden no-print">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 p-4 rounded-xl shadow-sm print:hidden no-print">
         <div className="space-y-0.5">
-          <h2 className="text-sm font-black uppercase text-indigo-400 tracking-wider">
+          <h2 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider">
             ⚙️ Quản lý Báo Giá Cuối Cùng
           </h2>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-slate-500">
             Tổng hợp giá trị theo từng phần từ Bảng Bóc Tách Chi Tiết (giống bảng PL Hợp đồng). Muốn sửa số liệu, hãy sửa ở Bảng Bóc Tách Chi Tiết.
           </p>
         </div>
@@ -229,7 +229,7 @@ export default function ConstructionFinalQuote({
         {/* COMPARISON WITH PRE-ESTIMATE SECTION */}
         <div className="mt-8 border border-slate-200 rounded-xl overflow-hidden bg-slate-50 shadow-sm font-sans" id="comparison_section">
           <div className="bg-[#2563eb] py-2.5 px-4 text-left">
-            <h3 className="text-xs font-extrabold text-white uppercase tracking-wider m-0">
+            <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider m-0">
               📊 SO SÁNH VỚI KHÁI TOÁN BAN ĐẦU
             </h3>
           </div>
@@ -393,7 +393,7 @@ export default function ConstructionFinalQuote({
             isFinalQuote: true
           })}
           disabled={!isConstructionSaved || !isLocked}
-          className="bg-indigo-600 text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+          className="bg-[#0d47c9] text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
           title={!isConstructionSaved ? "Vui lòng lưu hồ sơ trước khi Xem & In" : !isLocked ? "Vui lòng hoàn tất chỉnh sửa và lưu trước khi Xem & In" : "Xem chi tiết & In ấn"}
         >
           <Printer className="w-4 h-4" /> Xem & In
@@ -410,7 +410,7 @@ export default function ConstructionFinalQuote({
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] animate-in fade-in zoom-in-95 duration-200 print-portal-card">
             <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 print-hide">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 flex items-center justify-center border border-indigo-200">
+                <div className="w-8 h-8 rounded-xl bg-[#e8efff] flex items-center justify-center border border-[#bcd0ff]">
                   <FileText className="w-4 h-4 text-indigo-600" />
                 </div>
                 <div>
@@ -422,7 +422,7 @@ export default function ConstructionFinalQuote({
               </div>
               <button
                 onClick={() => setSavedQuoteForPreview(null)}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
               >
                 ✕
               </button>

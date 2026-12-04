@@ -93,7 +93,7 @@ function NumCell({
       value={value ?? ''}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : parseFloat(e.target.value))}
-      className={`w-full bg-transparent hover:bg-slate-100/50 focus:bg-white rounded px-1 py-1 outline-none border border-slate-200 focus:border-indigo-500 text-right font-mono text-[11px] disabled:opacity-60 ${className}`}
+      className={`w-full bg-transparent hover:bg-slate-100/50 focus:bg-white rounded px-1 py-1 outline-none border border-slate-200 focus:border-[#0d47c9] text-right font-mono text-[11px] disabled:opacity-60 ${className}`}
     />
   );
 }
@@ -415,7 +415,7 @@ export default function ConstructionTakeoff({
   };
 
   // Ô nhập chữ dùng chung cho tên phần / hạng mục / diễn giải dòng
-  const textInputCls = 'w-full bg-transparent hover:bg-slate-100/50 focus:bg-white rounded px-1.5 py-1 outline-none border border-slate-200 focus:border-indigo-500 text-left text-[11px] disabled:opacity-60';
+  const textInputCls = 'w-full bg-transparent hover:bg-slate-100/50 focus:bg-white rounded px-1.5 py-1 outline-none border border-slate-200 focus:border-[#0d47c9] text-left text-[11px] disabled:opacity-60';
   const COLS = 19;
 
   // Vẽ 1 dòng của bảng (phần / hạng mục / dòng chi tiết)
@@ -423,7 +423,7 @@ export default function ConstructionTakeoff({
         // ===== PHẦN =====
         if (row.kind === 'section') {
           return (
-            <tr key={row.id} className="bg-indigo-50 text-indigo-900 font-black uppercase text-[11px] tracking-wider border-y border-slate-200">
+            <tr key={row.id} className="bg-[#e8efff] text-indigo-900 font-black uppercase text-[11px] tracking-wider border-y border-slate-200">
               <td colSpan={2} className="p-1 border border-slate-200">
                 <input
                   type="text"
@@ -531,7 +531,7 @@ export default function ConstructionTakeoff({
                     type="button"
                     onClick={() => addLine(row.id)}
                     disabled={isLocked}
-                    className="p-1.5 bg-indigo-50 hover:bg-indigo-100 disabled:opacity-30 disabled:cursor-not-allowed text-indigo-700 border border-indigo-200 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 bg-[#e8efff] hover:bg-[#e8efff] disabled:opacity-30 disabled:cursor-not-allowed text-[#0d47c9] border border-[#bcd0ff] rounded-lg transition-colors cursor-pointer"
                     title="Thêm dòng bóc tách"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -658,14 +658,14 @@ export default function ConstructionTakeoff({
   );
 
   return (
-    <div className="bg-slate-900 text-slate-100 p-5 rounded-2xl border border-slate-800 shadow-xl space-y-5 text-left" id="takeoff_container">
+    <div className="bg-white text-slate-800 p-5 rounded-2xl border border-slate-200 shadow-xl space-y-5 text-left" id="takeoff_container">
       {/* HEADER CONTROLS */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-800 pb-4 gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 pb-4 gap-4">
         <div>
-          <h2 className="text-base font-black text-slate-100 flex items-center gap-2 uppercase tracking-wide">
-            <FileText className="w-5 h-5 text-indigo-400" /> Bảng Bóc Tách Khối Lượng Vật Tư Chi Tiết
+          <h2 className="text-base font-black text-slate-800 flex items-center gap-2 uppercase tracking-wide">
+            <FileText className="w-5 h-5 text-[#0d47c9]" /> Bảng Bóc Tách Khối Lượng Vật Tư Chi Tiết
           </h2>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <p className="text-[11px] text-slate-500 mt-0.5">
             Bóc tách từng dòng chi tiết (Số BP × Dài × Rộng × Cao × S.Phụ, nhập số âm để trừ), đơn giá vật tư – nhân công lấy từ danh mục Đơn giá
           </p>
         </div>
@@ -673,7 +673,7 @@ export default function ConstructionTakeoff({
           <button
             type="button"
             onClick={() => setShowTemplates(true)}
-            className="px-3 py-2 text-[11px] rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-2 text-[11px] rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5"
             title="Lưu bảng hiện tại thành mẫu hoặc áp dụng mẫu có sẵn"
           >
             <LayoutTemplate className="w-3.5 h-3.5" /> Mẫu bóc tách ({templates.length})
@@ -820,7 +820,7 @@ export default function ConstructionTakeoff({
             takeoffRows: rows
           })}
           disabled={!isConstructionSaved || !isLocked}
-          className="bg-indigo-600 text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
+          className="bg-[#0d47c9] text-white hover:bg-indigo-550 disabled:opacity-30 disabled:cursor-not-allowed font-semibold px-4 py-2.5 rounded text-xs flex items-center gap-1.5 cursor-pointer transition-all duration-200 shadow-md"
           title={!isConstructionSaved ? "Vui lòng lưu hồ sơ trước khi Xem & In" : !isLocked ? "Vui lòng hoàn tất chỉnh sửa và lưu trước khi Xem & In" : "Xem chi tiết & In ấn"}
         >
           <Printer className="w-4 h-4" /> Xem & In
@@ -830,12 +830,12 @@ export default function ConstructionTakeoff({
       {/* Modal Mẫu bóc tách */}
       {showTemplates && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl text-slate-100 text-left">
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-black uppercase text-indigo-400 tracking-wider flex items-center gap-2">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl text-slate-800 text-left">
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+              <h3 className="text-sm font-black uppercase text-[#0d47c9] tracking-wider flex items-center gap-2">
                 <LayoutTemplate className="w-4 h-4" /> Mẫu bóc tách
               </h3>
-              <button type="button" onClick={() => setShowTemplates(false)} className="text-slate-400 hover:text-white cursor-pointer" title="Đóng">
+              <button type="button" onClick={() => setShowTemplates(false)} className="text-slate-500 hover:text-slate-900 cursor-pointer" title="Đóng">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -843,7 +843,7 @@ export default function ConstructionTakeoff({
             <div className="p-5 space-y-5 text-xs">
               {/* Lưu bảng hiện tại thành mẫu */}
               <div className="space-y-2">
-                <label className="block text-slate-400 font-bold">Lưu bảng hiện tại thành mẫu mới:</label>
+                <label className="block text-slate-500 font-bold">Lưu bảng hiện tại thành mẫu mới:</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -851,13 +851,13 @@ export default function ConstructionTakeoff({
                     onChange={(e) => setNewTemplateName(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !isImeComposing(e)) saveAsTemplate(); }}
                     placeholder="VD: Nhà phố cải tạo, Nhà cấp 4 xây mới..."
-                    className="flex-1 bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2 outline-none focus:border-indigo-500 font-semibold"
+                    className="flex-1 bg-white text-slate-900 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0d47c9] font-semibold"
                   />
                   <button
                     type="button"
                     onClick={saveAsTemplate}
                     disabled={!newTemplateName.trim() || rows.length === 0}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-[#0d47c9] hover:bg-[#0a3aa8] disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold cursor-pointer flex items-center gap-1.5"
                   >
                     <Save className="w-3.5 h-3.5" /> Lưu mẫu
                   </button>
@@ -869,9 +869,9 @@ export default function ConstructionTakeoff({
 
               {/* Danh sách mẫu */}
               <div className="space-y-2">
-                <label className="block text-slate-400 font-bold">Mẫu đã có:</label>
+                <label className="block text-slate-500 font-bold">Mẫu đã có:</label>
                 {templates.length === 0 ? (
-                  <div className="text-center text-slate-500 italic py-5 border border-dashed border-slate-800 rounded-xl">
+                  <div className="text-center text-slate-500 italic py-5 border border-dashed border-slate-200 rounded-xl">
                     Chưa có mẫu nào. Hãy lập bảng bóc tách rồi lưu thành mẫu.
                   </div>
                 ) : (
@@ -879,9 +879,9 @@ export default function ConstructionTakeoff({
                     const secCount = tpl.rows.filter(r => r.kind === 'section').length;
                     const itemCount = tpl.rows.filter(r => r.kind === 'item').length;
                     return (
-                      <div key={tpl.id} className="flex items-center justify-between gap-3 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2.5">
+                      <div key={tpl.id} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
                         <div className="min-w-0">
-                          <div className="font-bold text-slate-100 truncate">{tpl.name}</div>
+                          <div className="font-bold text-slate-800 truncate">{tpl.name}</div>
                           <div className="text-[10.5px] text-slate-500">
                             {secCount} phần · {itemCount} hạng mục{tpl.createdAt ? ` · ${tpl.createdAt}` : ''}{tpl.createdBy ? ` · ${tpl.createdBy}` : ''}
                           </div>
@@ -917,20 +917,20 @@ export default function ConstructionTakeoff({
       {/* Hộp xác nhận trong ứng dụng */}
       {confirmState && (
         <div className="fixed inset-0 bg-slate-950/80 z-[150] flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl p-5 text-left text-slate-100 space-y-4">
+          <div className="bg-white border border-slate-300 rounded-2xl w-full max-w-md shadow-2xl p-5 text-left text-slate-800 space-y-4">
             <p className="text-sm font-semibold leading-relaxed">{confirmState.message}</p>
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmState(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
               >
                 Hủy bỏ
               </button>
               <button
                 type="button"
                 onClick={() => { const ok = confirmState.onOk; setConfirmState(null); ok(); }}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-xs font-bold cursor-pointer"
               >
                 {confirmState.okLabel}
               </button>
@@ -957,7 +957,7 @@ export default function ConstructionTakeoff({
               </div>
               <button
                 onClick={() => setSavedQuoteForPreview(null)}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
               >
                 ✕
               </button>

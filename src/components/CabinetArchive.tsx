@@ -416,15 +416,15 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
   };
 
   return (
-    <div className="bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 p-6 space-y-6 text-left" id="cabinet_archive_workspace">
+    <div className="bg-white text-slate-800 rounded-2xl border border-slate-200 p-6 space-y-6 text-left" id="cabinet_archive_workspace">
       <div>
-        <h3 className="font-black text-lg text-slate-100 uppercase tracking-wider flex items-center gap-2">
+        <h3 className="font-black text-lg text-slate-800 uppercase tracking-wider flex items-center gap-2">
           <span className="p-1 px-2.5 bg-amber-50 text-amber-700 rounded-lg border border-amber-200 text-xs">🚪 CABINET ARCHIVE</span>
           Hồ Sơ Lưu Trữ Báo Giá Nội Thất Gỗ
         </h3>
       </div>
 
-      <div className="flex gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+      <div className="flex gap-3 bg-white p-4 rounded-xl border border-slate-200">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input 
@@ -432,7 +432,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
             placeholder="Tìm theo Mã hồ sơ, Tên khách hàng, SĐT..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 pl-10 pr-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-500 text-slate-100 placeholder-slate-500 font-medium"
+            className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2.5 rounded-lg text-xs outline-none focus:border-amber-500 text-slate-800 placeholder-slate-400 font-medium"
           />
         </div>
       </div>
@@ -440,18 +440,18 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
       {loading ? (
         <div className="py-6"><ListSkeleton rows={6} /></div>
       ) : filteredList.length === 0 ? (
-        <div className="py-12 text-center border border-dashed border-slate-800 rounded-xl bg-slate-900/10 space-y-2">
+        <div className="py-12 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50 space-y-2">
           <FileText className="w-8 h-8 text-slate-600 mx-auto" />
-          <h5 className="font-extrabold text-xs text-slate-400 uppercase tracking-wider">Không tìm thấy hồ sơ nào</h5>
+          <h5 className="font-extrabold text-xs text-slate-500 uppercase tracking-wider">Không tìm thấy hồ sơ nào</h5>
           <p className="text-[10px] text-slate-500 max-w-sm mx-auto">
             Vui lòng nhấn "Lưu & In" tại bảng lập dự toán nội thất để khởi tạo bản ghi mới tự động.
           </p>
         </div>
       ) : (
-        <div className="border border-slate-800 rounded-xl overflow-x-auto bg-slate-950">
-          <table className="w-full text-slate-300 text-xs text-left">
+        <div className="border border-slate-200 rounded-xl overflow-x-auto bg-white">
+          <table className="w-full text-slate-600 text-xs text-left">
             <thead>
-              <tr className="bg-slate-900 text-[10px] font-black uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <tr className="bg-white text-[10px] font-black uppercase tracking-wider text-slate-500 border-b border-slate-200">
                 <th className="px-4 py-3 text-center w-[50px]">STT</th>
                 <th className="px-4 py-3">Mã Hồ Sơ</th>
                 <th className="px-4 py-3">Loại Hồ Sơ</th>
@@ -463,7 +463,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                 <th className="px-4 py-3 text-center">Hành Động</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-900">
+            <tbody className="divide-y divide-slate-100">
               {(() => {
                 let globalIndex = 0;
                 return groupedProjects.map((group, groupIdx) => {
@@ -473,12 +473,12 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                   return (
                     <React.Fragment key={proj?.id || `unlinked-${groupIdx}`}>
                       {/* Project Header Row */}
-                      <tr className="bg-slate-900/60 border-y border-slate-800/80">
-                        <td colSpan={9} className="px-4 py-2 text-indigo-400 text-[11px] uppercase tracking-wider font-extrabold">
+                      <tr className="bg-slate-50 border-y border-slate-200">
+                        <td colSpan={9} className="px-4 py-2 text-[#0d47c9] text-[11px] uppercase tracking-wider font-extrabold">
                           <div className="flex items-center gap-2">
                             <span>📁 Dự án:</span>
-                            <span className="text-slate-100">{proj ? (proj as any).name : 'Vãng lai - Chưa liên kết'}</span>
-                            {proj && <span className="px-1.5 py-0.5 text-[9px] bg-indigo-50 text-indigo-700 rounded border border-indigo-200 font-mono font-bold">{(proj as any).code}</span>}
+                            <span className="text-slate-800">{proj ? (proj as any).name : 'Vãng lai - Chưa liên kết'}</span>
+                            {proj && <span className="px-1.5 py-0.5 text-[9px] bg-[#e8efff] text-[#0d47c9] rounded border border-[#bcd0ff] font-mono font-bold">{(proj as any).code}</span>}
                           </div>
                         </td>
                       </tr>
@@ -495,11 +495,11 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                             type: 'quote' as const,
                             label: 'Báo Giá',
                             code: item.code || 'BÁO GIÁ LẺ',
-                            color: 'text-indigo-600 bg-indigo-50 border-indigo-200',
+                            color: 'text-indigo-600 bg-[#e8efff] border-[#bcd0ff]',
                             statusLabel: item.isApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: item.isApproved 
-                              ? 'bg-white text-emerald-600 border-emerald-500/30 shadow-sm' 
-                              : 'bg-white text-amber-600 border-amber-500/30 shadow-sm'
+                              ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm' 
+                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
                           },
                           {
                             type: 'contract' as const,
@@ -515,8 +515,8 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                             // thành "Chờ Duyệt" dù đã duyệt thật.
                             statusLabel: (item as any).contractApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).contractApproved
-                              ? 'bg-white text-emerald-600 border-emerald-500/30 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-500/30 shadow-sm'
+                              ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
+                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
                           },
                           {
                             type: 'acceptance' as const,
@@ -525,8 +525,8 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                             color: 'text-amber-600 bg-amber-50 border-amber-200',
                             statusLabel: (item as any).acceptanceApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).acceptanceApproved
-                              ? 'bg-white text-emerald-600 border-emerald-500/30 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-500/30 shadow-sm'
+                              ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
+                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
                           },
                           {
                             type: 'liquidation' as const,
@@ -535,8 +535,8 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                             color: 'text-purple-600 bg-purple-50 border-purple-200',
                             statusLabel: (item as any).liquidationApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).liquidationApproved
-                              ? 'bg-white text-emerald-600 border-emerald-500/30 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-500/30 shadow-sm'
+                              ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
+                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
                           },
                           {
                             type: 'legal' as const,
@@ -545,8 +545,8 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                             color: 'text-rose-600 bg-rose-50 border-rose-200',
                             statusLabel: (item as any).legalApproved ? 'Đã Duyệt' : 'Chờ Duyệt',
                             statusColor: (item as any).legalApproved
-                              ? 'bg-white text-emerald-600 border-emerald-500/30 shadow-sm'
-                              : 'bg-white text-amber-600 border-amber-500/30 shadow-sm'
+                              ? 'bg-white text-emerald-600 border-emerald-200 shadow-sm'
+                              : 'bg-white text-amber-600 border-amber-200 shadow-sm'
                           }
                         ];
 
@@ -559,9 +559,9 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                                 setSelectedQuote(item);
                                 setActiveDetailTab(doc.type);
                               }}
-                              className="hover:bg-slate-900/40 transition-colors cursor-pointer"
+                              className="hover:bg-slate-50 transition-colors cursor-pointer"
                             >
-                              <td className="px-4 py-3 text-center font-mono text-slate-500 font-bold border-r border-slate-900">
+                              <td className="px-4 py-3 text-center font-mono text-slate-500 font-bold border-r border-slate-200">
                                 {globalIndex}
                               </td>
                               <td className="px-4 py-3 font-bold font-mono text-amber-500 uppercase">
@@ -574,17 +574,17 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                               </td>
                               <td className="px-4 py-3">
                                 <div>
-                                  <span className="font-semibold block text-slate-100">{item.customerName}</span>
+                                  <span className="font-semibold block text-slate-800">{item.customerName}</span>
                                   <span className="text-[10px] text-slate-500">{item.customerPhone || 'Chưa có SĐT'}</span>
                                 </div>
                               </td>
-                              <td className="px-4 py-3 max-w-[220px] truncate text-[11px] text-slate-400" title={materialsList}>
+                              <td className="px-4 py-3 max-w-[220px] truncate text-[11px] text-slate-500" title={materialsList}>
                                 {materialsList}
                               </td>
                               <td className="px-4 py-3 text-slate-450 font-medium">
                                 {item.createdAt || 'Vừa xong'}
                               </td>
-                              <td className="px-4 py-3 text-right font-mono font-bold text-slate-100">
+                              <td className="px-4 py-3 text-right font-mono font-bold text-slate-800">
                                 {(item.totalAmount || 0).toLocaleString('vi-VN')} đ
                               </td>
                               <td className="px-4 py-3 text-center">
@@ -600,7 +600,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                                       setSelectedQuote(item);
                                       setActiveDetailTab(doc.type);
                                     }}
-                                    className="p-1.5 bg-slate-900 text-slate-300 hover:text-white rounded border border-slate-800 hover:bg-slate-800 transition shadow cursor-pointer"
+                                    className="p-1.5 bg-white text-slate-600 hover:text-slate-900 rounded border border-slate-200 hover:bg-slate-100 transition shadow cursor-pointer"
                                     title={`Xem ${doc.label}`}
                                   >
                                     <Eye className="w-3.5 h-3.5" />
@@ -608,7 +608,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                                   {doc.type === 'quote' && onEditQuote && (
                                     item.isApproved ? (
                                       <span
-                                        className="p-1.5 text-slate-400 rounded border border-slate-200 shadow cursor-not-allowed"
+                                        className="p-1.5 text-slate-500 rounded border border-slate-200 shadow cursor-not-allowed"
                                         title="Đã duyệt — hủy phê duyệt để chỉnh sửa"
                                       >
                                         <Lock className="w-3.5 h-3.5" />
@@ -657,16 +657,16 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
       {/* Delete confirmation dialog */}
       {deleteTarget && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-[120] p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <h4 className="text-sm font-extrabold uppercase text-rose-500">Xác Nhận Xóa Hồ Sơ</h4>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Bạn có chắc chắn muốn xóa hồ sơ báo giá <strong className="text-white">{deleteTarget.code}</strong> khỏi hệ thống lưu trữ báo giá Nội Thất? Thao tác này không thể hoàn tác.
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Bạn có chắc chắn muốn xóa hồ sơ báo giá <strong className="text-slate-900">{deleteTarget.code}</strong> khỏi hệ thống lưu trữ báo giá Nội Thất? Thao tác này không thể hoàn tác.
             </p>
             <div className="flex gap-2 justify-center">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-lg cursor-pointer"
               >
                 Hủy bỏ
               </button>
@@ -701,7 +701,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
               </div>
               <button
                 onClick={() => setSelectedQuote(null)}
-                className="text-slate-400 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
+                className="text-slate-500 hover:text-slate-800 font-black cursor-pointer bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center transition-colors text-xs"
               >
                 ✕
               </button>
@@ -786,7 +786,7 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
                       }
                       setShowQuickCreateProj(true);
                     }}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                    className="px-4 py-2.5 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-xs rounded-xl cursor-pointer flex items-center gap-1.5 transition-all shadow-md active:scale-95"
                   >
                     <Plus className="w-4 h-4" />
                     Tạo Dự Án Nhanh
@@ -864,12 +864,12 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
       {/* Quick Create Project Drawer/Modal */}
       {showQuickCreateProj && selectedQuote && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-[130] p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full text-left space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h4 className="text-sm font-extrabold uppercase text-indigo-400">Khởi Tạo Dự Án Nhanh</h4>
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full text-left space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h4 className="text-sm font-extrabold uppercase text-[#0d47c9]">Khởi Tạo Dự Án Nhanh</h4>
               <button 
                 onClick={() => setShowQuickCreateProj(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-500 hover:text-slate-900"
               >
                 ✕
               </button>
@@ -877,21 +877,21 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
             
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Tên Dự Án Gỗ Nội Thất</label>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Tên Dự Án Gỗ Nội Thất</label>
                 <input
                   type="text"
                   value={quickProjName}
                   onChange={(e) => setQuickProjName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white outline-none focus:border-indigo-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900 outline-none focus:border-[#0d47c9]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Cột Kanban Chuyển Tới</label>
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Cột Kanban Chuyển Tới</label>
                 <select
                   value={quickProjKanbanColId}
                   onChange={(e) => setQuickProjKanbanColId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 outline-none focus:border-indigo-500"
+                  className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs text-slate-800 outline-none focus:border-[#0d47c9]"
                 >
                   <option value="col_design">Yêu Cầu Thiết Kế</option>
                   <option value="col_bid">Đấu Thầu</option>
@@ -901,18 +901,18 @@ export default function CabinetArchive({ currentUser, canEdit = true, canDelete 
               </div>
             </div>
 
-            <div className="flex gap-2 justify-end pt-2 border-t border-slate-800">
+            <div className="flex gap-2 justify-end pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowQuickCreateProj(false)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-lg"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-lg"
               >
                 Hủy bỏ
               </button>
               <button
                 type="button"
                 onClick={handleQuickCreateProject}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg"
+                className="px-4 py-2 bg-[#0d47c9] hover:bg-[#0a3aa8] text-white text-xs font-bold rounded-lg"
               >
                 Khởi tạo ngay
               </button>

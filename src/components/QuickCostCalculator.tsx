@@ -161,7 +161,7 @@ export default function QuickCostCalculator() {
           className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 transition-all cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-slate-900 flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
               <Calculator className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -216,7 +216,7 @@ export default function QuickCostCalculator() {
                 <div className="space-y-1.5">
                   {rows.map((r, i) => (
                     <div key={r.id} onKeyDown={(e) => handleRowEnter(e, i)} className="grid grid-cols-[32px_1fr_80px_64px_120px_120px_32px] gap-2 items-center">
-                      <div className="text-center text-[11px] text-slate-400 font-bold">{i + 1}</div>
+                      <div className="text-center text-[11px] text-slate-500 font-bold">{i + 1}</div>
                       <input
                         type="text"
                         value={r.name}
@@ -258,7 +258,7 @@ export default function QuickCostCalculator() {
                         onClick={() => removeRow(r.id)}
                         disabled={rows.length <= 1}
                         title="Xóa dòng"
-                        className="p-1 text-slate-400 hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
+                        className="p-1 text-slate-500 hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-all"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

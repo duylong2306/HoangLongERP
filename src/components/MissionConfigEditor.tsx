@@ -229,12 +229,12 @@ export default function MissionConfigEditor({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl space-y-3">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+    <div className="bg-white border border-slate-200 p-3.5 rounded-xl space-y-3">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-2">
         <div className="flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-amber-400 animate-pulse" />
+          <Briefcase className="w-4 h-4 text-amber-600 animate-pulse" />
           <div>
-            <span className="font-extrabold text-slate-200 text-[11px] block text-left">
+            <span className="font-extrabold text-slate-800 text-[11px] block text-left">
               NHIỆM VỤ CHI TIẾT (cấu hình trước)
             </span>
             <span className="text-[9.5px] text-slate-450 block text-left">
@@ -247,7 +247,7 @@ export default function MissionConfigEditor({
             type="button"
             onClick={handleExport}
             title="Xuất Excel danh sách nhiệm vụ cấu hình trước"
-            className="flex items-center gap-1 bg-emerald-600/90 hover:bg-emerald-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg cursor-pointer transition-colors"
+            className="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg cursor-pointer transition-colors"
           >
             <Download className="w-3 h-3" /> Export
           </button>
@@ -255,7 +255,7 @@ export default function MissionConfigEditor({
             type="button"
             onClick={() => excelInputRef.current?.click()}
             title="Nhập Excel danh sách nhiệm vụ cấu hình trước"
-            className="flex items-center gap-1 bg-indigo-600/90 hover:bg-indigo-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg cursor-pointer transition-colors"
+            className="flex items-center gap-1 bg-[#e8efff] hover:bg-[#0a3aa8] text-white text-[9px] font-bold px-2 py-1 rounded-lg cursor-pointer transition-colors"
           >
             <Upload className="w-3 h-3" /> Import
           </button>
@@ -274,24 +274,24 @@ export default function MissionConfigEditor({
       {value.length > 0 ? (
         <div className="space-y-1.5 max-h-[150px] overflow-y-auto pr-1">
           {[...value].reverse().map((mission, idx) => (
-            <div key={mission.id} className="flex items-center justify-between bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-lg text-slate-300 text-[9.5px]">
+            <div key={mission.id} className="flex items-center justify-between bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-slate-600 text-[9.5px]">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[8px] font-bold bg-slate-800 text-slate-450 w-4 h-4 flex items-center justify-center rounded shrink-0">
+                <span className="text-[8px] font-bold bg-slate-100 text-slate-450 w-4 h-4 flex items-center justify-center rounded shrink-0">
                   {idx + 1}
                 </span>
                 <div className="min-w-0">
-                  <span className="block font-bold text-slate-200 truncate">{mission.name}</span>
+                  <span className="block font-bold text-slate-800 truncate">{mission.name}</span>
                   <span className="flex items-center gap-1.5 text-[8.5px] text-slate-500 mt-0.5 flex-wrap">
                     {mission.deadline && (
-                      <span className="bg-slate-800/80 px-1 py-px rounded font-mono">📅 {formatDateForExcel(mission.deadline)}</span>
+                      <span className="bg-slate-50 px-1 py-px rounded font-mono">📅 {formatDateForExcel(mission.deadline)}</span>
                     )}
                     {mission.mainAssigneeId && (
-                      <span className="bg-amber-950/40 text-amber-400 px-1 py-px rounded">
+                      <span className="bg-amber-50 text-amber-600 px-1 py-px rounded">
                         👑 {empNameById(employees, mission.mainAssigneeId)}
                       </span>
                     )}
                     {(mission.memberIds || []).length > 0 && (
-                      <span className="bg-indigo-950/40 text-indigo-400 px-1 py-px rounded">
+                      <span className="bg-[#e8efff] text-[#0d47c9] px-1 py-px rounded">
                         👷 {mission.memberIds!.map(id => empNameById(employees, id)).join(', ')}
                       </span>
                     )}
@@ -301,7 +301,7 @@ export default function MissionConfigEditor({
               <button
                 type="button"
                 onClick={() => removeMission(mission.id)}
-                className="text-slate-500 hover:text-rose-400 p-1 hover:bg-rose-950/20 rounded cursor-pointer transition-all shrink-0"
+                className="text-slate-500 hover:text-rose-700 p-1 hover:bg-rose-50 rounded cursor-pointer transition-all shrink-0"
                 title="Xóa nhiệm vụ này"
               >
                 <X className="w-3 h-3" />
@@ -310,20 +310,20 @@ export default function MissionConfigEditor({
           ))}
         </div>
       ) : (
-        <div className="text-center py-4 bg-slate-950/40 rounded-xl border border-dashed border-slate-800 text-slate-500 text-[10px]">
+        <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-slate-500 text-[10px]">
           Chưa có cấu hình nhiệm vụ chi tiết nào.
         </div>
       )}
 
       {/* Form thêm mới */}
-      <div className="space-y-2 pt-1 border-t border-slate-800/60">
-        <div className="flex items-center gap-1 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-          <Plus className="w-3 h-3 text-amber-400" /> Thêm nhiệm vụ mới:
+      <div className="space-y-2 pt-1 border-t border-slate-200">
+        <div className="flex items-center gap-1 text-[9px] font-bold text-slate-500 uppercase tracking-wider">
+          <Plus className="w-3 h-3 text-amber-600" /> Thêm nhiệm vụ mới:
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-wider">
-              Tên nhiệm vụ <span className="text-rose-400">*</span>:
+            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider">
+              Tên nhiệm vụ <span className="text-rose-600">*</span>:
             </label>
             <input
               type="text"
@@ -331,11 +331,11 @@ export default function MissionConfigEditor({
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !isImeComposing(e)) { e.preventDefault(); addMission(); } }}
               placeholder="VD: Kiểm tra mộng tủ dưới bếp, Cắt CNC hồi tủ áo..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2.5 text-[10.5px] text-slate-200 placeholder-slate-600 outline-none focus:border-indigo-500 transition-colors"
+              className="w-full bg-white border border-slate-200 rounded-lg py-1.5 px-2.5 text-[10.5px] text-slate-800 placeholder-slate-600 outline-none focus:border-[#0d47c9] transition-colors"
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-wider">
+            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider">
               Hạn hoàn thành:
             </label>
             <input
@@ -343,15 +343,15 @@ export default function MissionConfigEditor({
               value={newDeadline}
               onChange={(e) => setNewDeadline(e.target.value)}
               title={defaultDeadlineHint || 'Mặc định tự động: cấu hình mới nhất + 1 ngày, giờ 18:00'}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg py-1.5 px-2.5 text-[10.5px] text-slate-200 outline-none focus:border-indigo-500 transition-colors font-mono"
+              className="w-full bg-white border border-slate-200 rounded-lg py-1.5 px-2.5 text-[10.5px] text-slate-800 outline-none focus:border-[#0d47c9] transition-colors font-mono"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-wider">
-              <User className="w-2.5 h-2.5 inline-block mr-0.5 text-amber-400" />
+            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider">
+              <User className="w-2.5 h-2.5 inline-block mr-0.5 text-amber-600" />
               Phụ trách chính:
             </label>
             <SearchableEmployeeSelect
@@ -362,17 +362,17 @@ export default function MissionConfigEditor({
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[9px] font-black text-slate-400 uppercase tracking-wider">
+            <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider">
               Nhân sự tham gia:
             </label>
-            <div className="flex items-center gap-1.5 flex-wrap bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 min-h-[32px]">
+            <div className="flex items-center gap-1.5 flex-wrap bg-white border border-slate-200 rounded-lg px-2 py-1 min-h-[32px]">
               {newMemberIds.map(memId => (
-                <span key={memId} className="inline-flex items-center gap-1 bg-indigo-950/50 text-indigo-300 text-[9px] font-bold px-1.5 py-0.5 rounded border border-indigo-900/50">
+                <span key={memId} className="inline-flex items-center gap-1 bg-[#e8efff] text-[#0d47c9] text-[9px] font-bold px-1.5 py-0.5 rounded border border-[#bcd0ff]">
                   {empNameById(employees, memId)}
                   <button
                     type="button"
                     onClick={() => removeMemberFromDraft(memId)}
-                    className="text-indigo-400 hover:text-rose-400 cursor-pointer"
+                    className="text-[#0d47c9] hover:text-rose-700 cursor-pointer"
                     title="Gỡ nhân sự"
                   >
                     <X className="w-2.5 h-2.5" />
@@ -383,13 +383,13 @@ export default function MissionConfigEditor({
                 <select
                   value=""
                   onChange={(e) => { addMemberToDraft(e.target.value); }}
-                  className="w-full bg-transparent text-[9.5px] text-slate-400 outline-none cursor-pointer appearance-none py-0.5"
+                  className="w-full bg-transparent text-[9.5px] text-slate-500 outline-none cursor-pointer appearance-none py-0.5"
                 >
                   <option value="">+ Thêm thợ...</option>
                   {employees
                     .filter(emp => !newMemberIds.includes(emp.id))
                     .map(emp => (
-                      <option key={emp.id} value={emp.id} className="bg-slate-950 text-slate-100">
+                      <option key={emp.id} value={emp.id} className="bg-white text-slate-800">
                         {emp.name} ({emp.department || emp.role})
                       </option>
                     ))}
@@ -402,7 +402,7 @@ export default function MissionConfigEditor({
         <button
           type="button"
           onClick={addMission}
-          className="w-full bg-amber-600/90 hover:bg-amber-500 text-slate-950 text-[10px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors"
+          className="w-full bg-amber-50 hover:bg-amber-500 text-slate-950 text-[10px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors"
         >
           <Plus className="w-3 h-3" /> Thêm nhiệm vụ
         </button>

@@ -69,17 +69,17 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-[60] p-4 font-sans text-slate-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-xs text-left animate-scaleIn">
-        <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-[60] p-4 font-sans text-slate-800">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-xs text-left animate-scaleIn">
+        <div className="flex justify-between items-center border-b border-slate-200 pb-2">
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-orange-500" />
-            <h3 className="font-extrabold text-white text-sm">Thêm nhanh Khách hàng mới</h3>
+            <h3 className="font-extrabold text-slate-900 text-sm">Thêm nhanh Khách hàng mới</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white cursor-pointer"
+            className="text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -92,7 +92,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               type="text"
               disabled
               value={quickCustName ? `KH_${getAbbrev(quickCustName)}_...` : 'KH_[Tên viết tắt]_[Mã duy nhất]'}
-              className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-orange-400 font-mono font-bold cursor-not-allowed outline-none"
+              className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-orange-600 font-mono font-bold cursor-not-allowed outline-none"
             />
           </div>
 
@@ -104,7 +104,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               placeholder="Nhập tên khách hàng..."
               value={quickCustName}
               onChange={(e) => setQuickCustName(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-855 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+              className="w-full bg-white border border-slate-855 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
             />
           </div>
 
@@ -114,7 +114,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               <select
                 value={quickCustType}
                 onChange={(e) => setQuickCustType(e.target.value as any)}
-                className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none cursor-pointer focus:border-orange-500 font-bold"
+                className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none cursor-pointer focus:border-orange-500 font-bold"
               >
                 <option value="individual">👤 Cá nhân</option>
                 <option value="organization">🏢 Tổ chức</option>
@@ -130,21 +130,21 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
                 placeholder="ví dụ: 0912345678"
                 value={quickCustPhone}
                 onChange={(e) => setQuickCustPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+                className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none font-mono focus:border-orange-500"
               />
             </div>
           </div>
 
           {quickCustType === 'organization' && (
             <div>
-              <label className="block text-slate-350 font-bold mb-1">Người đại diện <span className="text-red-400">*</span></label>
+              <label className="block text-slate-350 font-bold mb-1">Người đại diện <span className="text-red-600">*</span></label>
               <input
                 type="text"
                 required={quickCustType === 'organization'}
                 placeholder="Nhập họ tên người đại diện pháp nhân..."
                 value={quickCustRep}
                 onChange={(e) => setQuickCustRep(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
               />
             </div>
           )}
@@ -156,7 +156,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               placeholder="Địa chỉ liên hệ nhà thô..."
               value={quickCustAddress}
               onChange={(e) => setQuickCustAddress(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-855 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+              className="w-full bg-white border border-slate-855 rounded px-2.5 py-1.5 text-slate-900 outline-none focus:border-orange-500"
             />
           </div>
 
@@ -169,7 +169,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               placeholder="Mã số thuế hoặc Mã CMND..."
               value={quickCustTax}
               onChange={(e) => setQuickCustTax(e.target.value.replace(/[^0-9]/g, ''))}
-              className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+              className="w-full bg-white border border-slate-200 rounded px-2.5 py-1.5 text-slate-900 outline-none font-mono focus:border-orange-500"
             />
           </div>
 
@@ -180,15 +180,15 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
               placeholder="Nhật trình hoặc vật tư gỗ ván mong muốn..."
               value={quickCustNotes}
               onChange={(e) => setQuickCustNotes(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none"
+              className="w-full bg-white border border-slate-200 rounded p-1.5 text-slate-900 outline-none"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded cursor-pointer transition-colors"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-3 py-1.5 rounded cursor-pointer transition-colors"
             >
               Hủy bỏ
             </button>
