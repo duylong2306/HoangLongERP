@@ -2552,7 +2552,7 @@ export default function ProjectKanbanBoard({
 
       {/* PROJECT CREATION MODAL */}
       {showAddProjectModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-white/50 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -2750,16 +2750,16 @@ export default function ProjectKanbanBoard({
               setColumnAssignableId('');
               setShowAddProjectModal(false);
             }} 
-            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-4 text-xs shadow-2xl animate-in fade-in zoom-in-95 duration-200 text-slate-200"
+            className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full max-h-full flex flex-col text-[13px] shadow-2xl animate-in fade-in zoom-in-95 duration-200 text-slate-700"
           >
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 bg-emerald-50 rounded-xl border border-emerald-200">
-                  <Plus className="w-4 h-4 text-emerald-600" />
+            <div className="shrink-0 flex justify-between items-center px-5 py-3.5 border-b border-slate-200">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 bg-[#e8efff] rounded-xl border border-[#bcd0ff]">
+                  <Plus className="w-4 h-4 text-[#0d47c9]" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-white text-sm">Khởi tạo Hồ sơ Dự án mới</h3>
-                  <p className="text-[10px] text-slate-500">Thiết lập chi tiết dự án trước khi đưa vào dải Kanban</p>
+                  <h3 className="font-extrabold text-slate-900 text-[15px]">Tạo dự án mới</h3>
+                  <p className="text-[12px] text-slate-500">Nhập thông tin dự án trước khi đưa vào bảng Kanban</p>
                 </div>
               </div>
               <button
@@ -2768,34 +2768,35 @@ export default function ProjectKanbanBoard({
                   setColumnAssignableId('');
                   setShowAddProjectModal(false);
                 }}
-                className="text-slate-500 hover:text-white cursor-pointer p-1 rounded-xl hover:bg-slate-800 transition-colors"
+                aria-label="Đóng"
+                className="text-slate-500 hover:text-slate-800 cursor-pointer p-1.5 rounded-full hover:bg-slate-100 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3.5 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-3.5">
               {/* Tên dự án/công trình */}
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Tên dự án/công trình <span className="text-rose-500 font-extrabold">*</span></label>
+                <label className="block text-slate-700 font-bold mb-1">Tên dự án/công trình <span className="text-rose-500 font-extrabold">*</span></label>
                 <input
                   type="text"
                   required
                   value={newProjName}
                   onChange={(e) => setNewProjName(e.target.value)}
                   placeholder="ví dụ: Biệt Thự Sân Vườn - Phan Văn Nam"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors"
                 />
               </div>
 
               {/* Mã dự án tự sinh */}
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Mã dự án (Khóa nhập liệu)</label>
+                <label className="block text-slate-700 font-bold mb-1">Mã dự án (Khóa nhập liệu)</label>
                 <input
                   type="text"
                   disabled
                   value={newProjName ? `DA_${getAbbrev(newProjName) || 'DA'}_${projects.length + 1}` : 'DA_[Initials]_[Index]'}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-400 font-mono select-none cursor-not-allowed opacity-80"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-600 font-mono select-none cursor-not-allowed opacity-80"
                 />
               </div>
 
@@ -2803,11 +2804,11 @@ export default function ProjectKanbanBoard({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex justify-between items-center mb-1">
-                    <label className="block text-slate-350 font-bold">Chủ đầu tư (Khách hàng) <span className="text-rose-500 font-extrabold">*</span></label>
+                    <label className="block text-slate-700 font-bold">Chủ đầu tư <span className="text-rose-500 font-extrabold">*</span></label>
                     <button
                       type="button"
                       onClick={() => setShowQuickCustModal(true)}
-                      className="text-emerald-400 hover:text-emerald-300 font-bold text-[10px] flex items-center gap-0.5 transition-colors cursor-pointer"
+                      className="text-[#0d47c9] hover:text-[#0a3aa8] font-bold text-[12px] flex items-center gap-0.5 whitespace-nowrap transition-colors cursor-pointer"
                     >
                       <span>➕ Thêm nhanh</span>
                     </button>
@@ -2816,7 +2817,7 @@ export default function ProjectKanbanBoard({
                     required
                     value={newProjCustomer}
                     onChange={(e) => setNewProjCustomer(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none cursor-pointer focus:border-emerald-500 transition-colors text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors text-[13px]"
                   >
                     <option value="">-- Chọn khách hàng --</option>
                     {customers.map(c => (
@@ -2826,7 +2827,7 @@ export default function ProjectKanbanBoard({
                 </div>
 
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Loại khách hàng (Chỉ đọc)</label>
+                  <label className="block text-slate-700 font-bold mb-1">Loại khách hàng (Chỉ đọc)</label>
                   <input
                     type="text"
                     disabled
@@ -2837,7 +2838,7 @@ export default function ProjectKanbanBoard({
                         return sel.type === 'organization' ? '🏢 Tổ chức' : '👤 Cá nhân';
                       })()
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-400 outline-none select-none cursor-not-allowed opacity-80"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-slate-600 outline-none select-none cursor-not-allowed opacity-80"
                   />
                 </div>
               </div>
@@ -2845,12 +2846,12 @@ export default function ProjectKanbanBoard({
               {/* Lĩnh vực và PM phụ trách */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Lĩnh vực (Loại dự án) <span className="text-rose-500 font-extrabold">*</span></label>
+                  <label className="block text-slate-700 font-bold mb-1">Lĩnh vực (Loại dự án) <span className="text-rose-500 font-extrabold">*</span></label>
                   <select
                     required
                     value={newProjType}
                     onChange={(e) => setNewProjType(e.target.value as any)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none cursor-pointer focus:border-emerald-500 transition-colors text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors text-[13px]"
                   >
                     <option value="">-- Chọn lĩnh vực --</option>
                     <option value="construction">Xây dựng (Construction)</option>
@@ -2861,16 +2862,16 @@ export default function ProjectKanbanBoard({
                 </div>
 
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1 col-span-1">
+                  <label className="block text-slate-700 font-bold mb-1 col-span-1">
                     Trưởng dự án <span className="text-rose-500 font-extrabold">*</span>
-                    {columnAssignableId && <span className="text-amber-500 text-[10px] ml-1">(Cột Kanban chỉ định)</span>}
+                    {columnAssignableId && <span className="text-[#0d47c9] text-[13px] font-semibold ml-1">(Cột Kanban chỉ định)</span>}
                   </label>
                   {(() => {
                     console.log('[ProjectKanban] Render PM field:', { columnAssignableId, newProjPm, pmName: employees.find(e => e.id === newProjPm)?.name });
                     if (columnAssignableId) {
                       return (
-                        <div className="w-full bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-700 outline-none text-[11px] font-semibold flex items-center gap-2">
-                          <div className="w-4 h-4 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center flex-shrink-0">
+                        <div className="w-full bg-[#e8efff] border border-[#bcd0ff] rounded-xl p-2.5 text-[#0d47c9] outline-none text-[13px] font-semibold flex items-center gap-2">
+                          <div className="w-4 h-4 rounded-full bg-white border border-[#bcd0ff] flex items-center justify-center flex-shrink-0">
                             <span className="text-[8px]">✓</span>
                           </div>
                           <span>{employees.find(e => e.id === newProjPm)?.name || 'Không xác định'}</span>
@@ -2882,7 +2883,7 @@ export default function ProjectKanbanBoard({
                         required
                         value={newProjPm}
                         onChange={(e) => setNewProjPm(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none cursor-pointer focus:border-emerald-500 transition-colors text-[11px]"
+                        className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors text-[13px]"
                       >
                         <option value="">-- Chọn Trưởng dự án --</option>
                         {employees.filter(emp => emp.role === 'pm' || emp.role === 'director').map(emp => (
@@ -2896,37 +2897,37 @@ export default function ProjectKanbanBoard({
 
               {/* Địa điểm thi công */}
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Địa điểm thi công <span className="text-rose-500 font-extrabold">*</span></label>
+                <label className="block text-slate-700 font-bold mb-1">Địa điểm thi công <span className="text-rose-500 font-extrabold">*</span></label>
                 <input
                   type="text"
                   required
                   value={newProjAddress}
                   onChange={(e) => setNewProjAddress(e.target.value)}
                   placeholder="ví dụ: 120 Hùng Vương, Đà Lạt, Lâm Đồng"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors"
                 />
               </div>
 
               {/* Ngày bắt đầu và Thời hạn HĐ */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Ngày bắt đầu</label>
+                  <label className="block text-slate-700 font-bold mb-1">Ngày bắt đầu</label>
                   <input
                     type="date"
                     value={newProjStart}
                     onChange={(e) => setNewProjStart(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none focus:border-emerald-500 transition-colors font-mono text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors font-mono text-[13px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Thời hạn HĐ (tính theo ngày)</label>
+                  <label className="block text-slate-700 font-bold mb-1">Thời hạn HĐ (tính theo ngày)</label>
                   <input
                     type="number"
                     min="1"
                     placeholder="ví dụ: 90"
                     value={newProjDuration}
                     onChange={(e) => setNewProjDuration(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none focus:border-emerald-500 transition-colors font-mono"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors font-mono"
                   />
                 </div>
               </div>
@@ -2934,11 +2935,11 @@ export default function ProjectKanbanBoard({
               {/* Phân đoạn khởi tạo (Cột Kanban) */}
               <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Phân đoạn khởi tạo (Cột Kanban)</label>
+                  <label className="block text-slate-700 font-bold mb-1">Phân đoạn khởi tạo (Cột Kanban)</label>
                   <select
                     value={newProjColumnId}
                     onChange={(e) => setNewProjColumnId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none cursor-pointer focus:border-emerald-500 transition-colors font-bold text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors font-bold text-[13px]"
                   >
                     {columns.map(col => (
                       <option key={col.id} value={col.id}>{col.name}</option>
@@ -2949,34 +2950,34 @@ export default function ProjectKanbanBoard({
 
               {/* Ghi chú đặc thù */}
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Ghi chú đặc thù (Nhật trình / Yêu cầu kỹ nghệ)</label>
+                <label className="block text-slate-700 font-bold mb-1">Ghi chú đặc thù (Nhật trình / Yêu cầu kỹ nghệ)</label>
                 <textarea
                   value={newProjNotes}
                   onChange={(e) => setNewProjNotes(e.target.value)}
                   rows={2}
                   placeholder="mô tả các yêu cầu cốt thô, nội mộc hay các ràng buộc tiến độ liên thông..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-800">
+            <div className="shrink-0 flex justify-end gap-2.5 px-5 py-3.5 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
               <button
                 type="button"
                 onClick={() => {
                   setColumnAssignableId('');
                   setShowAddProjectModal(false);
                 }}
-                className="bg-slate-800 hover:bg-slate-755 text-slate-300 font-extrabold text-[11px] px-4 py-2 rounded-xl cursor-pointer transition-colors"
+                className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-[13px] px-4 py-2 rounded-xl cursor-pointer transition-colors"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
-                style={{ color: '#ffffff' }} className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] px-4 py-2 rounded-xl cursor-pointer transition-colors flex items-center gap-1.5 shadow-md shadow-emerald-950/20"
+                style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-[13px] px-4 py-2 rounded-xl cursor-pointer transition-colors flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
-                Khởi tạo dự án
+                Tạo dự án
               </button>
             </div>
           </form>
@@ -2985,59 +2986,59 @@ export default function ProjectKanbanBoard({
 
       {/* QUICK ADD CUSTOMER MODAL OVERLAY */}
       {showQuickCustModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-[60] p-4 font-sans text-slate-200">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-xs text-left animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4 font-sans text-slate-700">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-5 space-y-4 shadow-2xl text-[13px] text-slate-700 text-left animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-orange-500" />
-                <h3 className="font-extrabold text-white text-sm">Thêm nhanh Khách hàng mới</h3>
+                <Users className="w-5 h-5 text-[#0d47c9]" />
+                <h3 className="font-extrabold text-slate-900 text-[15px]">Thêm nhanh Khách hàng mới</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowQuickCustModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-500 hover:text-slate-800 cursor-pointer p-1.5 rounded-full hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleQuickAddCustomerSubmit} className="space-y-3">
+            <form onSubmit={handleQuickAddCustomerSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-slate-450 font-semibold mb-1">Mã khách hàng tự sinh</label>
+                <label className="block text-slate-600 font-semibold mb-1">Mã khách hàng tự sinh</label>
                 <input
                   type="text"
                   disabled
                   value={quickCustName ? `KH_${getAbbrev(quickCustName)}_...` : 'KH_[Tên viết tắt]_[Mã duy nhất]'}
-                  className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-orange-400 font-mono font-bold cursor-not-allowed outline-none"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-600 font-mono font-bold cursor-not-allowed outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Tên khách hàng <span className="text-red-500">*</span></label>
+                <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Tên khách hàng <span className="text-red-500">*</span></label>
                 <input
                   type="text"
                   required
                   placeholder="Nhập tên khách hàng..."
                   value={quickCustName}
                   onChange={(e) => setQuickCustName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Loại khách hàng</label>
+                  <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Loại khách hàng</label>
                   <select
                     value={quickCustType}
                     onChange={(e) => setQuickCustType(e.target.value as any)}
-                    className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none cursor-pointer focus:border-orange-500 font-bold"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 font-bold"
                   >
                     <option value="individual">👤 Cá nhân</option>
                     <option value="organization">🏢 Tổ chức</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Số điện thoại (* kiểu số)</label>
+                  <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Số điện thoại (* kiểu số)</label>
                   <input
                     type="text"
                     required
@@ -3046,38 +3047,38 @@ export default function ProjectKanbanBoard({
                     placeholder="ví dụ: 0912345678"
                     value={quickCustPhone}
                     onChange={(e) => setQuickCustPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                    className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 outline-none font-mono focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15"
                   />
                 </div>
               </div>
 
               {quickCustType === 'organization' && (
                 <div>
-                  <label className="block text-slate-350 font-bold mb-1">Người đại diện <span className="text-red-400">*</span></label>
+                  <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Người đại diện <span className="text-red-400">*</span></label>
                   <input
                     type="text"
                     required={quickCustType === 'organization'}
                     placeholder="Nhập họ tên người đại diện pháp nhân..."
                     value={quickCustRep}
                     onChange={(e) => setQuickCustRep(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Địa chỉ</label>
+                <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Địa chỉ</label>
                 <input
                   type="text"
                   placeholder="Địa chỉ liên hệ nhà thô..."
                   value={quickCustAddress}
                   onChange={(e) => setQuickCustAddress(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none focus:border-orange-500"
+                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-350 font-bold mb-1">MST / CMND (* kiểu số)</label>
+                <label className="block text-slate-700 text-[12px] font-bold mb-1.5">MST / CMND (* kiểu số)</label>
                 <input
                   type="text"
                   pattern="[0-9]*"
@@ -3085,32 +3086,32 @@ export default function ProjectKanbanBoard({
                   placeholder="Mã số thuế hoặc Mã CMND..."
                   value={quickCustTax}
                   onChange={(e) => setQuickCustTax(e.target.value.replace(/[^0-9]/g, ''))}
-                  className="w-full bg-slate-950 border border-slate-850 rounded px-2.5 py-1.5 text-white outline-none font-mono focus:border-orange-500"
+                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 outline-none font-mono focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-350 font-bold mb-1">Ghi chú lưu ý</label>
+                <label className="block text-slate-700 text-[12px] font-bold mb-1.5">Ghi chú lưu ý</label>
                 <textarea
                   rows={2}
                   placeholder="Nhật trình hoặc vật tư gỗ ván mong muốn..."
                   value={quickCustNotes}
                   onChange={(e) => setQuickCustNotes(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-850 rounded p-1.5 text-white outline-none"
+                  className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowQuickCustModal(false)}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded cursor-pointer transition-colors"
+                  className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2 rounded-xl cursor-pointer transition-colors"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  style={{ color: '#ffffff' }} className="bg-orange-600 hover:bg-orange-500 text-white font-bold px-4 py-1.5 rounded cursor-pointer transition-colors"
+                  style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold px-4 py-2 rounded-xl cursor-pointer transition-colors"
                 >
                   Thêm & Chọn
                 </button>
@@ -3215,7 +3216,7 @@ export default function ProjectKanbanBoard({
                               }
                               openEditColumn(col);
                             }}
-                            className={`flex items-center gap-2.5 w-full px-3.5 py-2 text-xs transition-colors ${canEditColumn ? 'text-slate-700 hover:bg-[#d6e2ff] hover:text-[#0d47c9] cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
+                            className={`flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] transition-colors ${canEditColumn ? 'text-slate-700 hover:bg-[#e8efff] hover:text-[#0d47c9] cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
                           >
                             <Edit2 className="w-3.5 h-3.5 text-[#0d47c9]" />
                             <span className="font-semibold">Đổi tên & cấu hình</span>
@@ -3230,7 +3231,7 @@ export default function ProjectKanbanBoard({
                               setActiveWorkflowColId(col.id);
                               setShowAutoWorkflowModal(true);
                             }}
-                            className={`flex items-center gap-2.5 w-full px-3.5 py-2 text-xs transition-colors ${canConfigureColumnAutomation ? 'text-slate-700 hover:bg-[#d6e2ff] hover:text-[#0d47c9] cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
+                            className={`flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] transition-colors ${canConfigureColumnAutomation ? 'text-slate-700 hover:bg-[#e8efff] hover:text-[#0d47c9] cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
                           >
                             <Settings className="w-3.5 h-3.5 text-[#0d47c9]" />
                             <span className="font-semibold">Cấu hình tự động</span>
@@ -3245,7 +3246,7 @@ export default function ProjectKanbanBoard({
                               }
                               deleteColumn(col.id);
                             }}
-                            className={`flex items-center gap-2.5 w-full px-3.5 py-2 text-xs transition-colors ${canDeleteColumn ? 'text-red-600 hover:bg-red-50 cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
+                            className={`flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] transition-colors ${canDeleteColumn ? 'text-red-600 hover:bg-red-50 cursor-pointer' : 'text-slate-300 cursor-not-allowed'}`}
                           >
                             <X className="w-3.5 h-3.5 text-red-500" />
                             <span className="font-semibold">Xóa cột phân đoạn</span>
@@ -5307,7 +5308,7 @@ export default function ProjectKanbanBoard({
             helpText: 'Dự án sẽ tự động bàn giao tài khoản phụ trách chính (PM) sang thành viên được chọn dưới đây khi chuyển tới giai đoạn này.',
             icon: User,
             iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
-            iconColor: 'text-[#0d47c9] text-[#0d47c9]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.assignId,
           },
           statusSet: {
@@ -5315,8 +5316,8 @@ export default function ProjectKanbanBoard({
             description: 'Tự động đổi trạng thái dự án khi kéo thẻ vào cột.',
             helpText: 'Dự án sẽ tự động cập nhật trạng thái (Đang triển khai / Tạm ngưng / Hoàn thành / Đang Bảo Trì / Đã Hủy) khi thẻ công trình được kéo vào phân đoạn này. Quy trình này LUÔN được kích hoạt trên mọi cột với giá trị mặc định "Đang triển khai" — bạn chỉ việc chọn giá trị phù hợp cho từng cột.',
             icon: ListTodo,
-            iconBg: 'bg-orange-500/10 border border-orange-500/30',
-            iconColor: 'text-orange-400',
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.statusSet,
           },
           status: {
@@ -5324,8 +5325,8 @@ export default function ProjectKanbanBoard({
             description: 'Tự động chuyển dự án sang phân đoạn khác khi hoàn thành.',
             helpText: 'Hệ thống sẽ tự động chuyển thẻ dự án này sang cột/giai đoạn được chỉ định dưới đây khi toàn bộ các công việc con hiện có hoàn thành (Ví dụ: Đạt mốc 2/2, 3/3, ... việc con hoàn tất).',
             icon: ArrowRight,
-            iconBg: 'bg-emerald-500/10 border border-emerald-500/30',
-            iconColor: 'text-emerald-450 text-emerald-400',
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.statusUpdate,
           },
           noDeadline: {
@@ -5333,8 +5334,8 @@ export default function ProjectKanbanBoard({
             description: 'Thẻ ở cột này không hiện trễ hẹn / số ngày còn lại.',
             helpText: 'Dùng cho cột đã xong việc (VD: Hoàn thành). Khi bật, thẻ dự án nằm trong cột này sẽ không còn hiện "Trễ n ngày" hay "Còn n ngày" dù đã quá thời hạn.',
             icon: Clock,
-            iconBg: 'bg-slate-500/10 border border-slate-500/30',
-            iconColor: 'text-slate-400',
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.noDeadline,
           },
           textStyle: {
@@ -5351,8 +5352,8 @@ export default function ProjectKanbanBoard({
             description: 'Kích hoạt tờ trình duyệt cấp quản lý tối cao.',
             helpText: 'Tự động gửi thông tin và đề xuất trạng thái chờ Ban Giám Đốc hoặc Kế Toán Trưởng phê duyệt liên thông.',
             icon: Shield,
-            iconBg: 'bg-amber-500/10 border border-amber-500/30',
-            iconColor: 'text-amber-500',
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.approvalRole && auto.approvalRole !== 'none',
           },
           subtask: {
@@ -5360,8 +5361,8 @@ export default function ProjectKanbanBoard({
             description: 'Tạo công việc độc lập tự kích hoạt trong xưởng.',
             helpText: 'Tự động bổ nhiệm thêm các tác vụ thi công phụ trực thuộc hồ sơ công trình hiện tại.',
             icon: Plus,
-            iconBg: 'bg-pink-500/10 border border-pink-500/30',
-            iconColor: 'text-pink-400',
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.subtaskTitle || (auto?.subtaskTitles && auto.subtaskTitles.some((t: any) => !!t)),
           },
         };
@@ -5445,11 +5446,11 @@ export default function ProjectKanbanBoard({
             case 'assignee':
               return (
                 <div className="space-y-2 text-left">
-                  <label className="block text-slate-350 font-bold mb-1">Trưởng Dự Án phụ trách mới</label>
+                  <label className="block text-slate-700 font-bold mb-1">Trưởng Dự Án phụ trách mới</label>
                   <select
                     value={auto.assignId || ''}
                     onChange={(e) => updateColAutomation(activeWorkflowColId, { assignId: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none cursor-pointer text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer text-[11px]"
                   >
                     <option value="">-- Chọn cán bộ phụ trách --</option>
                     {employees.map(emp => (
@@ -5467,18 +5468,18 @@ export default function ProjectKanbanBoard({
             case 'statusSet':
               return (
                 <div className="space-y-2 text-left">
-                  <label className="block text-slate-350 font-bold mb-1">Trạng thái dự án được cập nhật khi kéo thẻ vào cột</label>
+                  <label className="block text-slate-700 font-bold mb-1">Trạng thái dự án được cập nhật khi kéo thẻ vào cột</label>
                   <select
                     value={auto.statusSet || STATUS_SET_DEFAULT}
                     onChange={(e) => updateColAutomation(activeWorkflowColId, { statusSet: e.target.value as ProjectStatus })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none cursor-pointer text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer text-[11px]"
                   >
                     {STATUS_SET_OPTIONS.map(opt => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
                     ))}
                   </select>
                   <p className="text-[10px] text-slate-500">
-                    Khi thẻ dự án được kéo vào cột này, hệ thống sẽ tự động cập nhật trạng thái dự án thành <strong className="text-slate-300">{STATUS_SET_OPTIONS.find(o => o.value === (auto.statusSet || STATUS_SET_DEFAULT))?.label}</strong>.
+                    Khi thẻ dự án được kéo vào cột này, hệ thống sẽ tự động cập nhật trạng thái dự án thành <strong className="text-slate-700">{STATUS_SET_OPTIONS.find(o => o.value === (auto.statusSet || STATUS_SET_DEFAULT))?.label}</strong>.
                   </p>
                 </div>
               );
@@ -5486,11 +5487,11 @@ export default function ProjectKanbanBoard({
             case 'status':
               return (
                 <div className="space-y-2 text-left">
-                  <label className="block text-slate-350 font-bold mb-1">Cột phân đoạn tự chuyển dự án sang</label>
+                  <label className="block text-slate-700 font-bold mb-1">Cột phân đoạn tự chuyển dự án sang</label>
                   <select
                     value={auto.statusUpdate || ''}
                     onChange={(e) => updateColAutomation(activeWorkflowColId, { statusUpdate: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none cursor-pointer text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer text-[11px]"
                   >
                     <option value="">-- Chọn cột chuyển tới --</option>
                     {columns.filter(c => c.id !== activeWorkflowColId).map(col => (
@@ -5508,7 +5509,7 @@ export default function ProjectKanbanBoard({
             case 'noDeadline':
               return (
                 <div className="space-y-2 text-left">
-                  <p className="text-[11px] text-slate-300">
+                  <p className="text-[11px] text-slate-700">
                     {auto.noDeadline
                       ? 'Đang BẬT: thẻ dự án ở cột này không hiện trễ hẹn hay số ngày còn lại.'
                       : 'Đang TẮT: thẻ dự án ở cột này vẫn hiện số ngày còn lại / trễ hẹn như bình thường.'}
@@ -5520,11 +5521,11 @@ export default function ProjectKanbanBoard({
             case 'approval':
               return (
                 <div className="space-y-2 text-left">
-                  <label className="block text-slate-350 font-bold mb-1">Trình phê duyệt chỉ tiêu</label>
+                  <label className="block text-slate-700 font-bold mb-1">Trình phê duyệt chỉ tiêu</label>
                   <select
                     value={auto.approvalRole || 'director'}
                     onChange={(e) => updateColAutomation(activeWorkflowColId, { approvalRole: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none cursor-pointer text-[11px]"
+                    className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer text-[11px]"
                   >
                     <option value="director">Giám Đốc tối cao (Trương Hữu Long)</option>
                     <option value="accountant">Kế Toán chi phí (Lê Thị Mai)</option>
@@ -5600,8 +5601,8 @@ export default function ProjectKanbanBoard({
 
               return (
                 <div className="space-y-3 text-left">
-                  <div className="flex justify-between items-center bg-slate-950/40 p-2 rounded-xl border border-slate-800">
-                    <span className="text-slate-350 font-bold text-xs uppercase tracking-wider">
+                  <div className="flex justify-between items-center bg-slate-50 p-2 rounded-xl border border-slate-300">
+                    <span className="text-slate-700 font-bold text-xs uppercase tracking-wider">
                       Danh sách công việc con ({subtasks.length} công việc)
                     </span>
                     <button
@@ -5617,9 +5618,9 @@ export default function ProjectKanbanBoard({
                     {subtasks.map((task, index) => {
                       const subtaskAuto = (auto.subtaskAutomations && auto.subtaskAutomations[index]) ? auto.subtaskAutomations[index] : {};
                       return (
-                        <div key={index} className="space-y-1.5 p-2.5 rounded-xl border border-slate-850/40 bg-slate-900/60 transition-colors">
+                        <div key={index} className="space-y-1.5 p-2.5 rounded-xl border border-slate-300 bg-slate-50 transition-colors">
                           <div className="flex gap-2 items-center">
-                            <span className="text-[10px] font-mono text-slate-500 bg-slate-950 w-5 h-5 flex items-center justify-center rounded-full shrink-0 font-bold">
+                            <span className="text-[10px] font-mono text-slate-500 bg-white w-5 h-5 flex items-center justify-center rounded-full shrink-0 font-bold">
                               {index + 1}
                             </span>
                             <input
@@ -5627,7 +5628,7 @@ export default function ProjectKanbanBoard({
                               value={task}
                               onChange={(e) => handleSubtaskChange(index, e.target.value)}
                               placeholder={`Nhập nội dung công việc con thứ ${index + 1}...`}
-                              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2 text-white outline-none text-[11px] focus:border-[#0d47c9] transition-colors"
+                              className="flex-1 bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none text-[11px] focus:border-[#0d47c9] transition-colors"
                             />
                             
                             {/* Nút Quy Trình Tự Động Công Việc Con */}
@@ -5637,7 +5638,7 @@ export default function ProjectKanbanBoard({
                               className={`p-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 text-[10px] font-bold ${
                                 activeSubtaskRuleIndex === index 
                                   ? 'bg-amber-500 border-amber-500/50 text-slate-950 shadow-md scale-[1.02]' 
-                                  : 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-slate-400 hover:text-white'
+                                  : 'bg-white hover:bg-slate-100 border-slate-300 text-slate-600 hover:text-white'
                               }`}
                               title="Kiểm soát cấu hình Quy trình tự động"
                             >
@@ -5670,7 +5671,7 @@ export default function ProjectKanbanBoard({
                             if (!hasAssignee && !hasApproval && !hasCost && !hasMaterial && !hasDocs && !hasSubcontractor && !hasCheck) return null;
 
                             return (
-                              <div className="flex flex-wrap gap-1.5 items-center px-7 text-[9.5px] text-slate-400 select-none pb-1">
+                              <div className="flex flex-wrap gap-1.5 items-center px-7 text-[9.5px] text-slate-600 select-none pb-1">
                                 {hasAssignee && (
                                   <span className="text-[#0d47c9] bg-[#e8efff] border border-[#bcd0ff] px-2 py-0.5 rounded font-extrabold flex items-center gap-1">
                                     👤 Thợ: {employees.find(e => e.id === subtaskAuto.assignId)?.name || 'Mặc định'}
@@ -5726,20 +5727,20 @@ export default function ProjectKanbanBoard({
                         onClick={() => setActiveSubtaskRuleIndex(null)}
                       >
                         <div 
-                          className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
+                          className="w-full max-w-4xl bg-white border border-slate-300 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {/* Modal Header */}
-                          <div className="flex justify-between items-center bg-slate-950 p-4.5 border-b border-slate-800 shrink-0">
+                          <div className="flex justify-between items-center bg-white p-4.5 border-b border-slate-300 shrink-0">
                             <div className="flex items-center gap-3">
                               <div className="p-2 bg-amber-500/10 rounded-xl border border-amber-500/20">
-                                <Zap className="w-5 h-5 text-amber-400 animate-pulse" />
+                                <Zap className="w-5 h-5 text-amber-600 animate-pulse" />
                               </div>
                               <div>
-                                <h4 className="font-extrabold text-sm text-white uppercase tracking-wider">
+                                <h4 className="font-extrabold text-sm text-slate-900 uppercase tracking-wider">
                                   Cấu hình Quy trình tự động công việc con
                                 </h4>
-                                <p className="text-[10px] text-amber-400 font-bold uppercase tracking-wider mt-0.5">
+                                <p className="text-[10px] text-amber-600 font-bold uppercase tracking-wider mt-0.5">
                                   CÔNG VIỆC CON #{index + 1}: "{task || 'Công việc con'}"
                                 </p>
                               </div>
@@ -5747,18 +5748,18 @@ export default function ProjectKanbanBoard({
                             <button
                               type="button"
                               onClick={() => setActiveSubtaskRuleIndex(null)}
-                              className="p-1.5 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors cursor-pointer"
+                              className="p-1.5 hover:bg-slate-100 rounded-xl text-slate-600 hover:text-white transition-colors cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>
                           </div>
 
                           {/* Modal Content */}
-                          <div className="p-6 overflow-y-auto space-y-4 custom-scrollbar text-[11.5px] text-slate-300">
+                          <div className="p-6 overflow-y-auto space-y-4 custom-scrollbar text-[11.5px] text-slate-700">
                             {/* Layout 2 cột giống Nhân sự công triển */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                               {/* 1. Giao cho người thực hiện (Sử dụng cấu trúc avatar & select đè lên giống PM chính) */}
-                              <div className="bg-slate-900 border border-slate-800/60 p-3 rounded-xl flex items-center gap-3 relative group hover:border-slate-700 transition-colors">
+                              <div className="bg-white border border-slate-300 p-3 rounded-xl flex items-center gap-3 relative group hover:border-slate-400 transition-colors">
                                 {(() => {
                                   const assignedEmp = employees.find(e => e.id === subtaskAuto.assignId);
                                   return (
@@ -5766,7 +5767,7 @@ export default function ProjectKanbanBoard({
                                       {/* Avatar tròn tương tác */}
                                       <div className="relative shrink-0 w-11 h-11">
                                         <UserAvatar employee={assignedEmp || null} size="lg" className={`shadow-md ${assignedEmp ? '' : 'opacity-50'}`} />
-                                        <span className="absolute -bottom-1 -right-0.5 bg-slate-950 text-[#0d47c9] border border-slate-800 w-4.5 h-4.5 rounded-full flex items-center justify-center text-[9px] font-bold">
+                                        <span className="absolute -bottom-1 -right-0.5 bg-white text-[#0d47c9] border border-slate-300 w-4.5 h-4.5 rounded-full flex items-center justify-center text-[9px] font-bold">
                                           ⚙️
                                         </span>
                                         {/* Select ẩn đè lên avatar */}
@@ -5776,9 +5777,9 @@ export default function ProjectKanbanBoard({
                                           className="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10"
                                           title="Nhấp vào avatar để thay đổi người thực hiện"
                                         >
-                                          <option value="" className="bg-slate-950 text-slate-400">-- Chưa gán / Theo PM --</option>
+                                          <option value="" className="bg-white text-slate-600">-- Chưa gán / Theo PM --</option>
                                           {employees.map(emp => (
-                                            <option key={emp.id} value={emp.id} className="bg-slate-950 text-slate-200">
+                                            <option key={emp.id} value={emp.id} className="bg-white text-slate-700">
                                               {emp.name} ({emp.department})
                                             </option>
                                           ))}
@@ -5793,7 +5794,7 @@ export default function ProjectKanbanBoard({
                                           employees={employees}
                                           placeholder="Mặc định (Sử dụng PM)"
                                         />
-                                        <span className="block text-[9.5px] text-slate-400 font-mono mt-1 truncate">
+                                        <span className="block text-[9.5px] text-slate-600 font-mono mt-1 truncate">
                                           {assignedEmp ? assignedEmp.department : 'Nhấp chọn để gán thợ...'}
                                         </span>
                                       </div>
@@ -5805,13 +5806,13 @@ export default function ProjectKanbanBoard({
                             </div>
 
                             {/* Gửi yêu cầu phê duyệt */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                   <Shield className={`w-4 h-4 ${subtaskAuto.isApprovalEnabled === true ? 'text-[#0d47c9]' : 'text-slate-600'}`} />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block">Cấu hình Quy trình Phê duyệt</span>
-                                    <span className="text-[9.5px] text-slate-450 block">Mở nút "Yêu cầu phê duyệt" & Bắt buộc duyệt đối với việc con này</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block">Cấu hình Quy trình Phê duyệt</span>
+                                    <span className="text-[9.5px] text-slate-600 block">Mở nút "Yêu cầu phê duyệt" & Bắt buộc duyệt đối với việc con này</span>
                                   </div>
                                 </div>
                                 <button
@@ -5835,8 +5836,8 @@ export default function ProjectKanbanBoard({
                                 </button>
                               </div>
                               {subtaskAuto.isApprovalEnabled === true && (
-                                <div className="mt-2.5 pt-2.5 border-t border-slate-800 space-y-1">
-                                  <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người phê duyệt mặc định <span className="text-rose-400">*</span>:</label>
+                                <div className="mt-2.5 pt-2.5 border-t border-slate-300 space-y-1">
+                                  <label className="block text-[9px] font-black text-rose-600 uppercase tracking-wider">Người phê duyệt mặc định <span className="text-rose-600">*</span>:</label>
                                   <SearchableEmployeeSelect
                                     value={subtaskAuto.defaultApproverId || ''}
                                     onChange={(val) => updateSubtaskAutomation(index, { defaultApproverId: val || undefined })}
@@ -5849,13 +5850,13 @@ export default function ProjectKanbanBoard({
                             </div>
 
                             {/* Đề xuất chi phí */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <DollarSign className={`w-4 h-4 ${subtaskAuto.isCostEnabled === true ? 'text-emerald-400' : 'text-slate-600'}`} />
+                                  <DollarSign className={`w-4 h-4 ${subtaskAuto.isCostEnabled === true ? 'text-emerald-600' : 'text-slate-600'}`} />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block">Cấu hình Đề xuất chi phí</span>
-                                    <span className="text-[9.5px] text-slate-450 block">Mở/Đóng nút "Đề xuất chi phí" trong chi tiết công việc con</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block">Cấu hình Đề xuất chi phí</span>
+                                    <span className="text-[9.5px] text-slate-600 block">Mở/Đóng nút "Đề xuất chi phí" trong chi tiết công việc con</span>
                                   </div>
                                 </div>
                                 <button
@@ -5878,9 +5879,9 @@ export default function ProjectKanbanBoard({
                                 </button>
                               </div>
                               {subtaskAuto.isCostEnabled === true && (
-                                <div className="mt-2.5 pt-2.5 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="mt-2.5 pt-2.5 border-t border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                   <div className="space-y-1">
-                                    <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người xét duyệt mặc định:</label>
+                                    <label className="block text-[9px] font-black text-rose-600 uppercase tracking-wider">Người xét duyệt mặc định:</label>
                                     <SearchableEmployeeSelect
                                       value={subtaskAuto.costApproverId || ''}
                                       onChange={(val) => updateSubtaskAutomation(index, { costApproverId: val || undefined })}
@@ -5889,7 +5890,7 @@ export default function ProjectKanbanBoard({
                                     />
                                   </div>
                                   <div className="space-y-1">
-                                    <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người quyết toán mặc định:</label>
+                                    <label className="block text-[9px] font-black text-rose-600 uppercase tracking-wider">Người quyết toán mặc định:</label>
                                     <SearchableEmployeeSelect
                                       value={subtaskAuto.costSettlerId || ''}
                                       onChange={(val) => updateSubtaskAutomation(index, { costSettlerId: val || undefined })}
@@ -5902,13 +5903,13 @@ export default function ProjectKanbanBoard({
                             </div>
 
                             {/* Đề xuất vật tư */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <Zap className={`w-4 h-4 ${subtaskAuto.isMaterialEnabled === true ? 'text-amber-400' : 'text-slate-600'}`} />
+                                  <Zap className={`w-4 h-4 ${subtaskAuto.isMaterialEnabled === true ? 'text-amber-600' : 'text-slate-600'}`} />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block">Cấu hình Đề xuất vật tư</span>
-                                    <span className="text-[9.5px] text-slate-450 block">Mở/Đóng nút "Đề xuất vật tư" trong chi tiết công việc con</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block">Cấu hình Đề xuất vật tư</span>
+                                    <span className="text-[9.5px] text-slate-600 block">Mở/Đóng nút "Đề xuất vật tư" trong chi tiết công việc con</span>
                                   </div>
                                 </div>
                                 <button
@@ -5934,13 +5935,13 @@ export default function ProjectKanbanBoard({
 
 
                             {/* Hồ sơ công trình */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <FileText className={`w-4 h-4 ${subtaskAuto.isDocGenerationEnabled === true ? 'text-rose-400' : 'text-slate-600'}`} />
+                                  <FileText className={`w-4 h-4 ${subtaskAuto.isDocGenerationEnabled === true ? 'text-rose-600' : 'text-slate-600'}`} />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block">Hồ sơ công trình</span>
-                                    <span className="text-[9.5px] text-slate-450 block">Mở bộ nút lưu trữ thiết kế</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block">Hồ sơ công trình</span>
+                                    <span className="text-[9.5px] text-slate-600 block">Mở bộ nút lưu trữ thiết kế</span>
                                   </div>
                                 </div>
                                 <button
@@ -5961,13 +5962,13 @@ export default function ProjectKanbanBoard({
                             </div>
 
                             {/* Liên kết Thầu phụ */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <Link className={`w-4 h-4 ${subtaskAuto.isSubcontractorEnabled === true ? 'text-orange-400' : 'text-slate-600'}`} />
+                                  <Link className={`w-4 h-4 ${subtaskAuto.isSubcontractorEnabled === true ? 'text-[#0d47c9]' : 'text-slate-600'}`} />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block">Cấu hình Liên kết Thầu phụ</span>
-                                    <span className="text-[9.5px] text-slate-450 block">Mở/Đóng nút "Liên kết Thầu phụ" trong chi tiết công việc con</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block">Cấu hình Liên kết Thầu phụ</span>
+                                    <span className="text-[9.5px] text-slate-600 block">Mở/Đóng nút "Liên kết Thầu phụ" trong chi tiết công việc con</span>
                                   </div>
                                 </div>
                                 <button
@@ -5992,10 +5993,10 @@ export default function ProjectKanbanBoard({
                                 </button>
                               </div>
                               {subtaskAuto.isSubcontractorEnabled === true && (
-                                <div className="mt-2.5 pt-2.5 border-t border-slate-800 space-y-3">
+                                <div className="mt-2.5 pt-2.5 border-t border-slate-300 space-y-3">
                                   {/* Dropdown chọn thầu phụ từ Supabase (accounting_subcontractors table) */}
                                   <div>
-                                    <label className="block text-orange-400 font-bold text-[9px] uppercase tracking-wider mb-1">Chọn Thầu Phụ từ Dữ Liệu Kế Toán:</label>
+                                    <label className="block text-[#0d47c9] font-bold text-[9px] uppercase tracking-wider mb-1">Chọn Thầu Phụ từ Dữ Liệu Kế Toán:</label>
                                     <select
                                       value={subtaskAuto.subcontractorId || ''}
                                       onChange={(e) => {
@@ -6016,7 +6017,7 @@ export default function ProjectKanbanBoard({
                                           }
                                         }
                                       }}
-                                      className="w-full bg-slate-950 border border-slate-800 rounded p-2 text-slate-200 outline-none text-[10px] focus:border-orange-500 font-medium"
+                                      className="w-full bg-white border border-slate-300 rounded p-2 text-slate-700 outline-none text-[10px] focus:border-[#0d47c9] font-medium"
                                     >
                                       <option value="">-- Chọn đối tác thầu phụ --</option>
                                       {subcontractors.map((sup: any) => (
@@ -6030,7 +6031,7 @@ export default function ProjectKanbanBoard({
                                   {/* Approver & Settler dropdowns (theo mẫu popup) */}
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div className="space-y-1">
-                                      <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người xét duyệt mặc định:</label>
+                                      <label className="block text-[9px] font-black text-rose-600 uppercase tracking-wider">Người xét duyệt mặc định:</label>
                                       <SearchableEmployeeSelect
                                         value={subtaskAuto.subcontractorApproverId || ''}
                                         onChange={(val) => updateSubtaskAutomation(index, { subcontractorApproverId: val || undefined })}
@@ -6039,7 +6040,7 @@ export default function ProjectKanbanBoard({
                                       />
                                     </div>
                                     <div className="space-y-1">
-                                      <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người quyết toán mặc định:</label>
+                                      <label className="block text-[9px] font-black text-rose-600 uppercase tracking-wider">Người quyết toán mặc định:</label>
                                       <SearchableEmployeeSelect
                                         value={subtaskAuto.subcontractorSettlerId || ''}
                                         onChange={(val) => updateSubtaskAutomation(index, { subcontractorSettlerId: val || undefined })}
@@ -6053,13 +6054,13 @@ export default function ProjectKanbanBoard({
                             </div>
 
                             {/* Checklist / Đo kiểm */}
-                            <div className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl space-y-3">
-                              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <div className="bg-white border border-slate-300 p-3.5 rounded-xl space-y-3">
+                              <div className="flex items-center justify-between border-b border-slate-300 pb-2">
                                 <div className="flex items-center gap-2">
                                   <CheckSquare className="w-4 h-4 text-amber-500 animate-pulse" />
                                   <div>
-                                    <span className="font-extrabold text-slate-200 text-[11px] block text-left">Đầu mục đo kiểm / Checklist kỹ thuật</span>
-                                    <span className="text-[9.5px] text-slate-450 block text-left">Các bước thợ thi công phải đo, kiểm tra thực tế, chụp ảnh đối chứng</span>
+                                    <span className="font-extrabold text-slate-700 text-[11px] block text-left">Đầu mục đo kiểm / Checklist kỹ thuật</span>
+                                    <span className="text-[9.5px] text-slate-600 block text-left">Các bước thợ thi công phải đo, kiểm tra thực tế, chụp ảnh đối chứng</span>
                                   </div>
                                 </div>
                               </div>
@@ -6069,9 +6070,9 @@ export default function ProjectKanbanBoard({
                                 <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
                                   {subtaskAuto.checklistTexts.map((chk: string, chkIdx: number) => {
                                     return (
-                                      <div key={chkIdx} className="flex items-center justify-between bg-slate-950 border border-slate-800 px-2.5 py-1.5 rounded-xl text-slate-300 font-mono text-[9.5px]">
+                                      <div key={chkIdx} className="flex items-center justify-between bg-white border border-slate-300 px-2.5 py-1.5 rounded-xl text-slate-700 font-mono text-[9.5px]">
                                         <div className="flex items-center gap-2 truncate">
-                                          <span className="text-[8px] font-bold bg-slate-800 text-slate-450 w-4 h-4 flex items-center justify-center rounded">
+                                          <span className="text-[8px] font-bold bg-slate-100 text-slate-600 w-4 h-4 flex items-center justify-center rounded">
                                             {chkIdx + 1}
                                           </span>
                                           <span className="truncate">{chk}</span>
@@ -6092,7 +6093,7 @@ export default function ProjectKanbanBoard({
                                   })}
                                 </div>
                               ) : (
-                                <div className="text-center py-4 bg-slate-950/40 rounded-xl border border-dashed border-slate-800 text-slate-500 text-[10px]">
+                                <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-slate-500 text-[10px]">
                                   Chưa có cấu hình checklist.
                                 </div>
                               )}
@@ -6103,7 +6104,7 @@ export default function ProjectKanbanBoard({
                                   type="text"
                                   id={`new_checklist_input_${index}`}
                                   placeholder="VD: Kiểm tra kích thước phủ bì cánh tủ..."
-                                  className="flex-1 bg-slate-950 border border-slate-800 rounded-xl py-1.5 px-2.5 text-[10.5px] text-slate-200 placeholder-slate-600 outline-none focus:border-[#0d47c9] transition-colors"
+                                  className="flex-1 bg-white border border-slate-300 rounded-xl py-1.5 px-2.5 text-[10.5px] text-slate-700 placeholder-slate-400 outline-none focus:border-[#0d47c9] transition-colors"
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter' && !isImeComposing(e)) {
                                       e.preventDefault();
@@ -6148,7 +6149,7 @@ export default function ProjectKanbanBoard({
                           </div>
 
                           {/* Modal Footer */}
-                          <div className="bg-slate-950 px-5 py-3 border-t border-slate-800 flex justify-end shrink-0">
+                          <div className="bg-white px-5 py-3 border-t border-slate-300 flex justify-end shrink-0">
                             <button
                               type="button"
                               onClick={() => {
@@ -6181,60 +6182,60 @@ export default function ProjectKanbanBoard({
             case 'textStyle':
               return (
                 <div className="space-y-4 text-left">
-                  <span className="block text-slate-350 font-bold mb-1">Cấu hình kiểu chữ & màu sắc cho công trình</span>
+                  <span className="block text-slate-700 font-bold mb-1">Cấu hình kiểu chữ & màu sắc cho công trình</span>
                   
-                  <div className="p-4 bg-slate-950/50 border border-slate-800 rounded-xl space-y-4">
+                  <div className="p-4 bg-slate-50 border border-slate-300 rounded-xl space-y-4">
                     <div className="space-y-2.5">
-                      <label className="block text-xs uppercase tracking-wider font-extrabold text-slate-400">Định dạng kiểu chữ (Đa tùy chọn)</label>
+                      <label className="block text-xs uppercase tracking-wider font-extrabold text-slate-600">Định dạng kiểu chữ (Đa tùy chọn)</label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {/* In Đậm là mặc định LUÔN bật — không cho phép tắt */}
-                        <label className="flex items-center gap-2.5 bg-slate-950 border border-slate-700/80 p-3 rounded-xl select-none transition-colors cursor-not-allowed opacity-90">
+                        <label className="flex items-center gap-2.5 bg-white border border-slate-300 p-3 rounded-xl select-none transition-colors cursor-not-allowed opacity-90">
                           <input
                             type="checkbox"
                             checked
                             readOnly
                             disabled
-                            className="w-4 h-4 text-[#0d47c9] border-slate-700 bg-slate-900 rounded focus:ring-[#0d47c9] cursor-not-allowed"
+                            className="w-4 h-4 text-[#0d47c9] border-slate-300 bg-white rounded focus:ring-[#0d47c9] cursor-not-allowed"
                           />
-                          <span className="font-bold text-[11px] text-white">In Đậm (Bold)</span>
-                          <span className="text-[8px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1 py-0.5 rounded">Mặc định</span>
+                          <span className="font-bold text-[11px] text-slate-900">In Đậm (Bold)</span>
+                          <span className="text-[8px] font-bold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-1 py-0.5 rounded">Mặc định</span>
                         </label>
 
-                        <label className="flex items-center gap-2.5 bg-slate-950 border border-slate-800 p-3 rounded-xl cursor-pointer hover:border-slate-700 select-none transition-colors">
+                        <label className="flex items-center gap-2.5 bg-white border border-slate-300 p-3 rounded-xl cursor-pointer hover:border-slate-400 select-none transition-colors">
                           <input
                             type="checkbox"
                             checked={!!auto.textStyleStyleItalic}
                             onChange={(e) => updateColAutomation(activeWorkflowColId, { textStyleStyleItalic: e.target.checked })}
-                            className="w-4 h-4 text-[#0d47c9] border-slate-700 bg-slate-900 rounded focus:ring-[#0d47c9] cursor-pointer"
+                            className="w-4 h-4 text-[#0d47c9] border-slate-300 bg-white rounded focus:ring-[#0d47c9] cursor-pointer"
                           />
-                          <span className="italic text-[11px] text-white">In Nghiêng (Italic)</span>
+                          <span className="italic text-[11px] text-slate-900">In Nghiêng (Italic)</span>
                         </label>
 
-                        <label className="flex items-center gap-2.5 bg-slate-950 border border-slate-800 p-3 rounded-xl cursor-pointer hover:border-slate-700 select-none transition-colors">
+                        <label className="flex items-center gap-2.5 bg-white border border-slate-300 p-3 rounded-xl cursor-pointer hover:border-slate-400 select-none transition-colors">
                           <input
                             type="checkbox"
                             checked={!!auto.textStyleStyleStrike}
                             onChange={(e) => updateColAutomation(activeWorkflowColId, { textStyleStyleStrike: e.target.checked })}
-                            className="w-4 h-4 text-[#0d47c9] border-slate-700 bg-slate-900 rounded focus:ring-[#0d47c9] cursor-pointer"
+                            className="w-4 h-4 text-[#0d47c9] border-slate-300 bg-white rounded focus:ring-[#0d47c9] cursor-pointer"
                           />
-                          <span className="line-through text-[11px] text-white">Gạch Giữa (Strike)</span>
+                          <span className="line-through text-[11px] text-slate-900">Gạch Giữa (Strike)</span>
                         </label>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs uppercase tracking-wider font-extrabold text-slate-400">Màu sắc tiêu đề (5 màu cơ bản)</label>
+                      <label className="block text-xs uppercase tracking-wider font-extrabold text-slate-600">Màu sắc tiêu đề (5 màu cơ bản)</label>
                       <select
                         value={auto.textStyleStyleColor || ''}
                         onChange={(e) => updateColAutomation(activeWorkflowColId, { textStyleStyleColor: e.target.value })}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white outline-none cursor-pointer text-[11px]"
+                        className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-slate-900 outline-none cursor-pointer text-[11px]"
                       >
                         <option value="">🔘 Không thay đổi màu chữ (Mặc định)</option>
                         <option value="text-red-500">🔴 Đỏ (Red - Hoạt động mạnh)</option>
-                        <option value="text-orange-500">🟠 Cam (Orange - Sáng tạo)</option>
+                        <option value="text-[#0d47c9]">🟠 Cam (Orange - Sáng tạo)</option>
                         <option value="text-emerald-500">🟢 Xanh lá (Green - Hoàn tất / An toàn)</option>
                         <option value="text-[#0d47c9]">🔵 Xanh dương (Blue - Thiết kế / Xây lắp)</option>
-                        <option value="text-pink-500">🌸 Hồng (Pink - Đang chào thầu)</option>
+                        <option value="text-[#0d47c9]">🌸 Hồng (Pink - Đang chào thầu)</option>
                       </select>
                     </div>
                   </div>
@@ -6251,37 +6252,39 @@ export default function ProjectKanbanBoard({
         };
 
         return (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex justify-end z-50 animate-fade-in" onClick={() => setShowAutoWorkflowModal(false)}>
+          <div className="fixed inset-0 bg-slate-50 backdrop-blur-[2px] flex justify-end z-50 animate-fade-in" onClick={() => setShowAutoWorkflowModal(false)}>
+            {/* Ngăn kéo quy trình tự động — chuẩn LoLo: nền trắng, xanh #0d47c9 cho mục đang chọn / đang bật */}
             <div 
-              className="w-full max-w-[1536px] bg-slate-900 border-l border-slate-800 h-full flex flex-col text-slate-300 shadow-2xl overflow-hidden animate-slideLeft" 
+              className="w-full max-w-[1536px] bg-white border-l border-slate-200 h-full flex flex-col text-slate-700 shadow-2xl overflow-hidden animate-slideLeft" 
               onClick={(e) => e.stopPropagation()}
             >
               
               {/* Modal Header */}
-              <div className="flex justify-between items-center bg-slate-950 p-4 border-b border-slate-800 shrink-0">
+              <div className="flex justify-between items-center bg-white px-5 py-3.5 border-b border-slate-200 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-[#e8efff] rounded-xl border border-[#bcd0ff]">
-                    <Zap className="w-5 h-5 text-[#0d47c9] animate-pulse" />
+                    <Zap className="w-5 h-5 text-[#0d47c9]" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-[15px] text-white">
-                      Chọn loại hành động
+                    <h3 className="font-extrabold text-[15px] text-slate-900">
+                      Quy trình tự động của cột
                     </h3>
-                    <p className="text-[10px] text-slate-400 uppercase font-mono tracking-wider mt-0.5">
-                      QUY TRÌNH TỰ ĐỘNG: PHÂN ĐOẠN <span className="text-[#0d47c9] font-bold">[{activeCol?.name}]</span>
+                    <p className="text-[12px] text-slate-500 mt-0.5">
+                      Cột <span className="text-[#0d47c9] font-bold">{activeCol?.name}</span> — chọn việc hệ thống tự làm khi thẻ dự án được kéo vào
                     </p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setShowAutoWorkflowModal(false)}
-                  className="p-1.5 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Đóng"
+                  className="p-1.5 hover:bg-slate-100 rounded-full text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Column horizontal selector bar */}
-              <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 flex flex-wrap gap-1.5 shrink-0 select-none">
+              <div className="bg-slate-50 px-5 py-2.5 border-b border-slate-200 flex flex-wrap gap-2 shrink-0 select-none">
                 {columns.map(col => {
                   const isActive = col.id === activeWorkflowColId;
                   const count = [
@@ -6296,21 +6299,21 @@ export default function ProjectKanbanBoard({
                   return (
                     <div
                       key={col.id}
-                      style={isActive ? { color: '#ffffff' } : undefined} className={`px-3 py-1.5 rounded-xl font-bold text-[10px] uppercase transition-all duration-150 flex items-center gap-2 ${
+                      style={isActive ? { color: '#ffffff' } : undefined} className={`px-3 py-1.5 rounded-xl font-bold text-[11px] uppercase transition-all duration-150 flex items-center gap-2 ${
                         isActive 
-                          ? 'bg-[#0d47c9] text-white border border-[#bcd0ff] shadow-sm' 
-                          : 'bg-slate-950 text-slate-400 border border-transparent hover:bg-slate-800/80'
+                          ? 'bg-[#0d47c9] text-white border border-[#0d47c9] shadow-sm' 
+                          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => setActiveWorkflowColId(col.id)}
-                        className="flex items-center gap-2 text-left cursor-pointer outline-none font-bold uppercase text-[10px]"
+                        className="flex items-center gap-2 text-left cursor-pointer outline-none font-bold uppercase text-[11px]"
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${col.color || 'bg-[#0d47c9]'}`} />
                         <span>{col.name}</span>
                         {count > 0 && (
-                          <span className="bg-[#e8efff] text-[#0d47c9] font-mono px-1.5 py-0.2 rounded-md text-[9px]">
+                          <span className="bg-[#e8efff] text-[#0d47c9] font-mono px-1.5 rounded-md text-[10px]">
                             {count}
                           </span>
                         )}
@@ -6321,7 +6324,7 @@ export default function ProjectKanbanBoard({
                           e.stopPropagation();
                           openEditColumn(col);
                         }}
-                        className="p-0.5 hover:bg-slate-800 text-slate-400 hover:text-white rounded transition-colors cursor-pointer"
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${isActive ? 'hover:bg-white/20' : 'text-slate-400 hover:bg-slate-200 hover:text-slate-700'}`}
                         title="Đổi tên & cấu hình cột"
                       >
                         <Edit2 className="w-2.5 h-2.5" />
@@ -6346,7 +6349,7 @@ export default function ProjectKanbanBoard({
                             confirmText: 'Xác nhận xóa'
                           });
                         }}
-                        className="p-0.5 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded transition-colors cursor-pointer"
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${isActive ? 'hover:bg-white/20' : 'text-slate-400 hover:bg-red-50 hover:text-red-600'}`}
                         title="Xóa cột phân đoạn này"
                       >
                         <X className="w-2.5 h-2.5" />
@@ -6360,9 +6363,9 @@ export default function ProjectKanbanBoard({
               <div className="flex-1 flex overflow-hidden">
                 
                 {/* Left visual trigger cards */}
-                <div className="w-5/12 border-r border-slate-800 p-4 overflow-y-auto space-y-2 select-none bg-slate-950/20">
-                  <span className="font-extrabold text-[9px] text-slate-500 uppercase tracking-widest block mb-2 px-1">
-                    DANH SÁCH BỘ KÍCH HOẠT QUY TRÌNH
+                <div className="w-5/12 border-r border-slate-200 p-4 overflow-y-auto space-y-2 select-none bg-slate-50">
+                  <span className="font-extrabold text-[12px] text-slate-600 block mb-2 px-1">
+                    Việc hệ thống tự làm
                   </span>
 
                   {Object.entries(actionsConfig).map(([key, item]) => {
@@ -6376,8 +6379,8 @@ export default function ProjectKanbanBoard({
                         onClick={() => setSelectedActionType(key as any)}
                         className={`w-full p-2.5 rounded-xl border flex items-center justify-between transition-all duration-155 cursor-pointer text-left outline-none ${
                           isSelected 
-                            ? 'bg-slate-800 border-[#0d47c9] shadow-md shadow-black/30' 
-                            : 'bg-slate-900 hover:bg-slate-850 border-slate-800/80'
+                            ? 'bg-[#e8efff] border-[#0d47c9]' 
+                            : 'bg-white hover:bg-slate-100 border-slate-200'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -6385,10 +6388,10 @@ export default function ProjectKanbanBoard({
                             <item.icon className="w-3.5 h-3.5" />
                           </div>
                           <div>
-                            <p className="font-extrabold text-[11px] text-white tracking-wide">
+                            <p className="font-extrabold text-[13px] text-slate-900">
                               {item.title}
                             </p>
-                            <p className="text-[9px] text-slate-400 mt-0.5 line-clamp-1 max-w-[200px]">
+                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 max-w-[220px]">
                               {item.description}
                             </p>
                           </div>
@@ -6396,16 +6399,15 @@ export default function ProjectKanbanBoard({
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           {(activeState || key === 'statusSet' || key === 'textStyle') ? (
-                            <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="text-[11px] font-bold text-[#0d47c9] bg-[#e8efff] border border-[#bcd0ff] px-2 py-0.5 rounded-full">
                               Bật
                             </span>
                           ) : (
-                            <span className="text-[9px] font-bold text-slate-500 bg-slate-950 px-1.5 py-0.5 rounded-md">
+                            <span className="text-[11px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
                               Tắt
                             </span>
                           )}
-                          <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-[#0d47c9] translate-x-0.5' : 'text-slate-600'} transition-all`} />
+                          <ChevronRight className={`w-3.5 h-3.5 ${isSelected ? 'text-[#0d47c9] translate-x-0.5' : 'text-slate-400'} transition-all`} />
                         </div>
                       </button>
                     );
@@ -6413,51 +6415,50 @@ export default function ProjectKanbanBoard({
                 </div>
 
                 {/* Right detailed settings pane */}
-                <div className="w-7/12 p-5 overflow-y-auto bg-slate-900/40 flex flex-col justify-between">
+                <div className="w-7/12 p-5 overflow-y-auto bg-white flex flex-col justify-between">
                   {activeCol ? (
                     <div className="space-y-4">
                       {/* Active Title Banner */}
-                      <div className="flex items-center gap-3 pb-3 border-b border-slate-850">
+                      <div className="flex items-center gap-3 pb-3 border-b border-slate-200">
                         <div className={`p-3 rounded-xl shadow-inner ${actionsConfig[selectedActionType].iconBg} ${actionsConfig[selectedActionType].iconColor}`}>
                           {React.createElement(actionsConfig[selectedActionType].icon, { className: 'w-5 h-5' })}
                         </div>
                         <div>
-                          <h4 className="font-extrabold text-[13px] text-white tracking-wide">
-                            Thiết lập: {actionsConfig[selectedActionType].title}
+                          <h4 className="font-extrabold text-[15px] text-slate-900">
+                            {actionsConfig[selectedActionType].title}
                           </h4>
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            Quy tắc tự chạy cho phân đoạn <span className="font-black text-[#0d47c9] font-mono">[{activeCol.name}]</span>
+                          <p className="text-[12px] text-slate-500 mt-0.5">
+                            Áp dụng cho cột <span className="font-bold text-[#0d47c9]">{activeCol.name}</span>
                           </p>
                         </div>
                       </div>
 
                       {/* Explanation banner */}
-                      <div className="bg-slate-950/60 border border-slate-850 p-3 rounded-xl text-[10.5px] leading-relaxed text-slate-350 text-slate-300">
-                        <span className="text-yellow-400 mr-1 animate-pulse">💡</span>
-                        <strong>Vận hành:</strong> {actionsConfig[selectedActionType].helpText}
+                      <div className="bg-[#e8efff] border border-[#bcd0ff] p-3 rounded-xl text-[12.5px] leading-relaxed text-slate-700">
+                        <strong className="text-[#0d47c9]">Cách hoạt động:</strong> {actionsConfig[selectedActionType].helpText}
                       </div>
 
                       {/* Config Area */}
-                      <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-4 shadow-sm">
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                      <div className="bg-white border border-slate-200 p-4 rounded-2xl space-y-4">
+                        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                           <div>
-                            <span className="font-extrabold text-slate-200 block text-[11px]">
+                            <span className="font-extrabold text-slate-900 block text-[13px]">
                               {alwaysOnAutomation ? 'Quy trình luôn kích hoạt' : 'Trạng thái tự động hóa'}
                             </span>
-                            <span className="text-[9px] text-slate-500 block mt-0.5">
+                            <span className="text-[11.5px] text-slate-500 block mt-0.5">
                               {alwaysOnAutomation
                                 ? `${actionsConfig[selectedActionType].title} luôn bật trên mọi cột — không thể tắt.`
                                 : 'Bật hoặc tắt hành động quy trình này'}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-black tracking-wide ${isActionActive ? 'text-emerald-400' : 'text-slate-500'}`}>
+                            <span className={`text-[11px] font-bold ${isActionActive ? 'text-[#0d47c9]' : 'text-slate-500'}`}>
                               {alwaysOnAutomation
-                                ? 'LUÔN KÍCH HOẠT'
-                                : (isActionActive ? 'ĐANG KÍCH HOẠT' : 'CHƯA ÁP DỤNG')}
+                                ? 'Luôn bật'
+                                : (isActionActive ? 'Đang bật' : 'Đang tắt')}
                             </span>
                             {alwaysOnAutomation ? (
-                              <div className="w-9 h-5 rounded-full p-0.5 relative bg-emerald-500 opacity-80 cursor-not-allowed">
+                              <div className="w-9 h-5 rounded-full p-0.5 relative bg-[#0d47c9] opacity-70 cursor-not-allowed">
                                 <div className="bg-white w-4 h-4 rounded-full shadow-md translate-x-4" />
                               </div>
                             ) : (
@@ -6465,7 +6466,7 @@ export default function ProjectKanbanBoard({
                                 type="button"
                                 onClick={handleToggleAction}
                                 className={`w-9 h-5 rounded-full p-0.5 transition-colors cursor-pointer relative duration-150 ${
-                                  isActionActive ? 'bg-emerald-500' : 'bg-slate-800 border border-slate-755 border-slate-850'
+                                  isActionActive ? 'bg-[#0d47c9]' : 'bg-slate-300'
                                 }`}
                               >
                                 <div className={`bg-white w-4 h-4 rounded-full shadow-md transform duration-150 ${
@@ -6482,14 +6483,14 @@ export default function ProjectKanbanBoard({
                           </div>
                         ) : (
                           <div className="py-6 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
-                            <Zap className="w-6 h-6 text-slate-750" />
-                            <p className="text-[10.5px]">Điều kiện tự trị này chưa được kích hoạt cho mục này.</p>
+                            <Zap className="w-6 h-6 text-slate-300" />
+                            <p className="text-[12.5px]">Quy tắc này chưa được bật cho cột này.</p>
                             <button
                               type="button"
                               onClick={handleToggleAction}
-                              style={{ color: '#ffffff' }} className="text-[10px] bg-[#0d47c9] hover:bg-[#0a3aa8] text-white px-3_5 py-2 rounded-xl font-extrabold cursor-pointer transition-colors"
+                              style={{ color: '#ffffff' }} className="text-[13px] bg-[#0d47c9] hover:bg-[#0a3aa8] text-white px-4 py-2 rounded-xl font-extrabold cursor-pointer transition-colors"
                             >
-                              Bật quy chế tự động ngay
+                              Bật quy tắc này
                             </button>
                           </div>
                         )}
@@ -6497,23 +6498,22 @@ export default function ProjectKanbanBoard({
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center h-full text-slate-500 gap-2">
-                      <AlertCircle className="w-8 h-8 text-slate-600 animate-bounce" />
+                      <AlertCircle className="w-8 h-8 text-slate-400" />
                       <span>Không tìm thấy thông tin cột thi công đã gán</span>
                     </div>
                   )}
 
                   {/* Foot warning and actions */}
-                  <div className="pt-4 border-t border-slate-850/80 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-400 italic flex items-center gap-1.5 font-mono">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      Quy trình tự trị kích hoạt tức thì khi kéo mốc
+                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[12px]">
+                    <span className="text-slate-500">
+                      Quy tắc có hiệu lực ngay khi kéo thẻ vào cột.
                     </span>
                     <button
                       type="button"
                       onClick={handleResetAllInColumn}
-                      className="text-red-400 hover:text-red-300 transition-colors cursor-pointer text-[10px] font-bold hover:underline"
+                      className="text-red-600 hover:text-red-700 transition-colors cursor-pointer text-[12px] font-bold hover:underline"
                     >
-                      Xóa sạch toàn bộ quy tắc hành động cột
+                      Xóa hết quy tắc của cột
                     </button>
                   </div>
                 </div>
@@ -6521,8 +6521,8 @@ export default function ProjectKanbanBoard({
               </div>
 
               {/* Modal Footer */}
-              <div className="bg-slate-950 p-4 border-t border-slate-800 flex justify-between items-center shrink-0">
-                <p className="text-[10px] text-slate-500 max-w-lg leading-relaxed">
+              <div className="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex justify-between items-center gap-4 shrink-0">
+                <p className="text-[12px] text-slate-500 max-w-lg leading-relaxed">
                   * Quy trình tự trị Hoàng Long được lưu cục bộ và an toàn. Khi di chuyển thẻ, hệ thống sẽ tự sinh bản vẽ con, đổi quản lý, cập nhật trạng thái liên hợp ngay lập tức.
                 </p>
                 <div className="flex gap-2">
@@ -6532,9 +6532,9 @@ export default function ProjectKanbanBoard({
                       addToast({ title: 'ℹ️ Thông báo', message: `Đã hoàn tất cấu hình tự động cho phân đoạn: ${activeCol?.name || 'mục'}!`, type: 'info' });
                       setShowAutoWorkflowModal(false);
                     }}
-                    style={{ color: '#ffffff' }} className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] px-6 py-2 rounded-xl transition-all hover:scale-[1.02] cursor-pointer"
+                    style={{ color: '#ffffff' }} className="bg-[#0d47c9] hover:bg-[#0a3aa8] text-white font-extrabold text-[13px] px-6 py-2 rounded-xl transition-colors cursor-pointer"
                   >
-                    Đồng ý & Đóng lại
+                    Xong
                   </button>
                 </div>
               </div>
