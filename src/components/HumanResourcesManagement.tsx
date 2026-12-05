@@ -32,7 +32,7 @@ import * as XLSX from 'xlsx';
 
 import { Role, HRMProps, TravelAllowanceNorm, EmployeeProfile, Holiday, LeaveCoefficient, PerformanceCriterion, DepartmentCriteria, AttendanceLog, LeaveRequest, PayrollItem, KpiMetric, BusinessTrip, SOPDocument, EmployeeErrorLog, ERP_MODULE_CODES } from './hr/hrTypes';
 import { INITIAL_ROLES, DEFAULT_DEPARTMENT_CRITERIA } from './hr/hrInitialData';
-import { getLocalYYYYMMDD, minutesDiff, readHrmConfigFromStorage, getAttendanceStatusText, removeVietnameseTones, getDeduplicatedCriteria, computeDailyWorkday, calculateSingleEmployeePayroll, calculateScoreFromErrorCount, sumApprovedTravelExpenses, defaultStandardWorkDays, pickMonthStandardWorkDays, mergePayrollPeriod } from './hr/hrCalculations';
+import { getLocalYYYYMMDD, minutesDiff, readHrmConfigFromStorage, getAttendanceStatusText, removeVietnameseTones, getDeduplicatedCriteria, computeDailyWorkday, computeMonthAttendanceAdjustments, isHolidayDate as isHolidayDateFn, calculateSingleEmployeePayroll, calculateScoreFromErrorCount, sumApprovedTravelExpenses, defaultStandardWorkDays, pickMonthStandardWorkDays, mergePayrollPeriod } from './hr/hrCalculations';
 import { saveProjectPermissions } from './hr/hrProjectPermissions';
 import TripsTab from './hr/tabs/TripsTab';
 import SearchableSelect from './SearchableSelect';
@@ -2783,13 +2783,8 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
       empAttendance.forEach((a: any) => {
         const aDateObj = new Date(a.date);
         const isSunday = weekendDays.includes(aDateObj.getDay());
-        const isHolidayDate = (holidays || []).some((h: any) => {
-          if (h.inputMode === 'single') {
-            return h.singleDate === a.date;
-          } else {
-            return a.date >= h.fromDate && a.date <= h.toDate;
-          }
-        });
+        // Dùng chung isHolidayDate: dữ liệu thật lưu mỗi ngày lễ 1 dòng {date:'dd/mm/yyyy'} (cách cũ chỉ đọc fromDate/toDate nên không bao giờ nhận ra ngày lễ)
+        const isHolidayDate = isHolidayDateFn(a.date, holidays);
 
         // Dùng công chi tiết (0.5/1.0/-1.0/...) thay vì đếm 1 bản ghi.
         // Không truyền applyMultiplier:false → giữ hệ số nhân của computeDailyWorkday:
@@ -2803,6 +2798,19 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
         else if (isSunday) sundayWork += wd;
         else normalWork += wd;
       });
+
+      // Ngày KHÔNG có bản ghi chấm công: (1) ngày lễ nghỉ được hưởng đủ công, (2) ngày thường vắng không phép bị trừ KP.
+      // Chỉ áp dụng khi nhân viên có chấm công trong tháng (không có dữ liệu → giữ nguyên quy ước "đủ công chuẩn").
+      // Admin/Giám đốc không chấm công hằng ngày → không phạt (giống Báo cáo vắng mặt).
+      if (empAttendance.length > 0) {
+        const isExcluded = ATTENDANCE_EXCLUDED_IDS.includes(emp.id) || ((emp as any).role && ATTENDANCE_EXCLUDED_ROLES.includes((emp as any).role));
+        const adj = computeMonthAttendanceAdjustments({
+          emp, attendance: empAttendance, leaves, holidays, weekendDays,
+          coefs: leaveCoefficients, month: payrollMonth, year: payrollYear,
+        });
+        normalWork += adj.holidayPaidDays;                       // ngày lễ nghỉ: cộng công
+        if (!isExcluded) normalWork += adj.absentPenaltyDays;    // vắng không bản ghi: trừ công KP
+      }
 
       // Determine workedDays (Công nhật), otSunday (TC Chủ Nhật), otHoliday (TC Lễ)
       if (empAttendance.length > 0) {

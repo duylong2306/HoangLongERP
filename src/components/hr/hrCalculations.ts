@@ -448,15 +448,27 @@ export interface MissingAttendanceEntry {
   type: 'absent' | 'holiday' | 'weekend';
 }
 
-function matchHolidayDate(dateStr: string, holidays: any[]): boolean {
+/**
+ * Ngày YYYY-MM-DD có phải ngày nghỉ lễ không?
+ * Dữ liệu thật trong bảng hrm_holidays lưu MỖI NGÀY MỘT DÒNG: { id, date: 'dd/mm/yyyy', name }.
+ * Vẫn hỗ trợ dạng cũ { inputMode:'single', singleDate } / { fromDate, toDate } (YYYY-MM-DD) để không vỡ dữ liệu cũ.
+ * (Trước đây Báo cáo vắng mặt và Tính lương chỉ biết dạng cũ → mọi ngày lễ bị coi là "ngày thường".)
+ */
+export function isHolidayDate(dateStr: string, holidays: any[]): boolean {
   if (!dateStr || !Array.isArray(holidays)) return false;
   const parts = dateStr.split('-');
   if (parts.length !== 3) return false;
   const ddMmYyyy = `${parts[2]}/${parts[1]}/${parts[0]}`;
   return holidays.some((h: any) => {
+    if (!h) return false;
+    if (h.date) return h.date === ddMmYyyy;
     if (h.inputMode === 'single') return h.singleDate === dateStr;
-    return dateStr >= h.fromDate && dateStr <= h.toDate;
+    return !!h.fromDate && !!h.toDate && dateStr >= h.fromDate && dateStr <= h.toDate;
   });
+}
+
+function matchHolidayDate(dateStr: string, holidays: any[]): boolean {
+  return isHolidayDate(dateStr, holidays);
 }
 
 function eachDateInRange(from: string, to: string): string[] {
@@ -547,6 +559,83 @@ export function getMissingAttendanceReport(params: {
 
   result.sort((a, b) => a.empName.localeCompare(b.empName) || (a.date < b.date ? -1 : 1));
   return result;
+}
+
+/**
+ * Điều chỉnh công THÁNG cho ngày KHÔNG có bản ghi chấm công — dùng khi tính lương tự động.
+ *  1) Ngày lễ (không rơi vào ngày nghỉ tuần) mà nhân viên không đi làm: ĐƯỢC TÍNH ĐỦ công cơ sở (MSHID+ASHID, mặc định +1)
+ *     vì công chuẩn của tháng đang đếm cả ngày lễ. Đi làm ngày lễ thì đã được tính ở hệ số TCL → không cộng thêm.
+ *  2) Ngày thường (không lễ, không cuối tuần) KHÔNG có bản ghi và không được đơn nghỉ đã duyệt che → vắng không phép:
+ *     trừ công cơ sở × hệ số KP (mặc định 1.0 × -1.0 = -1). Mỗi ngày vắng trừ 1 lần (vắng 2 ngày → -2).
+ * Chỉ xét từ ngày vào làm và (với ngày vắng) đến hết hôm nay. Hàm thuần — mọi dữ liệu truyền vào.
+ */
+export function computeMonthAttendanceAdjustments(params: {
+  emp: any;
+  attendance: any[];      // bản ghi chấm công CỦA nhân viên này trong tháng
+  leaves: any[];
+  holidays: any[];
+  weekendDays: number[];
+  coefs: any[];
+  month: string;          // '01'..'12'
+  year: string;           // '2026'
+  today?: string;         // YYYY-MM-DD (mặc định hôm nay) — chỉ để kiểm thử
+}): { holidayPaidDays: number; absentPenaltyDays: number; holidayDates: string[]; absentDates: string[] } {
+  const { emp, attendance, leaves, holidays, weekendDays, coefs, month, year } = params;
+  const out = { holidayPaidDays: 0, absentPenaltyDays: 0, holidayDates: [] as string[], absentDates: [] as string[] };
+  const m = parseInt(month, 10), y = parseInt(year, 10);
+  if (!m || !y || !emp) return out;
+
+  const now = new Date();
+  const todayStr = params.today
+    || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const startDate = (typeof emp.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(emp.startDate)) ? emp.startDate : null;
+
+  const coefOf = (id: string, def: number) => {
+    const f = (coefs || []).find((c: any) => c.id === id);
+    return f ? Number(f.coefficient) : def;
+  };
+  const baseDay = coefOf('MSHID', 0.5) + coefOf('ASHID', 0.5);
+  const kpCoef = coefOf('KP', -1.0);
+
+  // Công đã ghi nhận theo từng ngày (tổng workday các bản ghi cùng ngày) để biết ngày lễ đã được tính gì chưa
+  const dayTotal = new Map<string, number>();
+  (attendance || []).forEach((a: any) => {
+    if (!a?.date) return;
+    dayTotal.set(a.date, (dayTotal.get(a.date) || 0) + computeDailyWorkday(a, coefs, holidays, weekendDays, leaves).workday);
+  });
+  const hasRecord = new Set((attendance || []).map((a: any) => a?.date));
+
+  // Ngày được đơn nghỉ cả ngày ĐÃ DUYỆT che (nghỉ 1 ca không che cả ngày)
+  const covered = (date: string) => (leaves || []).some((l: any) => {
+    if (l.status !== 'approved') return false;
+    if (l.isAttendanceCorrection || l.type === 'Yêu cầu xét duyệt công' || isAttendanceReportType(l.type)) return false;
+    if (isShiftLeave(l)) return false;
+    const same = (l.empId && emp.id && l.empId === emp.id) || (l.empName && emp.name && l.empName === emp.name);
+    return !!same && date >= l.fromDate && date <= (l.toDate || l.fromDate);
+  });
+
+  const daysInMonth = new Date(y, m, 0).getDate();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    if (startDate && date < startDate) continue;
+    const dow = new Date(`${date}T00:00:00`).getDay();
+    const isWeekend = (weekendDays || []).includes(dow);
+    if (isWeekend) continue;
+
+    if (isHolidayDate(date, holidays)) {
+      // Lễ: nếu ngày đó chưa có công nào (không đi làm, không nghỉ phép có hệ số) → hưởng nguyên công
+      if ((dayTotal.get(date) || 0) === 0) { out.holidayPaidDays += baseDay; out.holidayDates.push(date); }
+      continue;
+    }
+    if (date > todayStr) continue;                 // chưa tới ngày → chưa phạt
+    if (hasRecord.has(date)) continue;             // đã có bản ghi → computeDailyWorkday đã tự xử lý (kể cả KP)
+    if (covered(date)) continue;                   // có đơn nghỉ đã duyệt
+    out.absentPenaltyDays += baseDay * kpCoef;     // kpCoef âm → số âm
+    out.absentDates.push(date);
+  }
+  out.holidayPaidDays = Math.round(out.holidayPaidDays * 100) / 100;
+  out.absentPenaltyDays = Math.round(out.absentPenaltyDays * 100) / 100;
+  return out;
 }
 
 /**
