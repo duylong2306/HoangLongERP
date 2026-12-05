@@ -1698,7 +1698,7 @@ export default function SubcontractorEstimator({
                 </div>
                 
                 {/* Bên B */}
-                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">Thông tin Bên B</div>
+                <div className="pt-2 pb-1 text-xs font-bold text-slate-500 border-b border-slate-200">Thông tin Bên B</div>
                 <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
                   <code className="text-[#0d47c9] select-all font-mono font-bold">[HO_TEN_B]</code>
                   <span className="text-slate-500 text-[10px] text-right">Họ tên Bên B nhận khoán</span>
@@ -1749,7 +1749,7 @@ export default function SubcontractorEstimator({
                 </div>
 
                 {/* Scope & Money */}
-                <div className="pt-2 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">Phạm vi &amp; Tài chính</div>
+                <div className="pt-2 pb-1 text-xs font-bold text-slate-500 border-b border-slate-200">Phạm vi &amp; Tài chính</div>
                 <div className="flex justify-between border-b border-slate-200 pb-1.5 gap-2">
                   <code className="text-[#0d47c9] select-all font-mono font-bold">[TEN_CONG_VIEC_KHOAN]</code>
                   <span className="text-slate-500 text-[10px] text-right">Tên công việc khoán</span>
@@ -1866,7 +1866,7 @@ export default function SubcontractorEstimator({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Chọn dự án hiện có */}
             <div className="relative">
-              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">
+              <label className="block text-slate-500 font-bold text-xs mb-1">
                 Liên kết Dự Án từ phòng dự án <span className="text-rose-500 font-bold">*</span>
               </label>
               
@@ -1954,7 +1954,7 @@ export default function SubcontractorEstimator({
 
             {/* Công việc con (nhiệm vụ liên kết) */}
             <div className="relative">
-              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">
+              <label className="block text-slate-500 font-bold text-xs mb-1">
                 Công việc con liên kết
               </label>
               <select
@@ -2010,7 +2010,7 @@ export default function SubcontractorEstimator({
 
             {/* Tên khách hàng */}
             <div className="relative">
-              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold text-xs mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
               
               <button
                 type="button"
@@ -2092,7 +2092,7 @@ export default function SubcontractorEstimator({
 
             {/* Số điện thoại */}
             <div>
-              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
               <input
                 type="text"
                 value={customerPhone}
@@ -2104,7 +2104,7 @@ export default function SubcontractorEstimator({
 
             {/* Địa chỉ công trình */}
             <div className="md:col-span-2">
-              <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ công trình <span className="text-rose-500 font-bold">*</span></label>
+              <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ công trình <span className="text-rose-500 font-bold">*</span></label>
               <input
                 type="text"
                 value={customerAddress}
@@ -2142,7 +2142,7 @@ export default function SubcontractorEstimator({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Mã HĐ Thầu Phụ */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mã HĐ Thầu Phụ <span className="text-[#0d47c9] font-bold">(Tự sinh)</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Mã HĐ Thầu Phụ <span className="text-[#0d47c9] font-bold">(Tự sinh)</span></label>
                   <input
                     type="text"
                     value={contractCode}
@@ -2153,7 +2153,7 @@ export default function SubcontractorEstimator({
 
                 {/* Tên Thầu Phụ liên kết */}
                 <div className="relative">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Thầu Phụ liên kết <span className="text-rose-500 font-bold">*</span>{isSupplierLocked && <span className="text-emerald-600 font-normal ml-1">(Đã khóa từ công việc)</span>}</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Thầu Phụ liên kết <span className="text-rose-500 font-bold">*</span>{isSupplierLocked && <span className="text-emerald-600 font-normal ml-1">(Đã khóa từ công việc)</span>}</label>
                   <button
                     type="button"
                     onClick={() => !isLocked && !isSupplierLocked && setIsSupDropdownOpen(!isSupDropdownOpen)}
@@ -2230,7 +2230,7 @@ export default function SubcontractorEstimator({
 
                 {/* Họ tên Bên B */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Họ tên nhận khoán (Bên B) <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Họ tên nhận khoán (Bên B) <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={hoTenB}
@@ -2245,7 +2245,7 @@ export default function SubcontractorEstimator({
 
                 {/* Giới tính */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Giới tính Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Giới tính Bên B</label>
                   <select
                     value={gioiTinhB}
                     disabled={isLocked}
@@ -2261,7 +2261,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày sinh */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày sinh Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày sinh Bên B</label>
                   <input
                     type="date"
                     value={ngaySinhB}
@@ -2275,7 +2275,7 @@ export default function SubcontractorEstimator({
 
                 {/* CCCD số */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số CCCD Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Số CCCD Bên B</label>
                   <input
                     type="text"
                     value={cccdB}
@@ -2290,7 +2290,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày cấp */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày cấp CCCD</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày cấp CCCD</label>
                   <input
                     type="date"
                     value={ngayCapB}
@@ -2304,7 +2304,7 @@ export default function SubcontractorEstimator({
 
                 {/* Nơi cấp */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Nơi cấp CCCD</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Nơi cấp CCCD</label>
                   <input
                     type="text"
                     value={noiCapB}
@@ -2319,7 +2319,7 @@ export default function SubcontractorEstimator({
 
                 {/* Địa chỉ thường trú */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thường trú</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ thường trú</label>
                   <input
                     type="text"
                     value={diaChiB}
@@ -2334,7 +2334,7 @@ export default function SubcontractorEstimator({
 
                 {/* Điện thoại */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Điện thoại Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Điện thoại Bên B</label>
                   <input
                     type="text"
                     value={sdtB}
@@ -2349,7 +2349,7 @@ export default function SubcontractorEstimator({
 
                 {/* Email */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Email Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Email Bên B</label>
                   <input
                     type="email"
                     value={emailB}
@@ -2364,7 +2364,7 @@ export default function SubcontractorEstimator({
 
                 {/* MST cá nhân */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mã số thuế cá nhân Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Mã số thuế cá nhân Bên B</label>
                   <input
                     type="text"
                     value={mstCnB}
@@ -2379,7 +2379,7 @@ export default function SubcontractorEstimator({
 
                 {/* Số tài khoản */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số tài khoản Bên B</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Số tài khoản Bên B</label>
                   <input
                     type="text"
                     value={stkB}
@@ -2394,7 +2394,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngân hàng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mở tại Ngân hàng</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Mở tại Ngân hàng</label>
                   <input
                     type="text"
                     value={nganHangB}
@@ -2418,7 +2418,7 @@ export default function SubcontractorEstimator({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Công việc thầu phụ */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Nội dung công việc thầu phụ <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Nội dung công việc thầu phụ <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={workName}
@@ -2433,7 +2433,7 @@ export default function SubcontractorEstimator({
 
                 {/* Mô tả kết quả bàn giao */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mô tả kết quả phải bàn giao</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Mô tả kết quả phải bàn giao</label>
                   <textarea
                     value={moTaKqBanGiao}
                     disabled={isLocked}
@@ -2448,7 +2448,7 @@ export default function SubcontractorEstimator({
 
                 {/* Địa điểm thực hiện công việc */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa điểm thực hiện công việc</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Địa điểm thực hiện công việc</label>
                   <input
                     type="text"
                     value={diaDiemThucHien}
@@ -2463,7 +2463,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày bắt đầu */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày bắt đầu thực hiện</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày bắt đầu thực hiện</label>
                   <input
                     type="date"
                     value={startDate}
@@ -2477,7 +2477,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày kết thúc */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày hoàn thành dự kiến</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày hoàn thành dự kiến</label>
                   <input
                     type="date"
                     value={endDate}
@@ -2500,7 +2500,7 @@ export default function SubcontractorEstimator({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Giá trị hợp đồng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tổng giá trị hợp đồng (VND) <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tổng giá trị hợp đồng (VND) <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="number"
                     value={contractValue || ''}
@@ -2521,7 +2521,7 @@ export default function SubcontractorEstimator({
 
                 {/* Tỷ lệ khấu trừ thuế TNCN */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Khấu trừ thuế TNCN (%)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Khấu trừ thuế TNCN (%)</label>
                   <div className="relative">
                     <input
                       type="number"
@@ -2540,7 +2540,7 @@ export default function SubcontractorEstimator({
 
                 {/* Tiền tạm ứng */}
                 <div className="md:col-span-2">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tiền tạm ứng (nếu có)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tiền tạm ứng (nếu có)</label>
                   <input
                     type="number"
                     value={tienTamUng || ''}
@@ -2558,7 +2558,7 @@ export default function SubcontractorEstimator({
 
                 {/* Hạn tạm ứng */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn tạm ứng (số ngày)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Hạn tạm ứng (số ngày)</label>
                   <input
                     type="number"
                     value={soNgayTamUng}
@@ -2573,7 +2573,7 @@ export default function SubcontractorEstimator({
 
                 {/* Hạn thanh toán còn lại */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Hạn thanh toán (ngày)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Hạn thanh toán (ngày)</label>
                   <input
                     type="number"
                     value={soNgayThanhToan}
@@ -2588,7 +2588,7 @@ export default function SubcontractorEstimator({
 
                 {/* Tiêu chuẩn nghiệm thu bổ sung */}
                 <div className="md:col-span-4">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tiêu chuẩn nghiệm thu bổ sung</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tiêu chuẩn nghiệm thu bổ sung</label>
                   <textarea
                     value={dieuKhoanNghiemThu}
                     disabled={isLocked}
@@ -2612,7 +2612,7 @@ export default function SubcontractorEstimator({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Thời gian bảo hành */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Thời gian bảo hành</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Thời gian bảo hành</label>
                   <input
                     type="text"
                     value={thoiGianBaoHanh}
@@ -2627,7 +2627,7 @@ export default function SubcontractorEstimator({
 
                 {/* Tỷ lệ phạt chậm */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tỷ lệ phạt chậm (%/ngày)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tỷ lệ phạt chậm (%/ngày)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2643,7 +2643,7 @@ export default function SubcontractorEstimator({
 
                 {/* Mức phạt tối đa */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Mức phạt tối đa (%)</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Mức phạt tối đa (%)</label>
                   <input
                     type="number"
                     value={mucPhatToiDa}
@@ -2667,7 +2667,7 @@ export default function SubcontractorEstimator({
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Trạng thái hợp đồng */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Trạng thái Hợp đồng</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Trạng thái Hợp đồng</label>
                   <select
                     value={contractStatus}
                     disabled={isLocked}
@@ -2685,7 +2685,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày lập */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày lập hồ sơ</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày lập hồ sơ</label>
                   <input
                     type="text"
                     value={createdDate}
@@ -2696,7 +2696,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ngày ký */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ngày ký hợp đồng</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ngày ký hợp đồng</label>
                   <input
                     type="date"
                     value={signedDate}
@@ -2710,7 +2710,7 @@ export default function SubcontractorEstimator({
 
                 {/* Người tạo */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người tạo hồ sơ</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Người tạo hồ sơ</label>
                   <input
                     type="text"
                     value={currentUser?.name || 'Kế toán tổng hợp'}
@@ -2721,7 +2721,7 @@ export default function SubcontractorEstimator({
 
                 {/* Ghi chú */}
                 <div className="md:col-span-4">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Ghi chú & Thỏa ước thầu phụ</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Ghi chú & Thỏa ước thầu phụ</label>
                   <textarea
                     value={notes}
                     disabled={isLocked}
@@ -2800,7 +2800,7 @@ export default function SubcontractorEstimator({
             </h4>
             <div className="space-y-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Tên Khách Hàng *</label>
+                <label className="text-xs font-bold text-slate-500 block mb-1">Tên Khách Hàng *</label>
                 <input
                   type="text"
                   value={quickCustName}
@@ -2810,7 +2810,7 @@ export default function SubcontractorEstimator({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Số Điện Thoại *</label>
+                <label className="text-xs font-bold text-slate-500 block mb-1">Số Điện Thoại *</label>
                 <input
                   type="text"
                   value={quickCustPhone}
@@ -2820,7 +2820,7 @@ export default function SubcontractorEstimator({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Địa Chỉ *</label>
+                <label className="text-xs font-bold text-slate-500 block mb-1">Địa Chỉ *</label>
                 <input
                   type="text"
                   value={quickCustAddress}

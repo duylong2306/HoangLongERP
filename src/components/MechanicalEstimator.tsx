@@ -9,6 +9,8 @@ import RichTextEditor from './RichTextEditor';
 import LegalTemplatePanel from './LegalTemplatePanel';
 import { useNotification, hasModulePermission } from '../context';
 import MiniLoader from './MiniLoader';
+import QuoteSubTabs from './quote/QuoteSubTabs';
+import { ClipboardList, Shield } from 'lucide-react';
 
 interface MechanicalEstimatorProps {
   onAddQuote?: (newQuote: any) => void;
@@ -1447,63 +1449,17 @@ export default function MechanicalEstimator({
       <div className="space-y-6 text-left" id="mechanical_template_panel">
         {/* Tab selection */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-slate-200 pb-1 gap-4">
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('quote')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'quote' 
-                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📝 Mẫu báo giá
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('contract')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'contract' 
-                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📜 Mẫu hợp đồng
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('acceptance')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'acceptance' 
-                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📋 Mẫu nghiệm thu
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('liquidation')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'liquidation' 
-                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              🤝 Mẫu thanh lý
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('legal')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'legal' 
-                  ? 'text-[#0d47c9] border-b-2 border-[#0d47c9]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              ⚖️ Mẫu hồ sơ pháp lý
-            </button>
-          </div>
+          <QuoteSubTabs<typeof activeTemplateTab>
+            value={activeTemplateTab}
+            onChange={setActiveTemplateTab}
+            tabs={[
+              { id: 'quote', label: 'Mẫu báo giá', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'contract', label: 'Mẫu hợp đồng', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'acceptance', label: 'Mẫu nghiệm thu', icon: <ClipboardList className="w-3.5 h-3.5" /> },
+              { id: 'liquidation', label: 'Mẫu thanh lý', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'legal', label: 'Mẫu hồ sơ pháp lý', icon: <Shield className="w-3.5 h-3.5" /> },
+            ]}
+          />
 
           {/* Action buttons for defaults */}
           {activeTemplateTab !== 'legal' && (
@@ -1553,7 +1509,7 @@ export default function MechanicalEstimator({
                 {/* Logo Uploader */}
                 <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row items-center gap-6">
                   <div className="shrink-0 text-center">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-2">Logo Hiện Tại</label>
+                    <label className="block text-xs font-bold text-slate-500 mb-2">Logo Hiện Tại</label>
                     <div className="w-20 h-20 bg-white border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden shadow-inner">
                       {companyLogoImg ? (
                         <img 
@@ -2023,7 +1979,7 @@ export default function MechanicalEstimator({
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-left">
               {/* Dự án (searchable custom selection) */}
               <div className="relative">
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
                 
                 {/* Searchable Custom Trigger Button */}
                 <button
@@ -2076,7 +2032,7 @@ export default function MechanicalEstimator({
                         ❌ Báo giá Độc lập (Nhập tay tên dự án)
                       </button>
 
-                      <div className="text-[9px] uppercase font-bold text-slate-500 px-2.5 py-1">
+                      <div className="text-xs font-bold text-slate-500 px-2.5 py-1">
                         Dự án Đang Làm (Phòng cơ khí)
                       </div>
 
@@ -2132,7 +2088,7 @@ export default function MechanicalEstimator({
 
               {/* Tên Dự án */}
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
                 <input
                   type="text"
                   value={projectName}
@@ -2149,7 +2105,7 @@ export default function MechanicalEstimator({
 
               {/* Tên khách hàng */}
               <div className="relative">
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Tên Khách Hàng <span className="text-rose-500 font-bold">*</span></label>
                 
                 <button
                   type="button"
@@ -2233,7 +2189,7 @@ export default function MechanicalEstimator({
                   Dùng để hiển thị trong Báo Giá và làm tên ký Bên A trong Hợp Đồng/
                   Nghiệm Thu/Thanh Lý thay vì Tên khách hàng (áp dụng khi khách là tổ chức). */}
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người đại diện</label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Người đại diện</label>
                 <input
                   type="text"
                   value={customerRepresentative}
@@ -2246,7 +2202,7 @@ export default function MechanicalEstimator({
 
               {/* Số điện thoại */}
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
                 <input
                   type="text"
                   value={customerPhone}
@@ -2258,7 +2214,7 @@ export default function MechanicalEstimator({
 
               {/* Địa chỉ */}
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ <span className="text-rose-500 font-bold">*</span></label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ <span className="text-rose-500 font-bold">*</span></label>
                 <input
                   type="text"
                   value={customerAddress}
@@ -2299,7 +2255,7 @@ export default function MechanicalEstimator({
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs text-left">
                     {/* Ký hiệu */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Ký hiệu (D1, W2)</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Ký hiệu (D1, W2)</label>
                       <input
                         type="text"
                         value={sign}
@@ -2310,7 +2266,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Tên sản phẩm */}
                     <div className="md:col-span-7">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Tên sản phẩm / Mô tả <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Tên sản phẩm / Mô tả <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={name}
@@ -2321,7 +2277,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Bản vẽ / Phân loại */}
                     <div className="md:col-span-3">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Bản vẽ / Phân loại</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Bản vẽ / Phân loại</label>
                       <input
                         type="text"
                         value={drawingType}
@@ -2333,7 +2289,7 @@ export default function MechanicalEstimator({
 
                     {/* Chiều ngang */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Chiều ngang (m) <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Chiều ngang (m) <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="number"
                         step="0.001"
@@ -2346,7 +2302,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Chiều cao */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Chiều cao (m) <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Chiều cao (m) <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="number"
                         step="0.001"
@@ -2359,7 +2315,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Đơn vị tính */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn vị tính</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Đơn vị tính</label>
                       <input
                         type="text"
                         value={unit}
@@ -2370,7 +2326,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Số lượng */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="number"
                         step="0.001"
@@ -2383,7 +2339,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Đơn giá định mức */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn giá (đ/m2) <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Đơn giá (đ/m2) <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="number"
                         step="0.001"
@@ -2396,7 +2352,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Diện tích tự tính */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Diện tích (m2)</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Diện tích (m2)</label>
                       <input
                         type="text"
                         readOnly
@@ -2407,7 +2363,7 @@ export default function MechanicalEstimator({
 
                     {/* Quy cách sản phẩm (gộp 4 trường) */}
                     <div className="md:col-span-6">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">
+                      <label className="block text-slate-500 font-bold text-xs mb-1">
                         Quy cách sản phẩm <span className="text-slate-500 font-normal normal-case">(Hệ nhôm/Loại sắt • Màu sắc • Loại kính • Phụ kiện)</span>
                       </label>
                       <textarea
@@ -2421,7 +2377,7 @@ export default function MechanicalEstimator({
 
                     {/* Ghi chú kỹ thuật */}
                     <div className="md:col-span-4">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Ghi chú kỹ thuật lắp ráp</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Ghi chú kỹ thuật lắp ráp</label>
                       <textarea
                         rows={2}
                         value={notes}
@@ -2432,7 +2388,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Hình ảnh hạng mục */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Hình ảnh hạng mục</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Hình ảnh hạng mục</label>
                       {itemImageUrl ? (
                         <div className="flex items-center gap-2">
                           <img
@@ -2473,7 +2429,7 @@ export default function MechanicalEstimator({
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs text-left">
                     {/* Nhóm kết cấu */}
                     <div className="md:col-span-3">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Nhóm kết cấu cơ khí</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Nhóm kết cấu cơ khí</label>
                       <select
                         value={group}
                         onChange={(e) => setGroup(e.target.value)}
@@ -2489,7 +2445,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Tên kết cấu */}
                     <div className="md:col-span-6">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Tên kết cấu / Hạng mục gia công <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Tên kết cấu / Hạng mục gia công <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={name}
@@ -2500,7 +2456,7 @@ export default function MechanicalEstimator({
                     </div>
                     {/* Phương pháp tính */}
                     <div className="md:col-span-3">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Phương pháp tính dự toán</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Phương pháp tính dự toán</label>
                       <div className="flex bg-white p-0.5 rounded-lg border border-slate-200 h-10 items-center">
                         <button
                           type="button"
@@ -2523,7 +2479,7 @@ export default function MechanicalEstimator({
                       <>
                         {/* Khối lượng ước tính */}
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Khối lượng (kg) <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Khối lượng (kg) <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2536,7 +2492,7 @@ export default function MechanicalEstimator({
                         </div>
                         {/* Đơn giá gia công */}
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn giá gia công (đ/kg) <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Đơn giá gia công (đ/kg) <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2549,7 +2505,7 @@ export default function MechanicalEstimator({
                         </div>
                         {/* Số lượng */}
                         <div className="md:col-span-2">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2562,7 +2518,7 @@ export default function MechanicalEstimator({
                         </div>
                         {/* Mác thép / Vật tư */}
                         <div className="md:col-span-4">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Mác thép / Vật tư chính</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Mác thép / Vật tư chính</label>
                           <input
                             type="text"
                             value={materials}
@@ -2576,7 +2532,7 @@ export default function MechanicalEstimator({
                       <>
                         {/* Bốc tách thép: 2 cột chính + 2 cột phụ */}
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Thép hình (tấn) <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Thép hình (tấn) <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2588,7 +2544,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn giá thép (đ/tấn) <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Đơn giá thép (đ/tấn) <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2600,7 +2556,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-2">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Số lượng <span className="text-rose-500 font-bold">*</span></label>
                           <input
                             type="number"
                             step="0.001"
@@ -2612,7 +2568,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-4">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Chi phí nhân công thợ (đ)</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Chi phí nhân công thợ (đ)</label>
                           <input
                             type="number"
                             step="0.001"
@@ -2624,7 +2580,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Sơn chống rỉ kẽm (Lít)</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Sơn chống rỉ kẽm (Lít)</label>
                           <input
                             type="number"
                             step="0.001"
@@ -2636,7 +2592,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn giá sơn (đ/lít)</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Đơn giá sơn (đ/lít)</label>
                           <input
                             type="number"
                             step="0.001"
@@ -2648,7 +2604,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Que hàn (Hộp 5kg)</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Que hàn (Hộp 5kg)</label>
                           <input
                             type="number"
                             step="0.001"
@@ -2660,7 +2616,7 @@ export default function MechanicalEstimator({
                           />
                         </div>
                         <div className="md:col-span-3">
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Đơn giá que hàn (đ/hộp)</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Đơn giá que hàn (đ/hộp)</label>
                           <input
                             type="number"
                             step="0.001"
@@ -2676,7 +2632,7 @@ export default function MechanicalEstimator({
 
                     {/* Ghi chú thiết kế */}
                     <div className="md:col-span-12">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">Ghi chú thiết kế gia cường</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Ghi chú thiết kế gia cường</label>
                       <input
                         type="text"
                         value={notes}
@@ -2719,7 +2675,7 @@ export default function MechanicalEstimator({
                   return (
                     <div className="bg-white border border-[#bcd0ff] rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 animate-in fade-in zoom-in-95 duration-200 text-left shadow-lg">
                       <div className="space-y-1 text-center md:text-left min-w-0">
-                        <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
+                        <div className="text-xs font-bold text-slate-500">
                           BÁO CÁO TỔNG HỢP KIỂM SOÁT NHANH
                         </div>
                         {hasPreview ? (
@@ -2752,7 +2708,7 @@ export default function MechanicalEstimator({
 
                       <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto shrink-0">
                         <div className="text-center sm:text-right">
-                          <div className="text-[9px] uppercase font-bold tracking-widest text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
+                          <div className="text-xs font-bold text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
                           <div className="text-lg font-black font-mono text-emerald-600 tracking-tight">
                             {fmt(previewTotal)} <span className="text-xs font-normal text-slate-500">đ</span>
                           </div>
@@ -3154,7 +3110,7 @@ export default function MechanicalEstimator({
             </h4>
             <div className="space-y-4">
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">
+                <label className="block text-slate-500 font-bold text-xs mb-1">
                   Tên Khách Hàng <span className="text-rose-500 font-bold">*</span>
                 </label>
                 <input
@@ -3166,7 +3122,7 @@ export default function MechanicalEstimator({
                 />
               </div>
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">
+                <label className="block text-slate-500 font-bold text-xs mb-1">
                   Số Điện Thoại <span className="text-rose-500 font-bold">*</span>
                 </label>
                 <input
@@ -3178,7 +3134,7 @@ export default function MechanicalEstimator({
                 />
               </div>
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[9px] mb-1">
+                <label className="block text-slate-500 font-bold text-xs mb-1">
                   Địa Chỉ <span className="text-rose-500 font-bold">*</span>
                 </label>
                 <input

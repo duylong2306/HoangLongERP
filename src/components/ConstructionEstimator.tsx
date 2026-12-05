@@ -9,6 +9,8 @@ import QuotationTableSheet, { docSoTiengViet } from './QuotationTableSheet';
 import RichTextEditor from './RichTextEditor';
 import LegalTemplatePanel from './LegalTemplatePanel';
 import MiniLoader from './MiniLoader';
+import QuoteSubTabs from './quote/QuoteSubTabs';
+import { ClipboardList, Shield } from 'lucide-react';
 
 export interface HouseEstimatePrice {
   stt: number;
@@ -1612,63 +1614,17 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
       <div className="space-y-6 text-left" id="construction_template_panel">
         {/* Tab selection */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-slate-200 pb-1 gap-4">
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('quote')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'quote' 
-                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📝 Mẫu báo giá
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('contract')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'contract' 
-                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📜 Mẫu hợp đồng
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('acceptance')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'acceptance' 
-                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              📋 Mẫu nghiệm thu
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('liquidation')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'liquidation' 
-                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              🤝 Mẫu thanh lý
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTemplateTab('legal')}
-              className={`text-xs font-extrabold uppercase tracking-wider relative pb-3 transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTemplateTab === 'legal' 
-                  ? 'text-indigo-600 border-b-2 border-[#bcd0ff]' 
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              ⚖️ Mẫu hồ sơ pháp lý
-            </button>
-          </div>
+          <QuoteSubTabs<typeof activeTemplateTab>
+            value={activeTemplateTab}
+            onChange={setActiveTemplateTab}
+            tabs={[
+              { id: 'quote', label: 'Mẫu báo giá', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'contract', label: 'Mẫu hợp đồng', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'acceptance', label: 'Mẫu nghiệm thu', icon: <ClipboardList className="w-3.5 h-3.5" /> },
+              { id: 'liquidation', label: 'Mẫu thanh lý', icon: <FileText className="w-3.5 h-3.5" /> },
+              { id: 'legal', label: 'Mẫu hồ sơ pháp lý', icon: <Shield className="w-3.5 h-3.5" /> },
+            ]}
+          />
 
           {/* Action buttons for defaults */}
           {activeTemplateTab !== 'legal' && (
@@ -1718,7 +1674,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 {/* Logo Uploader */}
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row items-center gap-6">
                   <div className="shrink-0 text-center">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-2">Logo Hiện Tại</label>
+                    <label className="block text-xs font-bold text-slate-500 mb-2">Logo Hiện Tại</label>
                     <div className="w-20 h-20 bg-white border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden shadow-inner">
                       {companyLogoImg ? (
                         <img 
@@ -2179,7 +2135,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
       )}
 
       {/* Bảng báo giá (Ngang rộng rãi phía dưới) */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-md p-5 flex flex-col justify-between space-y-4 text-slate-800" id="const_quotation_analysis_panel">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4 text-slate-800" id="const_quotation_analysis_panel">
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-2 gap-2">
               <span className="font-extrabold text-slate-900 text-sm tracking-wide">BẢNG BÁO GIÁ THI CÔNG XÂY DỰNG</span>
@@ -2190,7 +2146,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               <div className="grid grid-cols-1 md:grid-cols-7 gap-4 mb-3 p-4 bg-slate-50/70 rounded-xl border border-slate-200 text-xs text-left">
                 {/* Dự án (searchable custom selection) */}
                 <div className="relative">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
                   
                   {/* Searchable Custom Trigger Button */}
                   <button
@@ -2242,7 +2198,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                           ❌ Báo giá Độc lập (Nhập tay tên dự án)
                         </button>
 
-                        <div className="text-[9px] uppercase font-bold text-slate-500 px-2.5 py-1">
+                        <div className="text-xs font-bold text-slate-500 px-2.5 py-1">
                           Dự án Đang Làm (Xây dựng)
                         </div>
 
@@ -2298,7 +2254,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                 {/* Tên Dự án */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={projectName}
@@ -2315,7 +2271,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                 {/* Tên khách hàng */}
                 <div className="relative">
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
                   
                   <button
                     type="button"
@@ -2396,7 +2352,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     Dùng để hiển thị trong Báo Giá và làm tên ký Bên A trong Hợp Đồng/
                     Nghiệm Thu/Thanh Lý thay vì Tên khách hàng (áp dụng khi khách là tổ chức). */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người đại diện</label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Người đại diện</label>
                   <input
                     type="text"
                     value={customerRepresentative}
@@ -2408,7 +2364,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                 {/* Số điện thoại */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={customerPhone}
@@ -2420,7 +2376,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                 {/* Địa chỉ */}
                 <div>
-                  <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
+                  <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
                   <input
                     type="text"
                     value={customerAddress}
@@ -2587,7 +2543,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     {/* Diện tích thi công mỗi tầng & Tổng diện tích sàn */}
                     <div className="grid grid-cols-2 gap-3.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                       <div>
-                        <span className="block text-[9px] uppercase tracking-wider text-slate-500 font-extrabold text-left">Diện tích sàn mỗi tầng</span>
+                        <span className="block text-xs text-slate-500 font-bold text-left">Diện tích sàn mỗi tầng</span>
                         <div className="text-sm font-extrabold text-emerald-600 font-mono mt-0.5">
                           {(chieuDai * chieuRong).toFixed(2)} <span className="text-[10px] font-normal text-slate-500">m²</span>
                         </div>
@@ -2681,14 +2637,14 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 
                 {/* BƯỚC 1: LỰA CHỌN CÔNG TÁC & HOẠT ĐỘNG */}
                 <div className="space-y-2">
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  <span className="block text-xs font-bold text-slate-500">
                     BƯỚC 1: CHỌN HẠNG MỤC PHÂN KHU & CÔNG TÁC
                   </span>
                   
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 text-xs">
                     {/* Danh mục */}
                     <div className="relative md:col-span-12 lg:col-span-5 text-left">
-                      <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
+                      <label className="block text-slate-600 font-bold text-xs mb-1.5 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Hạng Mục {isCatDropdownOpen ? "(Đang lọc)" : ""}
                       </label>
@@ -2748,7 +2704,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                     {/* Sản phẩm */}
                     <div className="relative md:col-span-12 lg:col-span-5 text-left font-sans">
-                      <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 flex items-center gap-1">
+                      <label className="block text-slate-600 font-bold text-xs mb-1.5 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0d47c9]"></span>
                         Công Tác Thi Công {isProdDropdownOpen ? "(Đang tìm)" : ""}
                       </label>
@@ -2810,7 +2766,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     {/* Đơn vị vị tính & Khối lượng */}
                     <div className="md:col-span-2 grid grid-cols-2 gap-2 text-left">
                       <div>
-                        <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 truncate">
+                        <label className="block text-slate-600 font-bold text-xs mb-1.5 truncate">
                           Đơn Vị
                         </label>
                         <input
@@ -2821,7 +2777,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                         />
                       </div>
                       <div>
-                        <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5 truncate">
+                        <label className="block text-slate-600 font-bold text-xs mb-1.5 truncate">
                           Khối lượng
                         </label>
                         <input
@@ -2842,14 +2798,14 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   {/* Cột Trái: Chỉ định vật tư thô */}
                   <div className="lg:col-span-6 space-y-2">
                     <div>
-                      <span className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
+                      <span className="block text-xs font-bold text-slate-500">
                         BƯỚC 2A: VẬT LIỆU CHỈ ĐỊNH
                       </span>
                     </div>
                     
                     <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-3">
                       <div>
-                        <span className="block text-slate-500 font-extrabold text-[9px] uppercase tracking-wider mb-1.5">
+                        <span className="block text-slate-500 font-bold text-xs mb-1.5">
                           Phương án vật liệu gán định mức:
                         </span>
                         
@@ -2903,13 +2859,13 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   {/* Cột Phải: Phương án đơn giá */}
                   <div className="lg:col-span-6 space-y-2">
                     <div>
-                      <span className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
+                      <span className="block text-xs font-bold text-slate-500">
                         BƯỚC 2B: CHỌN ĐƠN GIÁ DỰ TOÁN THẦU
                       </span>
                     </div>
 
                     <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
-                      <span className="block text-slate-500 font-extrabold text-[9px] uppercase tracking-wider mb-2 text-left">
+                      <span className="block text-slate-500 font-bold text-xs mb-2 text-left">
                         Mức giá liên kết phát hiện cho dòng công tác:
                       </span>
                       
@@ -3009,7 +2965,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 {selectedProduct && (
                   <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4 animate-none text-left">
                     <div className="space-y-1 text-center md:text-left">
-                      <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
+                      <div className="text-xs font-bold text-slate-500">
                         HOẠT ĐỘNG KIỂM SOÁT KIÊN QUYẾT TỔNG QUAN
                       </div>
                       <div className="text-xs text-slate-850 leading-relaxed">
@@ -3022,7 +2978,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     
                     <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
                       <div className="text-center sm:text-right">
-                        <div className="text-[9px] uppercase font-bold tracking-widest text-slate-500">DỰ TOÁN HẠNG MỤC SƠ KHỞI</div>
+                        <div className="text-xs font-bold text-slate-500">DỰ TOÁN HẠNG MỤC SƠ KHỞI</div>
                         <div className="text-lg font-black font-mono text-indigo-600 tracking-tight">
                           {(chosenPrice * productQty).toLocaleString('vi-VN')} <span className="text-xs font-normal text-slate-500">đ</span>
                         </div>
@@ -3044,14 +3000,14 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
               <div className="hidden">
                 /* NHẬP CÔNG TÁC PHỤ TRỢ NGOÀI DANH MỤC */
                 <div className="p-5 space-y-5 text-left">
-                  <span className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  <span className="block text-xs font-bold text-slate-500">
                     BẢNG ĐĂNG KÝ HẠNG MỤC PHỤ TRỢ NGOÀI DANH MỤC XÂY DỰNG
                   </span>
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     {/* Tên công tác */}
                     <div className="md:col-span-6">
-                      <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5">
+                      <label className="block text-slate-600 font-bold text-xs mb-1.5">
                         Tên công tác/sản phẩm khác <span className="text-rose-500 font-extrabold">*</span>
                       </label>
                       <input
@@ -3065,7 +3021,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                     {/* Số lượng */}
                     <div className="md:col-span-2">
-                      <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5">
+                      <label className="block text-slate-600 font-bold text-xs mb-1.5">
                         Số lượng <span className="text-rose-500 font-extrabold">*</span>
                       </label>
                       <input
@@ -3079,7 +3035,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
 
                     {/* Đơn giá */}
                     <div className="md:col-span-4">
-                      <label className="block text-slate-600 font-bold uppercase tracking-wider text-[9px] mb-1.5">
+                      <label className="block text-slate-600 font-bold text-xs mb-1.5">
                         Đơn giá dự thô (đ) <span className="text-rose-500 font-extrabold">*</span>
                       </label>
                       <input
@@ -3096,7 +3052,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                   {/* Summary row */}
                   <div className="bg-[#e8efff] border border-[#bcd0ff] rounded-2xl p-4.5 flex flex-col md:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center md:text-left">
-                      <div className="text-[10px] uppercase font-black tracking-widest text-slate-500">
+                      <div className="text-xs font-bold text-slate-500">
                         BÁO CÁO TỔNG HỢP CÔNG TÁC NGOÀI
                       </div>
                       <div className="text-xs text-slate-800 leading-relaxed font-sans">
@@ -3109,7 +3065,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                     
                     <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
                       <div className="text-center sm:text-right">
-                        <div className="text-[9px] uppercase font-bold tracking-widest text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
+                        <div className="text-xs font-bold text-slate-500">TỔNG KHỐI LƯỢNG SƠ BỘ</div>
                         <div className="text-lg font-black font-mono text-indigo-600 tracking-tight">
                           {(customProductOtherQty * customProductOtherUnitPrice).toLocaleString('vi-VN')} <span className="text-xs font-normal text-slate-500">đ</span>
                         </div>
@@ -3473,7 +3429,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
             </h4>
             <div className="space-y-3.5">
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên chủ thầu/khách hàng *</label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Tên chủ thầu/khách hàng *</label>
                 <input
                   type="text"
                   value={quickCustName}
@@ -3483,7 +3439,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 />
               </div>
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại *</label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại *</label>
                 <input
                   type="text"
                   value={quickCustPhone}
@@ -3493,7 +3449,7 @@ export default function ConstructionEstimator(props: ConstructionEstimatorProps)
                 />
               </div>
               <div>
-                <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công *</label>
+                <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ thi công *</label>
                 <input
                   type="text"
                   value={quickCustAddress}

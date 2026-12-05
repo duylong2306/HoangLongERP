@@ -30,8 +30,11 @@ import {
   Upload,
   Download,
   Camera,
+  ClipboardList,
+  Tag,
   Image as ImageIcon
 } from 'lucide-react';
+import QuoteSubTabs from './quote/QuoteSubTabs';
 import CabinetEstimator from './CabinetEstimator';
 import ConstructionEstimator from './ConstructionEstimator';
 import MechanicalEstimator from './MechanicalEstimator';
@@ -1514,7 +1517,7 @@ export default function QuotationSystem({
   if (!canView) return null;
 
   return (
-    <div className="bg-white text-slate-800 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden font-sans" id="integrated_quotation_system">
+    <div className="bg-white text-slate-800 rounded-2xl border border-slate-200 shadow-sm overflow-hidden font-sans" id="integrated_quotation_system">
       
       {/* CORE DISPLAY WORKSPACE */}
       <div className="p-6">
@@ -1523,48 +1526,17 @@ export default function QuotationSystem({
         {activeTab === 'furniture' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR FURNITURE */}
-            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="furniture_sub_tabs">
-              <button
-                type="button"
-                onClick={() => setFurnitureSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'estimator' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📋 Lập Báo Giá Nội Thất
-                {furnitureSubTab === 'estimator' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="est_furniture_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFurnitureSubTab('catalog')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'catalog' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                🏷️ Danh mục sản phẩm Nội Thất
-                {furnitureSubTab === 'catalog' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="cat_furniture_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFurnitureSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'archive' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Lưu Trữ Hồ Sơ Nội Thất
-                {furnitureSubTab === 'archive' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="archive_furniture_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFurnitureSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${furnitureSubTab === 'template' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Mẫu Hồ sơ
-                {furnitureSubTab === 'template' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="template_furniture_tab_indicator" />
-                )}
-              </button>
-            </div>
+            <QuoteSubTabs<typeof furnitureSubTab>
+              id="furniture_sub_tabs"
+              value={furnitureSubTab}
+              onChange={setFurnitureSubTab}
+              tabs={[
+                { id: 'estimator', label: 'Lập báo giá Nội thất', icon: <ClipboardList className="w-3.5 h-3.5" /> },
+                { id: 'catalog', label: 'Danh mục sản phẩm Nội thất', icon: <Tag className="w-3.5 h-3.5" /> },
+                { id: 'archive', label: 'Lưu trữ hồ sơ Nội thất', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+                { id: 'template', label: 'Mẫu hồ sơ', icon: <FileText className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {furnitureSubTab === 'estimator' ? (
               <>
@@ -1741,38 +1713,16 @@ export default function QuotationSystem({
         {activeTab === 'subcontractor' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR SUBCONTRACTOR */}
-            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="subcontractor_sub_tabs">
-              <button
-                type="button"
-                onClick={() => setSubcontractorSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'estimator' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📋 Lập HĐ Thầu Phụ
-                {subcontractorSubTab === 'estimator' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="est_subcontractor_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubcontractorSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'archive' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Lưu Trữ Hồ Sơ Thầu Phụ
-                {subcontractorSubTab === 'archive' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="archive_subcontractor_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubcontractorSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${subcontractorSubTab === 'template' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Mẫu Hồ sơ
-                {subcontractorSubTab === 'template' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="template_subcontractor_tab_indicator" />
-                )}
-              </button>
-            </div>
+            <QuoteSubTabs<typeof subcontractorSubTab>
+              id="subcontractor_sub_tabs"
+              value={subcontractorSubTab}
+              onChange={setSubcontractorSubTab}
+              tabs={[
+                { id: 'estimator', label: 'Lập HĐ Thầu phụ', icon: <ClipboardList className="w-3.5 h-3.5" /> },
+                { id: 'archive', label: 'Lưu trữ hồ sơ Thầu phụ', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+                { id: 'template', label: 'Mẫu hồ sơ', icon: <FileText className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {subcontractorSubTab === 'estimator' ? (
               <>
@@ -1919,48 +1869,17 @@ export default function QuotationSystem({
         {activeTab === 'construction' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR CONSTRUCTION */}
-            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="construction_sub_tabs">
-              <button
-                type="button"
-                onClick={() => setConstructionSubTab('quotes_folder')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'quotes_folder' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📄 Hồ Sơ Báo Giá
-                {constructionSubTab === 'quotes_folder' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="quotes_folder_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConstructionSubTab('norms')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'norms' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📊 Dữ Liệu Định Mức & Đơn Giá
-                {constructionSubTab === 'norms' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="norms_construction_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConstructionSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'archive' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Lưu Trữ Hồ Sơ Xây Dựng
-                {constructionSubTab === 'archive' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="archive_construction_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConstructionSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${constructionSubTab === 'template' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Mẫu Hồ sơ
-                {constructionSubTab === 'template' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="template_construction_tab_indicator" />
-                )}
-              </button>
-            </div>
+            <QuoteSubTabs<typeof constructionSubTab>
+              id="construction_sub_tabs"
+              value={constructionSubTab}
+              onChange={setConstructionSubTab}
+              tabs={[
+                { id: 'quotes_folder', label: 'Hồ sơ báo giá', icon: <FileText className="w-3.5 h-3.5" /> },
+                { id: 'norms', label: 'Dữ liệu định mức & đơn giá', icon: <Layers className="w-3.5 h-3.5" /> },
+                { id: 'archive', label: 'Lưu trữ hồ sơ Xây dựng', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+                { id: 'template', label: 'Mẫu hồ sơ', icon: <FileText className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {constructionSubTab === 'quotes_folder' ? (
               <div className="space-y-4" id="quotes_folder_nested_container">
@@ -2083,7 +2002,7 @@ export default function QuotationSystem({
                   <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                     {/* Dự án (searchable custom selection) */}
                     <div className="relative">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Dự Án <span className="text-rose-500 font-bold">*</span></label>
                       
                       {/* Searchable Custom Trigger Button */}
                       <button
@@ -2136,7 +2055,7 @@ export default function QuotationSystem({
                               ❌ Báo giá Độc lập (Nhập tay tên dự án)
                             </button>
 
-                            <div className="text-[9px] uppercase font-bold text-slate-500 px-2.5 py-1">
+                            <div className="text-xs font-bold text-slate-500 px-2.5 py-1">
                               Dự án Đang Làm (Xây dựng)
                             </div>
 
@@ -2192,7 +2111,7 @@ export default function QuotationSystem({
 
                     {/* Tên Dự án */}
                     <div>
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Tên Dự án <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={projectName}
@@ -2209,7 +2128,7 @@ export default function QuotationSystem({
 
                     {/* Tên khách hàng */}
                     <div className="relative">
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Tên Chủ Đầu Tư <span className="text-rose-500 font-bold">*</span></label>
                       
                       <button
                         type="button"
@@ -2293,7 +2212,7 @@ export default function QuotationSystem({
                         Dùng để hiển thị trong Báo Giá và làm tên ký Bên A trong Hợp Đồng/
                         Nghiệm Thu/Thanh Lý thay vì Tên khách hàng (áp dụng khi khách là tổ chức). */}
                     <div>
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Người đại diện</label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Người đại diện</label>
                       <input
                         type="text"
                         value={customerRepresentative}
@@ -2306,7 +2225,7 @@ export default function QuotationSystem({
 
                     {/* Số điện thoại */}
                     <div>
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={customerPhone}
@@ -2318,7 +2237,7 @@ export default function QuotationSystem({
 
                     {/* Địa chỉ */}
                     <div>
-                      <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
+                      <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ thi công <span className="text-rose-500 font-bold">*</span></label>
                       <input
                         type="text"
                         value={customerAddress}
@@ -2341,7 +2260,7 @@ export default function QuotationSystem({
                       
                       <div className="space-y-4 text-left text-xs">
                         <div>
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Tên khách hàng *</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Tên khách hàng *</label>
                           <input 
                             type="text"
                             value={quickCustName}
@@ -2351,7 +2270,7 @@ export default function QuotationSystem({
                           />
                         </div>
                         <div>
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Số điện thoại *</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Số điện thoại *</label>
                           <input 
                             type="text"
                             value={quickCustPhone}
@@ -2361,7 +2280,7 @@ export default function QuotationSystem({
                           />
                         </div>
                         <div>
-                          <label className="block text-slate-500 font-bold uppercase tracking-wider text-[10px] mb-1">Địa chỉ thi công *</label>
+                          <label className="block text-slate-500 font-bold text-xs mb-1">Địa chỉ thi công *</label>
                           <input 
                             type="text"
                             value={quickCustAddress}
@@ -2940,38 +2859,16 @@ export default function QuotationSystem({
         {activeTab === 'mechanical' && (
           <div className="space-y-4">
             {/* SUB-TABS FOR MECHANICAL */}
-            <div className="flex border-b border-slate-200 gap-6 pb-2 mb-4" id="mechanical_sub_tabs">
-              <button
-                type="button"
-                onClick={() => setMechanicalSubTab('estimator')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'estimator' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📋 Lập Báo Giá Cơ Khí
-                {mechanicalSubTab === 'estimator' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="est_mechanical_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMechanicalSubTab('archive')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'archive' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Lưu Trữ Hồ Sơ Cơ Khí
-                {mechanicalSubTab === 'archive' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="archive_mechanical_tab_indicator" />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMechanicalSubTab('template')}
-                className={`text-xs font-bold uppercase tracking-wider relative pb-2 transition-all cursor-pointer ${mechanicalSubTab === 'template' ? 'text-[#0d47c9] font-extrabold' : 'text-slate-500 hover:text-slate-900'}`}
-              >
-                📁 Mẫu Hồ sơ
-                {mechanicalSubTab === 'template' && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0d47c9] rounded-full" id="template_mechanical_tab_indicator" />
-                )}
-              </button>
-            </div>
+            <QuoteSubTabs<typeof mechanicalSubTab>
+              id="mechanical_sub_tabs"
+              value={mechanicalSubTab}
+              onChange={setMechanicalSubTab}
+              tabs={[
+                { id: 'estimator', label: 'Lập báo giá Cơ khí', icon: <ClipboardList className="w-3.5 h-3.5" /> },
+                { id: 'archive', label: 'Lưu trữ hồ sơ Cơ khí', icon: <FolderOpen className="w-3.5 h-3.5" /> },
+                { id: 'template', label: 'Mẫu hồ sơ', icon: <FileText className="w-3.5 h-3.5" /> },
+              ]}
+            />
 
             {mechanicalSubTab === 'estimator' ? (
               <>
