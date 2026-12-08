@@ -146,4 +146,6 @@ src/features/sectors/
 - **Duyệt và hợp đồng** (08/12/2026): duyệt báo giá → hợp đồng (`ContractView.tsx`, mẫu chung `contractTemplate.ts`),
   người duyệt theo Quyền Phê Duyệt như 3 lĩnh vực cũ. Hợp đồng đã duyệt tự tính vào Công Nợ Thu.
   Báo giá đổi sau khi soạn hợp đồng → bắt tạo lại. Chưa có: mẫu riêng cho từng lĩnh vực, bản in báo giá, nghiệm thu, thanh lý.
+- **Bản in báo giá** (08/12/2026): `quoteTemplate.ts` + `QuotePrintView.tsx` (in / lưu PDF, xuất Word), dựng từ bản đã lưu;
+  ô "Ghi chú" được in. Chưa có: logo, mẫu riêng cho từng lĩnh vực.
 

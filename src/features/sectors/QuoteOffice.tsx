@@ -1,12 +1,13 @@
 /**
  * BÁO GIÁ của lĩnh vực tự tạo: chọn dự án → lập / sửa / lưu (cách tính Đơn giá) → duyệt → hợp đồng.
  * Người duyệt theo Phân Quyền → Quyền Phê Duyệt (Báo Giá, Hợp Đồng), giống 3 lĩnh vực cũ.
- * Chưa có: bản in báo giá, nghiệm thu, thanh lý.
+ * Bản in báo giá xem ở QuotePrintView. Chưa có: nghiệm thu, thanh lý.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import ContractView from './ContractView';
+import QuotePrintView from './QuotePrintView';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
 import type { CustomSector } from './model';
@@ -38,6 +39,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [contractId, setContractId] = useState('');   // đang mở hợp đồng của báo giá nào
+  const [printId, setPrintId] = useState('');         // đang xem bản in của báo giá nào
   const dirty = useRef(false);
 
   const project = projects.find(p => p.id === projectId);
@@ -46,7 +48,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
 
   // Đi từ một dự án khác sang (bấm "Báo giá" trên thẻ): đổi theo, trừ khi đang soạn dở
   useEffect(() => {
-    if (preselectedProjectId && !dirty.current) { setProjectId(preselectedProjectId); setDraft(null); setContractId(''); }
+    if (preselectedProjectId && !dirty.current) { setProjectId(preselectedProjectId); setDraft(null); setContractId(''); setPrintId(''); }
   }, [preselectedProjectId]);
 
   const reload = useCallback(async () => {
@@ -113,6 +115,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const totals = draft && quoteTotals(draft.lines, toNumber(draft.discount), toNumber(draft.vat), draft.vatIncluded);
   const methodMissing = sector && !sector.methods.includes('unit');
   const contractQuote = quotes?.find(x => x.id === contractId);
+  const printQuote = quotes?.find(x => x.id === printId);
 
   return (
     <div className="lolo-ui space-y-3 text-slate-900">
@@ -121,12 +124,12 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           <FileText className="w-5 h-5 text-[#0d47c9]" />
           <div>
             <h2 className="text-base font-black">Báo giá lĩnh vực mới</h2>
-            <p className="text-xs text-slate-500">Lập báo giá → duyệt → hợp đồng. Bản in báo giá, nghiệm thu, thanh lý sẽ làm ở bước sau.</p>
+            <p className="text-xs text-slate-500">Lập báo giá → in gửi khách → duyệt → hợp đồng. Nghiệm thu, thanh lý sẽ làm ở bước sau.</p>
           </div>
         </div>
         <div className="w-full sm:w-96">
           <label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_project">Dự án</label>
-          <select id="quote_project" className={INPUT} value={projectId} disabled={!!draft || !!contractId} onChange={e => { setProjectId(e.target.value); setMessage(''); }}>
+          <select id="quote_project" className={INPUT} value={projectId} disabled={!!draft || !!contractId || !!printId} onChange={e => { setProjectId(e.target.value); setMessage(''); }}>
             <option value="">-- Chọn dự án --</option>
             {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({sectors.find(s => s.key === p.type)?.name})</option>)}
           </select>
@@ -141,6 +144,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             : projectId && !project ? 'Bạn chưa được cấp quyền báo giá cho lĩnh vực của dự án này.'
             : 'Chọn dự án để xem và lập báo giá.'}
         </div>
+      ) : printQuote ? (
+        <QuotePrintView quote={printQuote} sectorName={sector.name} store={store} onBack={() => setPrintId('')} />
       ) : contractQuote ? (
         <ContractView
           key={contractQuote.id}
@@ -201,7 +206,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 <input type="checkbox" className="h-4 w-4 accent-[#0d47c9]" checked={!!draft.vatIncluded} disabled={locked} onChange={e => patch({ vatIncluded: e.target.checked })} />
                 Giá đã bao gồm VAT (không tính thêm VAT)
               </label>
-              <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_notes">Ghi chú</label>
+              <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_notes">Ghi chú (có in trên báo giá: thanh toán, hiệu lực...)</label>
                 <textarea id="quote_notes" rows={3} className={INPUT} value={draft.notes} disabled={locked} onChange={e => patch({ notes: e.target.value })} /></div>
             </div>
             <dl className="grid grid-cols-2 content-start gap-y-1 rounded-xl border border-[#bcd0ff] bg-[#e8efff] p-3 text-sm">
@@ -219,6 +224,11 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             {busy && <MiniLoader label="Đang lưu" />}
             {draft.existing && !locked && canApproveQuote && (
               <button type="button" className={BTN} disabled={busy || dirty.current} title={dirty.current ? 'Lưu báo giá trước khi duyệt' : undefined} onClick={() => setApproval(true)}>Duyệt báo giá</button>
+            )}
+            {/* Bản in lấy từ bản ĐÃ LƯU, nên còn sửa dở thì khóa */}
+            {draft.existing && (
+              <button type="button" className={BTN} disabled={busy || dirty.current} title={dirty.current ? 'Lưu báo giá trước khi in' : undefined}
+                onClick={() => { const id = draft.existing!.id; open(null); setPrintId(id); }}>Bản in</button>
             )}
             {draft.existing?.isApproved && !draft.existing.contractApproved && canApproveQuote && (
               <button type="button" className={BTN} disabled={busy} onClick={() => setApproval(false)}>Hủy duyệt báo giá</button>
@@ -258,6 +268,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                   {q.contractApproved ? 'Đã duyệt hợp đồng' : q.isApproved ? 'Đã duyệt báo giá' : 'Chờ duyệt'}
                 </span>
                 <button type="button" className={BTN} onClick={() => open(draftFromQuote(q))}>Mở</button>
+                <button type="button" className={BTN} onClick={() => { setMessage(''); setPrintId(q.id); }}>Bản in</button>
                 {q.isApproved && <button type="button" className={BTN} onClick={() => { setMessage(''); setContractId(q.id); }}>Hợp đồng</button>}
               </div>
             </div>

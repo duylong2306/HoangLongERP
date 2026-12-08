@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import QuoteOffice from '../QuoteOffice';
 import type { QuoteStore } from '../quoteStore';
 import { buildContractHtml, contractBasis } from '../contractTemplate';
+import { buildQuoteHtml } from '../quoteTemplate';
 import { approvedContractByProject } from '../../../lib/projectContract';
 import { lineTotal, quoteTotals, type UnitLine } from '../engines/unitPrice';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, validateQuote } from '../quoteModel';
@@ -213,5 +214,42 @@ describe('duyệt báo giá và hợp đồng', () => {
     expect(html2).not.toContain('Thuế VAT');
     expect(html2).toContain('&lt;b&gt;x');
     expect(contractBasis(inc)).not.toBe(contractBasis(q));
+  });
+});
+
+describe('bản in báo giá', () => {
+  const make = (over: Record<string, unknown> = {}) => buildQuoteRecord(
+    { ...emptyQuote(sector), discount: '10', vat: '8', notes: 'Hiệu lực 15 ngày\n<script>x</script>', lines: [line({ unitPrice: '1000000' })], ...over },
+    { sector, project, customer, user: { id: 'u', name: 'Chị Tư' }, now: new Date('2026-12-08T03:00:00Z') },
+  );
+
+  it('có công ty, khách, bảng giá, bằng chữ, ghi chú; thông tin trống thì bỏ dòng', () => {
+    const html = buildQuoteHtml(make(), { companyName: 'Công ty Thử', phone: '0123' }, 'Rèm cửa');
+    ['Công ty Thử', 'BẢNG BÁO GIÁ', 'Ngày 08/12/2026', 'Anh Ba', 'Chiết khấu 10%', 'Thuế VAT 8%', '972.000', 'Bằng chữ', 'Hiệu lực 15 ngày<br />', 'Chị Tư']
+      .forEach(text => expect(html).toContain(text));
+    expect(html).not.toContain('Mã số thuế');
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('đã bao gồm thuế');
+  });
+
+  it('kích thước in theo kiểu Việt (dấu phẩy thập phân)', () => {
+    expect(buildQuoteHtml(make({ lines: [line({ length: '2,5', width: '1,6', unitPrice: '1000' })] }), null, 'Rèm cửa')).toContain('2,5 × 1,6');
+  });
+
+  it('giá đã gồm VAT thì ghi rõ, không có dòng VAT', () => {
+    const html = buildQuoteHtml(make({ vatIncluded: true }), null, 'Rèm cửa');
+    expect(html).toContain('đã bao gồm thuế giá trị gia tăng');
+    expect(html).not.toContain('Thuế VAT');
+  });
+
+  it('mở bản in từ danh sách rồi quay lại', async () => {
+    const q = make();
+    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1"
+      store={{ list: async () => [q], save: async () => {}, getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {} }} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Bản in' }));
+    await waitFor(() => expect(screen.getByTestId('quote-body').textContent).toContain('Công ty Thử'));
+    expect(screen.getByRole('button', { name: 'In / Lưu PDF' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(await screen.findByRole('button', { name: 'Mở' })).toBeTruthy();
   });
 });

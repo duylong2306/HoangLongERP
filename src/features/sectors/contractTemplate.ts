@@ -6,12 +6,12 @@ import { docSoTiengViet } from '../../components/QuotationTableSheet';
 import type { ArchivedQuote, QuoteItem } from '../../types';
 
 export interface BusinessParty {
-  companyName?: string; address?: string; phone?: string; taxCode?: string; bankInfo?: string; representative?: string;
+  companyName?: string; address?: string; phone?: string; email?: string; taxCode?: string; bankInfo?: string; representative?: string;
 }
 
 const BLANK = '……………………';
 /** Dữ liệu người dùng nhập được chèn vào HTML nên phải thoát ký tự đặc biệt */
-const esc = (value?: string | number) => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const esc = (value?: string | number) => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const or = (value?: string) => (value?.trim() ? esc(value) : BLANK);
 const vnd = (n: number) => n.toLocaleString('vi-VN');
 
@@ -31,13 +31,13 @@ export const contractBasis = (q: ArchivedQuote): string => JSON.stringify([
 const CELL = 'padding:6px;border:1px solid #000';
 
 /** Bảng khối lượng + các dòng tiền; tổng phải bằng đúng `totalAmount` của báo giá (Kế toán cộng số này) */
-function priceTable(q: ArchivedQuote): string {
+export function priceTable(q: ArchivedQuote): string {
   const items: QuoteItem[] = q.items || [];
   const subtotal = items.reduce((sum, it) => sum + (it.totalPrice || 0), 0);
   const discount = Math.round(subtotal * (q.config?.discountPercent || 0) / 100);
   const total = q.totalAmount || 0;
   const vat = total - (subtotal - discount);
-  const size = (it: QuoteItem) => [it.width, it.height].filter(Boolean).join(' × ');
+  const size = (it: QuoteItem) => [it.width, it.height].filter(Boolean).map(n => n!.toLocaleString('vi-VN')).join(' × ');
   const row = (label: string, value: string, bold = false) =>
     `<tr><td colspan="6" style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${label}</td><td style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${value}</td></tr>`;
 
@@ -75,5 +75,5 @@ ${priceTable(q)}
 <p><strong>ĐIỀU 4: THỜI GIAN THỰC HIỆN</strong><br />Từ ngày …/…/…… đến ngày …/…/…….</p>
 <p><strong>ĐIỀU 5: BẢO HÀNH</strong><br />Thời gian bảo hành …… tháng kể từ ngày nghiệm thu.</p>
 <p><strong>ĐIỀU 6: ĐIỀU KHOẢN CHUNG</strong><br />Hai bên cam kết thực hiện đúng hợp đồng. Mọi thay đổi phải được hai bên thỏa thuận bằng văn bản. Hợp đồng lập thành 02 bản, mỗi bên giữ 01 bản có giá trị như nhau.</p>
-<table style="width:100%;border:0"><tbody><tr><td style="text-align:center;border:0"><strong>ĐẠI DIỆN BÊN A</strong><br /><br /><br /><br /></td><td style="text-align:center;border:0"><strong>ĐẠI DIỆN BÊN B</strong><br /><br /><br /><br /></td></tr></tbody></table>`;
+<table style="width:100%;border:0"><tbody><tr><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN A</strong><br /><br /><br /><br /></td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN B</strong><br /><br /><br /><br /></td></tr></tbody></table>`;
 }
