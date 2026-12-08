@@ -228,6 +228,22 @@ export const getProjectColumnId = (project: Project, columns: KanbanColumn[]): s
   return columns[0]?.id || 'col_design';
 };
 
+/**
+ * Cột mà thẻ dự án phải chuyển tới khi TRẠNG THÁI dự án được đặt là "Hoàn thành" từ ngoài bảng Kanban.
+ * Mỗi công ty tự đặt cột nên KHÔNG được dùng mã cứng `col_done` (có lĩnh vực đặt col_done là "NGHIỆM THU",
+ * có lĩnh vực không có col_done nên thẻ rơi về cột đầu tiên).
+ * Thứ tự: cột TÊN "Hoàn thành/Hoàn tất" (bỏ qua số thứ tự đầu tên; không nhận "KHÔNG HOÀN THÀNH")
+ * → cột có quy tắc hoàn thành → không tìm được thì trả undefined (giữ nguyên vị trí thẻ, không đoán).
+ */
+export const findCompletedColumnId = (columns: KanbanColumn[] | undefined): string | undefined => {
+  if (!columns?.length) return undefined;
+  const byName = columns.find(c => /^HOÀN\s*(THÀNH|TẤT)$/.test(
+    (c.name || '').normalize('NFC').toUpperCase().replace(/^[\s\d.\-)]+/, '').trim()
+  ));
+  if (byName) return byName.id;
+  return columns.find(c => c.automation?.statusSet === 'completed' || c.automation?.type === 'auto_complete')?.id;
+};
+
 // ─── Column reducers (pure, return new arrays) ──────────────────────────────
 
 /** Append a new custom column. Returns the new column object + updated list. */

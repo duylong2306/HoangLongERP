@@ -9,6 +9,7 @@ import { Project, ProjectStatus, Customer, Employee, Task, TaskUpdatePayload, Ta
 import ProjectProgressCard from './kanban/ProjectProgressCard';
 import { getProjectDaysLeft, compareByDaysLeft } from '../lib/projectDeadline';
 import { computeProjectProgress } from '../lib/projectProgress';
+import { quoteTabOfType, builtinSectorKey } from '../features/sectors/registry';
 import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS } from '../lib/kanbanLogic';
 import { useNotification } from '../context';
 import {
@@ -48,10 +49,8 @@ import MiniLoader from './MiniLoader';
 export type { KanbanColumn } from '../lib/kanbanLogic';
 
 // Ánh xạ loại dự án (lĩnh vực) → tab Lưu Trữ Hồ Sơ tương ứng
-const sectorArchiveTab = (type?: string): string =>
-  type === 'construction' ? 'quotes-construction'
-  : type === 'mechanical' ? 'quotes-mechanical'
-  : 'quotes'; // furniture / general / mặc định → Hồ Sơ Nội Thất
+// (quy tắc nằm ở danh sách lĩnh vực dùng chung; general / trống mở Hồ Sơ Nội Thất)
+const sectorArchiveTab = quoteTabOfType;
 
 // Quy trình tự động "Cập nhật trạng thái" — các trạng thái dự án mà quản trị
 // có thể chọn áp cho thẻ khi dự án được kéo vào một cột Kanban.
@@ -6685,10 +6684,13 @@ export default function ProjectKanbanBoard({
                     setCtCostType('expense-advance');
                   }
                   if (tool === 'quotation') {
-                    setCtQuoteSector(proj.type === 'furniture' ? 'furniture' : proj.type === 'construction' ? 'construction' : 'mechanical');
+                    // Lĩnh vực tự tạo chưa có công cụ báo giá riêng → không chọn sẵn lĩnh vực nào
+                    const quoteSector = builtinSectorKey(proj.type, 'mechanical');
+                    if (quoteSector) setCtQuoteSector(quoteSector);
                   }
                   if (tool === 'contract' || tool === 'acceptance' || tool === 'liquidation') {
-                    setCtDocSector(proj.type === 'furniture' ? 'furniture' : proj.type === 'construction' ? 'construction' : 'mechanical');
+                    const docSector = builtinSectorKey(proj.type, 'mechanical');
+                    if (docSector) setCtDocSector(docSector);
                     if (tool === 'acceptance') {
                       setCtDocAcceptRate(proj.progress || 100);
                     }

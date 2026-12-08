@@ -8,6 +8,7 @@
 //   • Trạng thái "Hoàn thành" → 100%.
 //   • PM/Giám đốc có thể GHI ĐÈ (`project.progressManual` 0–100); đè rồi thì hiện số tay, kèm số tự tính để đối chiếu; bỏ ghi đè = về tự động.
 import type { Project, Task } from '../types';
+import { isCustomSector } from '../features/sectors/registry';
 import { getDefaultColumns, getProjectColumnId, type KanbanColumn } from './kanbanLogic';
 
 export type ProgressSource = 'auto' | 'manual' | 'completed';
@@ -61,7 +62,11 @@ export function stageRange(columns: KanbanColumn[], columnId: string): StageInfo
 
 /** Bộ cột dành cho 1 dự án theo lĩnh vực (type) của nó; thiếu thì dùng bộ cột mặc định. */
 export function columnsForProject(project: Pick<Project, 'type'>, bySector: Partial<Record<string, KanbanColumn[]>>): KanbanColumn[] {
-  return bySector[project.type as string]?.length ? bySector[project.type as string]! : (bySector.construction?.length ? bySector.construction : getDefaultColumns());
+  const own = bySector[project.type as string];
+  if (own?.length) return own;
+  // Chỉ 3 lĩnh vực cũ / general mới mượn cột Xây dựng; lĩnh vực tự tạo dùng bộ cột mặc định
+  if (isCustomSector(project.type)) return getDefaultColumns();
+  return bySector.construction?.length ? bySector.construction : getDefaultColumns();
 }
 
 export function computeProjectProgress(project: Project, tasks: Pick<Task, 'projectId' | 'status'>[], columns: KanbanColumn[]): ProjectProgress {

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu giao diện: Khởi tạo lĩnh vực (bản xem thử)</title>
+<!--
+  BẢN XEM THỬ, KHÔNG PHẢI MÃ ỨNG DỤNG.
+  - Toàn bộ số liệu là giả, không đọc/ghi Supabase hay localStorage.
+  - Công thức kiểu C (bóc khối lượng) làm theo quy tắc của src/lib/takeoffCalc.ts.
+  - Công thức kiểu A, B chỉ để minh họa; khi làm thật phải lấy đúng từ các màn dự toán hiện có.
+-->
+<style>
+  :root{--b:#0d47c9;--bh:#0a3aa8;--s:#e8efff;--l:#bcd0ff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f8fafc;--ok:#047857;--okbg:#ecfdf5}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;position:sticky;top:0;z-index:5}
+  h1{font-size:17px;margin:0}
+  h2{font-size:15px;margin:0 0 4px}
+  h3{font-size:13px;margin:0 0 8px}
+  .sub{color:var(--mut);font-size:12px}
+  nav,.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+  nav{margin-top:10px}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:#475569;padding:7px 13px;font-size:12.5px;font-weight:700;white-space:nowrap}
+  button:hover{border-color:var(--l);background:var(--s);color:var(--b)}
+  button.on,button.pri{background:var(--b);border-color:var(--b);color:#fff}
+  button.pri:hover,button.on:hover{background:var(--bh);color:#fff}
+  button.mini{padding:3px 9px;font-size:11.5px;border-radius:9px}
+  main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .between{justify-content:space-between}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;border:1px solid var(--l);background:var(--s);color:var(--b)}
+  .tag.ok{border-color:#a7f3d0;background:var(--okbg);color:var(--ok)}
+  .tag.gray{border-color:var(--line);background:#f1f5f9;color:#475569}
+  label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px}
+  input,select{font:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus{outline:2px solid var(--l);border-color:var(--b)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{background:#f1f5f9;text-align:left;padding:8px;font-size:11.5px;color:#475569;white-space:nowrap}
+  td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:middle}
+  td input{min-width:68px;padding:5px 7px}
+  td input.wide{min-width:190px}
+  /* Ô tiền cần rộng hơn ô kích thước để không bị cắt chữ số */
+  td input[data-f=vt],td input[data-f=nc],td input[data-f=price]{width:104px!important}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.sec td{background:var(--s);font-weight:800}
+  tr.item td{font-weight:700}
+  .layout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 280px;align-items:start}
+  /* Bảng bóc khối lượng nhiều cột: dưới 1180px đưa khung tổng hợp xuống dưới để bảng được rộng hết cỡ */
+  @media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr)} td input{width:72px;min-width:0} td input.wide{width:170px}}
+  .sum div{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
+  .sum .total{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:17px;font-weight:800;color:var(--b)}
+  .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .step{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700}
+  .step.on{background:var(--s);border-color:var(--l);color:var(--b)}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+  code{background:#f1f5f9;border-radius:6px;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Khởi tạo lĩnh vực kinh doanh</h1>
+  <div class="sub">Bản xem thử, số liệu giả. Mỗi công ty tự khởi tạo lĩnh vực: bảng Kanban, báo giá, hợp đồng, hồ sơ.</div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- Tiện ích ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => Math.round(n).toLocaleString('vi-VN');
+const qtyFmt = n => (+n.toFixed(3)).toLocaleString('vi-VN');
+const round3 = n => Math.round((n + Number.EPSILON) * 1000) / 1000;
+const num = v => v === '' || v == null ? null : Number(v);
+
+/* ---------- Ba cách tính dựng sẵn ---------- */
+const METHODS = {
+  A: {name:'Đơn giá', desc:'Số lượng × kích thước × đơn giá'},
+  B: {name:'Cấu thành', desc:'Vật tư + hao hụt + tỷ lệ chi phí'},
+  C: {name:'Bóc khối lượng', desc:'Phần → Hạng mục → Dòng đo'}
+};
+
+/* ---------- Bộ ngành (dữ liệu giả) ---------- */
+const PACKS = [
+  {id:'noithat', name:'Nội thất', on:true, have:true, methods:['A','B'], unit:'mét dài',
+   rates:{hao:8, nc:15, chung:5, ln:20, ck:0, vat:8},
+   flow:['Khảo sát','Thiết kế 3D','Sản xuất','Lắp đặt','Nghiệm thu'],
+   a:[['Tủ bếp dưới MDF chống ẩm','md',3.2,1,3200000],['Tủ áo cánh lùa','m²',2.4,2.6,2800000]],
+   b:[['Ván MDF chống ẩm 17mm','tấm',6,520000],['Phụ kiện bản lề, ray','bộ',1,1450000]]},
+  {id:'xaydung', name:'Xây dựng', on:true, have:true, methods:['C','A'], unit:'m²',
+   rates:{hao:0, nc:0, chung:0, ln:0, ck:0, vat:8},
+   flow:['Khảo sát','Thiết kế','Xin phép','Phần thô','Hoàn thiện','Bàn giao'],
+   a:[['Xây nhà trọn gói (khái toán theo suất giá)','m²',100,2,6500000]], b:[]},
+  {id:'cokhi', name:'Cơ khí', on:true, have:true, methods:['B','A'], unit:'kg',
+   rates:{hao:5, nc:20, chung:7, ln:15, ck:0, vat:8},
+   flow:['Khảo sát','Bản vẽ gia công','Cắt, hàn','Sơn','Lắp dựng'],
+   a:[['Lan can sắt sơn tĩnh điện','md',12,1,950000]],
+   b:[['Thép hộp 40×80','kg',320,19500],['Que hàn, sơn lót','bộ',1,860000]]},
+  {id:'nhomkinh', name:'Nhôm kính', on:false, have:false, methods:['A','B'], unit:'m²',
+   rates:{hao:6, nc:12, chung:5, ln:18, ck:0, vat:8},
+   flow:['Đo đạc','Cắt nhôm','Đặt kính','Lắp đặt','Bảo hành'],
+   a:[['Cửa đi mở quay hệ 55','m²',1.8,2.4,2350000],['Vách kính cường lực 10mm','m²',3,2.8,980000]],
+   b:[['Nhôm định hình','kg',48,115000],['Kính cường lực 8mm','m²',9,520000]]},
+  {id:'quangcao', name:'Quảng cáo, biển hiệu', on:false, have:false, methods:['A','B'], unit:'m²',
+   rates:{hao:10, nc:18, chung:5, ln:25, ck:0, vat:8},
+   flow:['Nhận yêu cầu','Thiết kế maket','Khách duyệt','Sản xuất','Thi công'],
+   a:[['Biển alu chữ nổi mica','m²',6,1.2,1250000]],
+   b:[['Tấm alu ngoài trời','tấm',3,640000],['Đèn LED module','thanh',120,6500]]},
+  {id:'codien', name:'Điện nước (M&E)', on:false, have:false, methods:['C','A'], unit:'điểm',
+   rates:{hao:0, nc:0, chung:0, ln:0, ck:0, vat:8},
+   flow:['Khảo sát','Đi ống, dây','Lắp thiết bị','Chạy thử','Bàn giao'],
+   a:[['Điểm ổ cắm âm tường','điểm',25,1,320000]], b:[]}
+];
+
+/* Mẫu bóc khối lượng: kind giống takeoffCalc.ts (section | item | line) */
+const takeoffSample = id => id === 'codien' ? [
+  {kind:'section', name:'Phần cấp điện'},
+  {kind:'item', name:'Ống luồn dây D20', unit:'m', vt:12000, nc:15000, he:1.1},
+  {kind:'line', name:'Tầng 1', so:4, dai:18}, {kind:'line', name:'Tầng 2', so:3, dai:22}
+] : [
+  {kind:'section', name:'Phần hoàn thiện'},
+  {kind:'item', name:'Xây tường gạch 100', unit:'m²', vt:165000, nc:95000, he:1.1},
+  {kind:'line', name:'Tường trục 1', so:1, dai:8.5, cao:3.3},
+  {kind:'line', name:'Tường trục A', so:2, dai:5, cao:3.3},
+  {kind:'line', name:'Trừ cửa đi', so:-2, rong:0.9, cao:2.2},
+  {kind:'item', name:'Lát nền gạch 600×600', unit:'m²', vt:240000, nc:110000, he:1.1},
+  {kind:'line', name:'Phòng khách', so:1, dai:6, rong:4.5},
+  {kind:'line', name:'Phòng ngủ', so:2, dai:4, rong:3.5}
+];
+
+/* ---------- Trạng thái ---------- */
+const S = {screen:'wizard', pack:'xaydung', method:'C', rows:{}, step:0, draft:null};
+const pack = id => PACKS.find(p => p.id === id);
+
+/* Mỗi cặp (ngành, cách tính) giữ bảng riêng để chuyển qua lại không mất số đã nhập */
+function rows(){
+  const k = S.pack + ':' + S.method, p = pack(S.pack);
+  if(!S.rows[k]) S.rows[k] =
+    S.method === 'A' ? p.a.map(r => ({name:r[0], unit:r[1], d1:r[2], d2:r[3], qty:1, price:r[4]})) :
+    S.method === 'B' ? p.b.map(r => ({name:r[0], unit:r[1], qty:r[2], price:r[3]})) :
+    takeoffSample(S.pack);
+  return S.rows[k];
+}
+
+/* ---------- Tính toán ---------- */
+/* KL một dòng đo: nhân các ô có nhập, bỏ ô trống; số âm dùng để trừ (cửa, lỗ mở) */
+function lineKL(r){
+  const v = ['so','dai','rong','cao','phu'].map(f => num(r[f])).filter(x => x !== null);
+  return v.length ? round3(v.reduce((a,b) => a*b, 1)) : 0;
+}
+/* KL hạng mục = tổng các dòng đo nằm ngay dưới nó */
+function itemKL(list, i){
+  let s = 0;
+  for(let j = i+1; j < list.length && list[j].kind === 'line'; j++) s += lineKL(list[j]);
+  return round3(s);
+}
+const unitPrice = r => Math.round(((+r.vt||0) + (+r.nc||0)) * (+r.he||1));
+
+function compute(){
+  const list = rows(), rates = pack(S.pack).rates;
+  let sub = 0, cells = [], extra = [];
+  if(S.method === 'A'){
+    list.forEach(r => { const q = (+r.d1||0)*(+r.d2||0)*(+r.qty||0); const t = Math.round(q*(+r.price||0)); sub += t; cells.push({q, t}); });
+  } else if(S.method === 'B'){
+    let vt = 0;
+    list.forEach(r => { const t = Math.round((+r.qty||0)*(+r.price||0)); vt += t; cells.push({t}); });
+    const hao = vt*rates.hao/100, base = vt + hao;
+    const nc = base*rates.nc/100, chung = base*rates.chung/100, ln = base*rates.ln/100;
+    sub = base + nc + chung + ln;
+    extra = [['Vật tư',vt],[`Hao hụt ${rates.hao}%`,hao],[`Nhân công ${rates.nc}%`,nc],[`Chi phí chung ${rates.chung}%`,chung],[`Lợi nhuận ${rates.ln}%`,ln]];
+  } else {
+    list.forEach((r,i) => {
+      if(r.kind === 'line') cells.push({q:lineKL(r)});
+      else if(r.kind === 'item'){ const q = itemKL(list,i), p = unitPrice(r), t = Math.round(q*p); sub += t; cells.push({q, p, t}); }
+      else cells.push({});
+    });
+  }
+  const ck = sub*rates.ck/100, vat = (sub-ck)*rates.vat/100;
+  let total = sub - ck + vat;
+  if(S.method === 'C') total = Math.round(total/1000)*1000; // bóc khối lượng làm tròn nghìn
+  return {cells, extra, sub, ck, vat, total, rates};
+}
+
+/* Cập nhật riêng các ô kết quả (không vẽ lại bảng để con trỏ không bị nhảy khi đang gõ) */
+function refresh(){
+  const c = compute();
+  c.cells.forEach((x,i) => {
+    ['q','p','t'].forEach(f => { const el = document.getElementById(f+i); if(el && x[f] !== undefined) el.textContent = f === 'q' ? qtyFmt(x[f]) : money(x[f]); });
+  });
+  $('#sum').innerHTML =
+    c.extra.map(e => `<div><span class="sub">${e[0]}</span><b class="num">${money(e[1])}</b></div>`).join('') +
+    `<div><span>Cộng</span><b class="num">${money(c.sub)}</b></div>
+     <div><span>Chiết khấu ${c.rates.ck}%</span><b class="num">-${money(c.ck)}</b></div>
+     <div><span>VAT ${c.rates.vat}%</span><b class="num">${money(c.vat)}</b></div>
+     <div class="total"><span>Tổng</span><span class="num">${money(c.total)} đ</span></div>`;
+}
+
+/* ---------- Các màn hình ---------- */
+const pills = (items, cur, act) => `<div class="pills">${items.map(([id,t]) =>
+  `<button class="${id===cur?'on':''}" data-act="${act}" data-id="${id}">${t}</button>`).join('')}</div>`;
+
+function inp(i, f, v, cls='', type='number'){
+  return `<input class="${cls}" type="${type}" step="any" data-row="${i}" data-f="${f}" value="${esc(v ?? '')}" aria-label="${f}">`;
+}
+
+function table(){
+  const list = rows(), del = i => `<td><button class="mini" data-act="del" data-id="${i}" title="Xóa dòng">✕</button></td>`;
+  if(S.method === 'A') return `<table><thead><tr><th>Hạng mục</th><th>ĐVT</th><th>Dài / Rộng</th><th>Cao (hoặc 1)</th><th>Số bộ</th><th>Khối lượng</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead><tbody>${
+    list.map((r,i) => `<tr><td>${inp(i,'name',r.name,'wide','text')}</td><td>${esc(r.unit)}</td><td>${inp(i,'d1',r.d1)}</td><td>${inp(i,'d2',r.d2)}</td><td>${inp(i,'qty',r.qty)}</td><td class="num" id="q${i}"></td><td>${inp(i,'price',r.price)}</td><td class="num" id="t${i}"></td>${del(i)}</tr>`).join('')}</tbody></table>`;
+  if(S.method === 'B') return `<table><thead><tr><th>Vật tư, phụ kiện</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead><tbody>${
+    list.map((r,i) => `<tr><td>${inp(i,'name',r.name,'wide','text')}</td><td>${esc(r.unit)}</td><td>${inp(i,'qty',r.qty)}</td><td>${inp(i,'price',r.price)}</td><td class="num" id="t${i}"></td>${del(i)}</tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>Nội dung</th><th>ĐVT</th><th>Số BP</th><th>Dài</th><th>Rộng</th><th>Cao</th><th>Khối lượng</th><th>Vật tư</th><th>Nhân công</th><th>Hệ số</th><th>Đơn giá</th><th>Thành tiền</th><th></th></tr></thead><tbody>${
+    list.map((r,i) => {
+      if(r.kind === 'section') return `<tr class="sec"><td colspan="12">${esc(r.name)}</td>${del(i)}</tr>`;
+      if(r.kind === 'item') return `<tr class="item"><td>${inp(i,'name',r.name,'wide','text')}</td><td>${esc(r.unit)}</td><td colspan="4"></td><td class="num" id="q${i}"></td><td>${inp(i,'vt',r.vt)}</td><td>${inp(i,'nc',r.nc)}</td><td>${inp(i,'he',r.he)}</td><td class="num" id="p${i}"></td><td class="num" id="t${i}"></td>${del(i)}</tr>`;
+      return `<tr><td style="padding-left:26px">${inp(i,'name',r.name,'wide','text')}</td><td></td><td>${inp(i,'so',r.so)}</td><td>${inp(i,'dai',r.dai)}</td><td>${inp(i,'rong',r.rong)}</td><td>${inp(i,'cao',r.cao)}</td><td class="num" id="q${i}"></td><td colspan="5"></td>${del(i)}</tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function screenQuote(){
+  const p = pack(S.pack), active = PACKS.filter(x => x.on);
+  const add = S.method === 'C'
+    ? `<button data-act="add" data-id="section">+ Phần</button><button data-act="add" data-id="item">+ Hạng mục</button><button data-act="add" data-id="line">+ Dòng đo</button>`
+    : `<button data-act="add" data-id="row">+ Thêm dòng</button>`;
+  return `
+  <div class="card">
+    <div class="steps">${['1. Khách hàng','2. Báo giá','3. Hợp đồng','4. Triển khai (theo Kanban)','5. Hồ sơ pháp lý','6. Công nợ'].map((t,i) => `<span class="step ${i===1?'on':''}">${t}</span>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="grid">
+      <div><label>Khách hàng</label><input value="Khách mẫu A"></div>
+      <div><label>Công trình / đơn hàng</label><input value="Nhà phố mẫu"></div>
+      <div><label for="selPack">Lĩnh vực</label><select id="selPack">${active.map(x => `<option value="${x.id}" ${x.id===S.pack?'selected':''}>${x.name}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:12px"><label>Cách tính</label>${pills(p.methods.map(m => [m, METHODS[m].name]), S.method, 'method')}
+      <div class="sub">${METHODS[S.method].desc}</div></div>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <div class="row">${add}</div>
+        <div class="row"><button data-act="soon">Lấy từ danh mục</button><button data-act="soon">Dùng mẫu</button><button data-act="soon">Nhập Excel</button></div>
+      </div>
+      <div class="scroll">${table()}</div>
+    </div>
+    <div class="card sum"><h3>Tổng hợp</h3><div id="sum" style="display:block"></div>
+      <div class="row" style="display:flex;justify-content:flex-start"><button data-act="soon">Lưu nháp</button><button data-act="soon">Xem bản in</button><button class="pri" data-act="soon">Duyệt → Hợp đồng</button></div>
+      <p class="sub">Khi duyệt: tạo hợp đồng, tạo dự án với các cột: ${p.flow.join(' → ')}.</p>
+    </div>
+  </div>`;
+}
+
+function screenPacks(){
+  return `<div class="row" style="margin-bottom:12px"><button class="pri" data-act="newPack">+ Tạo lĩnh vực mới</button></div>
+  <div class="grid">${PACKS.map(p => `
+    <div class="card" style="margin:0">
+      <div class="row between"><h2>${p.name}</h2><span class="tag ${p.on?'ok':'gray'}">${p.on?'Đang bật':'Chưa bật'}</span></div>
+      <div class="sub">${p.have?'Đã có sẵn trong hệ thống':'Mẫu gợi ý'} · đơn vị chính: ${p.unit}</div>
+      <div class="row" style="margin:10px 0">${p.methods.map(m => `<span class="tag">${METHODS[m].name}</span>`).join('')}</div>
+      <div class="sub">${p.flow.join(' → ')}</div>
+      <div class="row" style="margin-top:12px">
+        <button data-act="toggle" data-id="${p.id}">${p.on?'Tắt':'Bật'}</button>
+        <button data-act="cfg" data-id="${p.id}">Sửa</button>
+        ${p.on?`<button class="pri" data-act="make" data-id="${p.id}">Lập báo giá</button>`:''}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ---------- Trình khởi tạo lĩnh vực ---------- */
+const STEPS = ['Tên lĩnh vực','Kanban dự án','Báo giá','Hợp đồng','Hồ sơ pháp lý','Xem lại'];
+const CONTRACTS = ['Hợp đồng thi công','Hợp đồng sản xuất, lắp đặt','Hợp đồng cung cấp dịch vụ','Tải mẫu riêng của công ty'];
+const DOCS = ['Hợp đồng đã ký','Bản vẽ được duyệt','Biên bản bàn giao','Ảnh hiện trường','Phiếu bảo hành','Giấy phép thi công'];
+
+/* Bản nháp là bản sao, chỉ ghi vào danh sách khi bấm "Kích hoạt" nên bỏ ngang không hỏng gì */
+function newDraft(from){
+  const p = from ? pack(from) : null;
+  return {id:p?.id ?? null, name:p?.name ?? '', copy:'', flow:p ? [...p.flow] : ['Tiếp nhận','Đang làm','Hoàn thành'],
+          methods:p ? [...p.methods] : ['A'], rates:p ? {...p.rates} : {hao:0,nc:0,chung:0,ln:0,ck:0,vat:8},
+          contract:p?.contract ?? CONTRACTS[0], docs:p?.docs ? [...p.docs] : DOCS.slice(0,3)};
+}
+
+function screenWizard(){
+  const d = S.draft ?? (S.draft = newDraft());
+  const bar = `<div class="card"><div class="steps">${STEPS.map((t,i) => `<button class="mini ${i===S.step?'on':''}" data-act="step" data-id="${i}">${i+1}. ${t}</button>`).join('')}</div></div>`;
+  const body = [
+    () => `<h2>Bạn làm lĩnh vực gì?</h2><div class="grid">
+      <div><label for="dName">Tên lĩnh vực</label><input id="dName" data-draft="name" value="${esc(d.name)}" placeholder="Ví dụ: Rèm cửa, Cảnh quan, Sửa chữa điện lạnh"></div>
+      <div><label for="dCopy">Bắt đầu từ</label><select id="dCopy"><option value="">Tạo mới từ đầu</option>${PACKS.map(p => `<option value="${p.id}" ${d.copy===p.id?'selected':''}>Sao chép từ ${p.name}</option>`).join('')}</select></div></div>
+      <p class="sub">Sao chép lĩnh vực gần giống rồi sửa sẽ nhanh hơn làm từ trang trắng.</p>`,
+    () => `<h2>Các bước triển khai dự án</h2><p class="sub">Đây chính là các cột trên bảng Kanban. Tự động hóa cột và công việc con mẫu cài như bảng hiện tại.</p>
+      <div class="scroll"><table><tbody>${d.flow.map((f,i) => `<tr><td style="width:40px">${i+1}</td><td><input data-col="${i}" value="${esc(f)}" aria-label="Tên cột"></td>
+        <td class="num"><button class="mini" data-act="colUp" data-id="${i}" title="Lên">↑</button> <button class="mini" data-act="colDel" data-id="${i}" title="Xóa">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="row" style="margin:10px 0"><button data-act="colAdd">+ Thêm cột</button></div>
+      <div class="scroll"><div class="row" style="flex-wrap:nowrap;align-items:stretch">${d.flow.map(f => `<div class="card" style="margin:0;min-width:130px;background:var(--bg)"><b>${esc(f) || '(chưa đặt tên)'}</b></div>`).join('')}</div></div>`,
+    () => `<h2>Cách tính báo giá</h2><div class="grid">${Object.entries(METHODS).map(([k,m]) => `<label class="card" style="margin:0;font-weight:400;display:flex;gap:8px"><input type="checkbox" style="width:auto" data-method="${k}" ${d.methods.includes(k)?'checked':''}><span><b>${m.name}</b><br><span class="sub">${m.desc}</span></span></label>`).join('')}</div>
+      <h3 style="margin-top:14px">Tỷ lệ mặc định</h3><div class="grid">${[['hao','Hao hụt %'],['nc','Nhân công %'],['chung','Chi phí chung %'],['ln','Lợi nhuận %'],['ck','Chiết khấu %'],['vat','VAT %']].map(([k,t]) => `<div><label>${t}</label><input type="number" step="any" data-rate="${k}" value="${d.rates[k]}"></div>`).join('')}</div>`,
+    () => `<h2>Mẫu hợp đồng</h2><div style="max-width:420px"><label for="dContract">Lấy từ thư viện mẫu</label><select id="dContract" data-draft="contract">${CONTRACTS.map(c => `<option ${c===d.contract?'selected':''}>${c}</option>`).join('')}</select></div>
+      <p class="sub">Thông tin khách hàng, giá trị, đợt thanh toán được điền tự động từ báo giá đã duyệt.</p>`,
+    () => `<h2>Dự án lĩnh vực này cần lưu những hồ sơ nào?</h2><div class="grid">${DOCS.map(n => `<label class="card" style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-doc="${n}" ${d.docs.includes(n)?'checked':''}>${n}</label>`).join('')}</div>
+      <p class="sub">Danh sách này thành bảng kiểm trong tab Hồ sơ pháp lý của mỗi dự án.</p>`,
+    () => `<h2>Xem lại trước khi dùng</h2><div class="scroll"><table><tbody>
+      <tr><td>Tên lĩnh vực</td><td><b>${esc(d.name) || '(chưa đặt tên)'}</b></td></tr>
+      <tr><td>Cột Kanban</td><td>${d.flow.map(esc).join(' → ')}</td></tr>
+      <tr><td>Cách tính báo giá</td><td>${d.methods.map(m => METHODS[m].name).join(', ')}</td></tr>
+      <tr><td>Hợp đồng</td><td>${esc(d.contract)}</td></tr>
+      <tr><td>Hồ sơ cần lưu</td><td>${d.docs.join(', ') || 'Không yêu cầu'}</td></tr></tbody></table></div>
+      <div class="row" style="margin-top:12px"><button class="pri" data-act="activate">Kích hoạt lĩnh vực</button><span id="wizErr"></span></div>`
+  ][S.step]();
+  return `${bar}<div class="card">${body}</div><div class="row between">
+    <button data-act="step" data-id="${Math.max(0,S.step-1)}">← Quay lại</button>
+    ${S.step < STEPS.length-1 ? `<button class="pri" data-act="step" data-id="${S.step+1}">Tiếp tục →</button>` : '<span></span>'}</div>`;
+}
+
+/* Ghi bản nháp thành lĩnh vực thật (trong bản mẫu: chỉ nằm trong bộ nhớ) */
+function activate(){
+  const d = S.draft, name = d.name.trim(), flow = d.flow.map(f => f.trim()).filter(Boolean);
+  const dup = PACKS.some(p => p.id !== d.id && p.name.toLowerCase() === name.toLowerCase());
+  const err = !name ? 'Chưa đặt tên lĩnh vực' : dup ? 'Tên này đã có' : !flow.length ? 'Cần ít nhất một cột Kanban' : '';
+  if(err){ $('#wizErr').innerHTML = `<span class="tag gray">${err}</span>`; return false; }
+  let p = d.id && pack(d.id);
+  if(!p){ p = {id:'lv' + (PACKS.length+1), have:false, unit:'cái', a:[['Hạng mục mẫu','cái',1,1,1000000]], b:[['Vật tư mẫu','cái',1,500000]]}; PACKS.push(p); }
+  Object.assign(p, {name:esc(name), on:true, flow:flow.map(esc), methods:d.methods, rates:d.rates, contract:d.contract, docs:d.docs});
+  Object.keys(S.rows).filter(k => k.startsWith(p.id + ':')).forEach(k => delete S.rows[k]);
+  usePack(p.id); S.draft = null; S.step = 0; S.screen = 'quote';
+  return true;
+}
+
+/* ---------- Hồ sơ pháp lý của một dự án ---------- */
+const FILES = {'Hợp đồng đã ký':['hop-dong-da-ky.pdf','08/12/2026'], 'Bản vẽ được duyệt':['ban-ve-v2.pdf','06/12/2026']};
+function screenLegal(){
+  const p = pack(S.pack), need = p.docs ?? DOCS.slice(0,3), done = need.filter(n => FILES[n]).length;
+  return `<div class="card"><div class="row between"><div><h2>Dự án: Nhà phố mẫu</h2><div class="sub">Lĩnh vực ${p.name}</div></div>
+    <span class="tag ${done===need.length?'ok':'gray'}">Đã có ${done}/${need.length} hồ sơ</span></div></div>
+  <div class="card"><div class="scroll"><table><thead><tr><th>Hồ sơ</th><th>File đã lưu</th><th>Ngày tải lên</th><th></th></tr></thead><tbody>
+    ${need.map(n => `<tr><td><b>${n}</b></td><td>${FILES[n] ? FILES[n][0] : '<span class="tag gray">Chưa có</span>'}</td><td>${FILES[n]?.[1] ?? ''}</td>
+      <td class="num">${FILES[n] ? '<button class="mini" data-act="soon">Xem</button> <button class="mini" data-act="soon">Thay bản mới</button>' : '<button class="mini" data-act="go" data-id="library">Lấy mẫu</button> <button class="mini pri" data-act="upload" data-id="'+n+'">Tải lên</button>'}</td></tr>`).join('')}
+  </tbody></table></div><div class="row" style="margin-top:10px"><button data-act="soon">+ Tải file khác</button></div>
+  <p class="sub">File chỉ người có quyền trong công ty xem được. Thay bản mới không xóa bản cũ.</p></div>`;
+}
+
+/* ---------- Thư viện mẫu chung ---------- */
+const screenLibrary = () => `<div class="note">Mỗi mẫu có số phiên bản. Người dùng luôn tải được bản mới nhất; quản trị cập nhật một nơi, cả công ty dùng chung.</div>
+  <div class="card"><div class="scroll"><table><thead><tr><th>Tên mẫu</th><th>Lĩnh vực</th><th>Phiên bản</th><th>Cập nhật</th><th></th></tr></thead><tbody>
+  ${[['Biên bản bàn giao','Dùng chung','v3','01/12/2026'],['Phiếu bảo hành','Dùng chung','v2','15/11/2026'],['Biên bản nghiệm thu','Xây dựng','v4','28/11/2026'],['Biên bản thanh lý hợp đồng','Dùng chung','v1','02/10/2026'],['Đơn xin phép thi công','Xây dựng','v2','20/11/2026']]
+    .map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="tag">${r[2]}</span></td><td>${r[3]}</td><td class="num"><button class="mini" data-act="soon">Tải bản mới nhất</button></td></tr>`).join('')}
+  </tbody></table></div><div class="row" style="margin-top:10px"><button data-act="soon">+ Thêm mẫu (quản trị)</button></div></div>`;
+
+/* Danh sách chức năng: [tên, hiện trạng] */
+const PLAN = [
+  ['Giai đoạn 1: Hồ sơ pháp lý và Thư viện mẫu', [
+    ['Tải file lên theo dự án, kho riêng tư, có phân quyền','Làm mới'],
+    ['Thư viện mẫu có phiên bản','Làm mới'],
+    ['Mẫu pháp lý theo lĩnh vực và chỗ điền tự động','Tận dụng'],
+    ['Ẩn Nghiệm thu, Thanh lý; hồ sơ cũ vẫn xem được','Làm mới']]],
+  ['Giai đoạn 2: Khởi tạo lĩnh vực', [
+    ['Lĩnh vực do công ty tự tạo, thay cho 3 lĩnh vực cố định','Làm mới'],
+    ['Cột Kanban và tự động hóa theo lĩnh vực','Tận dụng'],
+    ['Trình khởi tạo 6 bước, sao chép lĩnh vực có sẵn','Làm mới']]],
+  ['Giai đoạn 3: Báo giá chung cho lĩnh vực mới', [
+    ['Màn lập báo giá chung: Đơn giá, Cấu thành','Làm mới từ mã cũ'],
+    ['Bóc khối lượng','Đã có'],
+    ['Hợp đồng điền tự động từ báo giá','Tận dụng'],
+    ['Chuyển dần Nội thất, Cơ khí, Xây dựng sau khi đối chiếu số','Kế hoạch chuyển']]]
+];
+const screenPlan = () => PLAN.map(([t,list]) => `<div class="card"><h2>${t}</h2><div class="scroll"><table><tbody>${
+  list.map(([n,s]) => `<tr><td>${n}</td><td class="num"><span class="tag ${s==='Đã có'?'ok':s.startsWith('Tận')?'':'gray'}">${s}</span></td></tr>`).join('')}</tbody></table></div></div>`).join('');
+
+const SCREENS = {packs:['Lĩnh vực',screenPacks], wizard:['Khởi tạo lĩnh vực',screenWizard], quote:['Lập báo giá',screenQuote], legal:['Hồ sơ pháp lý',screenLegal], library:['Thư viện mẫu',screenLibrary], plan:['Chức năng sẽ làm',screenPlan]};
+
+function render(){
+  $('#nav').innerHTML = Object.entries(SCREENS).map(([id,[t]]) => `<button class="${id===S.screen?'on':''}" data-act="go" data-id="${id}">${t}</button>`).join('');
+  $('#app').innerHTML = SCREENS[S.screen][1]();
+  if(S.screen === 'quote') refresh();
+}
+
+/* ---------- Sự kiện ---------- */
+function usePack(id){ S.pack = id; S.method = pack(id).methods[0]; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const {act, id} = b.dataset;
+  if(act === 'soon') return alertBox(b);
+  if(act === 'go') S.screen = id;
+  if(act === 'method') S.method = id;
+  if(act === 'toggle'){ const p = pack(id); if(p.on && PACKS.filter(x => x.on).length === 1) return; p.on = !p.on; if(!pack(S.pack).on) usePack(PACKS.find(x => x.on).id); }
+  if(act === 'cfg'){ S.draft = newDraft(id); S.step = 0; S.screen = 'wizard'; }
+  if(act === 'newPack'){ S.draft = newDraft(); S.step = 0; S.screen = 'wizard'; }
+  if(act === 'step') S.step = +id;
+  if(act === 'colAdd') S.draft.flow.push('');
+  if(act === 'colDel') S.draft.flow.splice(+id, 1);
+  if(act === 'colUp' && +id > 0) S.draft.flow.splice(+id-1, 0, S.draft.flow.splice(+id, 1)[0]);
+  if(act === 'activate' && !activate()) return; // giữ nguyên màn để người dùng đọc lỗi
+  if(act === 'upload') FILES[id] = ['file-mau.pdf','08/12/2026'];
+  if(act === 'make'){ usePack(id); S.screen = 'quote'; }
+  if(act === 'del') rows().splice(+id, 1);
+  if(act === 'add'){
+    const blank = {section:{kind:'section',name:'Phần mới'}, item:{kind:'item',name:'',unit:'m²',vt:0,nc:0,he:1.1}, line:{kind:'line',name:'',so:1}};
+    rows().push(blank[id] ?? {name:'', unit:pack(S.pack).unit, d1:1, d2:1, qty:1, price:0});
+  }
+  render();
+});
+/* Nút chưa làm trong bản mẫu: đổi chữ tạm thời, không dùng hộp thoại trình duyệt */
+function alertBox(b){ if(b.dataset.old) return; b.dataset.old = b.textContent; b.textContent = 'Chưa làm trong bản mẫu'; setTimeout(() => { b.textContent = b.dataset.old; delete b.dataset.old; }, 1200); }
+
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if(d.row !== undefined){ rows()[+d.row][d.f] = t.value; refresh(); }
+  if(d.rate) S.draft.rates[d.rate] = Number(t.value) || 0;
+  if(d.draft) S.draft[d.draft] = t.value;
+  if(d.col !== undefined) S.draft.flow[+d.col] = t.value;
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.id === 'selPack'){ usePack(t.value); render(); }
+  if(t.id === 'dCopy'){
+    const name = S.draft.name;
+    S.draft = t.value ? newDraft(t.value) : newDraft();
+    Object.assign(S.draft, {id:null, name, copy:t.value}); // sao chép = lĩnh vực MỚI, không ghi đè bản gốc
+  }
+  if(t.dataset.doc){ const set = new Set(S.draft.docs); t.checked ? set.add(t.dataset.doc) : set.delete(t.dataset.doc); S.draft.docs = [...set]; }
+  if(t.dataset.col !== undefined) render(); // đổi tên cột xong thì cập nhật hàng xem trước
+  if(t.dataset.method){
+    const p = S.draft;
+    if(t.checked) p.methods.push(t.dataset.method);
+    else if(p.methods.length > 1) p.methods = p.methods.filter(m => m !== t.dataset.method);
+    else t.checked = true; // ngành phải còn ít nhất một cách tính
+  }
+});
+render();
+</script>
+</body>
+</html>

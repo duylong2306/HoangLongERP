@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem trước giai đoạn 1: Hồ sơ pháp lý và Thư viện mẫu</title>
+<!--
+  BẢN XEM TRƯỚC, KHÔNG PHẢI MÃ ỨNG DỤNG.
+  Số liệu giả. File chọn ở đây KHÔNG được gửi đi đâu, chỉ đọc tên và dung lượng để hiển thị.
+-->
+<style>
+  :root{--b:#0d47c9;--bh:#0a3aa8;--s:#e8efff;--l:#bcd0ff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#cbd5e1;color:var(--ink)}
+  .bar{background:var(--ink);color:#fff;padding:8px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:12px}
+  /* Khung ứng dụng: dùng container query để nút "Điện thoại" thu khung lại là bố cục đổi theo */
+  #frame{container-type:inline-size;margin:0 auto;background:var(--bg);min-height:calc(100vh - 46px)}
+  #frame.phone{max-width:390px}
+  .shell{display:grid;grid-template-columns:190px minmax(0,1fr)}
+  .side{background:#fff;border-right:1px solid var(--line);padding:14px 10px;min-height:calc(100vh - 46px)}
+  .logo{font-weight:900;color:var(--b);font-size:18px;padding:0 8px 12px}
+  .side button{display:block;width:100%;text-align:left;border-color:transparent;margin-bottom:3px}
+  main{padding:16px;min-width:0}
+  button{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:#475569;padding:7px 13px;white-space:nowrap}
+  button:hover{border-color:var(--l);background:var(--s);color:var(--b)}
+  button.on,button.pri{background:var(--b);border-color:var(--b);color:#fff}
+  button.on:hover,button.pri:hover{background:var(--bh);color:#fff}
+  button.mini{padding:4px 10px;font-size:11.5px;border-radius:9px}
+  .bar button{padding:4px 10px;font-size:11.5px}
+  h1{font-size:17px;margin:0}
+  h2{font-size:14px;margin:0}
+  .sub{color:var(--mut);font-size:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .between{justify-content:space-between}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;border:1px solid var(--l);background:var(--s);color:var(--b);white-space:nowrap}
+  .tag.ok{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
+  .tag.miss{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+  .tag.gray{border-color:var(--line);background:#f8fafc;color:#475569}
+  .meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+  .meter i{display:block;height:100%;background:var(--b)}
+  .doc{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  .doc:first-child{border-top:0}
+  .ico{width:34px;height:34px;border-radius:10px;background:var(--s);color:var(--b);display:grid;place-items:center;font-size:10px;font-weight:900}
+  .ico.empty{background:#fff;border:1px dashed #cbd5e1;color:var(--mut)}
+  .name{overflow-wrap:anywhere}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  input,select{font:inherit;font-size:13px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+  label{display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px}
+  .drop{border:2px dashed var(--l);border-radius:14px;padding:18px;text-align:center;background:var(--s)}
+  dialog{border:0;border-radius:16px;padding:18px;width:min(440px,92vw);box-shadow:0 20px 50px #0f172a44;color:var(--ink)}
+  dialog::backdrop{background:#0f172a66}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:9px 16px;font-size:12.5px}
+  @container (max-width:640px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .side{display:flex;gap:6px;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+    .side button{width:auto}
+    .logo{padding:4px 6px 0}
+    main{padding:10px}
+    .doc{grid-template-columns:34px minmax(0,1fr)}
+    .acts{grid-column:2;justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><span>XEM TRƯỚC giai đoạn 1 · số liệu giả</span><span class="row" id="tools"></span></div>
+<div id="frame"><div class="shell">
+  <aside class="side" id="side"></aside>
+  <main id="app"></main>
+</div></div>
+<dialog id="dlg"></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = '08/12/2026';
+const MAX_MB = 20; // giới hạn dung lượng đề xuất cho mỗi file
+
+const S = {page:'project', tab:'legal', admin:false, phone:false, q:'', field:'Tất cả'};
+
+/* Hồ sơ cần có của dự án. versions: bản mới nhất đứng đầu; thay bản mới KHÔNG xóa bản cũ */
+const DOCS = [
+  {name:'Hợp đồng đã ký', tpl:null, versions:[{file:'hop-dong-da-ky.pdf', size:'1,8 MB', by:'Nhân viên A', at:'02/12/2026'}]},
+  {name:'Bản vẽ được duyệt', tpl:null, versions:[{file:'ban-ve-v2.pdf', size:'6,4 MB', by:'Nhân viên B', at:'06/12/2026'},{file:'ban-ve-v1.pdf', size:'5,9 MB', by:'Nhân viên B', at:'03/12/2026'}]},
+  {name:'Biên bản bàn giao', tpl:'Biên bản bàn giao', versions:[]},
+  {name:'Phiếu bảo hành', tpl:'Phiếu bảo hành', versions:[]}
+];
+
+/* Thư viện mẫu: nguồn "LoLo" dùng chung mọi công ty, "Công ty" là mẫu riêng */
+const LIB = [
+  {name:'Biên bản bàn giao', field:'Dùng chung', src:'LoLo', type:'DOCX', v:3, at:'01/12/2026', note:'Thêm mục tình trạng phụ kiện'},
+  {name:'Phiếu bảo hành', field:'Dùng chung', src:'Công ty', type:'DOCX', v:2, at:'15/11/2026', note:'Đổi số điện thoại bảo hành'},
+  {name:'Biên bản nghiệm thu', field:'Xây dựng', src:'LoLo', type:'DOCX', v:4, at:'28/11/2026', note:'Cập nhật phần ký tên'},
+  {name:'Biên bản thanh lý hợp đồng', field:'Dùng chung', src:'LoLo', type:'DOCX', v:1, at:'02/10/2026', note:'Bản đầu tiên'},
+  {name:'Bảng khối lượng nghiệm thu', field:'Xây dựng', src:'Công ty', type:'XLSX', v:2, at:'20/11/2026', note:'Thêm cột phát sinh'},
+  {name:'Phiếu xác nhận màu, vật liệu', field:'Nội thất', src:'Công ty', type:'DOCX', v:1, at:'10/11/2026', note:'Bản đầu tiên'}
+];
+const lib = name => LIB.find(m => m.name === name);
+
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- Màn 1: cửa sổ hồ sơ của dự án ---------- */
+function screenProject(){
+  const done = DOCS.filter(d => d.versions.length).length;
+  const tabs = [['quote','Báo giá'],['contract','Hợp đồng'],['legal',`Hồ sơ pháp lý ${done}/${DOCS.length}`]];
+  const head = `<div class="card"><div class="row between"><div><h1>Nhà phố mẫu</h1><div class="sub">Khách mẫu A · Lĩnh vực Nội thất · Mã BG-0012</div></div><span class="tag">Báo giá đã duyệt</span></div></div>
+    <div class="card tabs">${tabs.map(([id,t]) => `<button class="${S.tab===id?'on':''}" data-act="tab" data-id="${id}">${t}</button>`).join('')}</div>`;
+  if(S.tab !== 'legal') return head + `<div class="card sub">Tab này giữ nguyên như hiện tại, không thay đổi trong giai đoạn 1.</div>`;
+
+  return head + `
+  <div class="card">
+    <div class="row between"><h2>${done === DOCS.length ? 'Đã đủ hồ sơ' : `Còn thiếu ${DOCS.length - done} hồ sơ`}</h2>
+      <div class="row"><button data-act="page" data-id="library">Thư viện mẫu</button><button class="pri" data-act="upload" data-id="-1">+ Tải file khác</button></div></div>
+    <div class="meter"><i style="width:${done/DOCS.length*100}%"></i></div>
+  </div>
+  <div class="card">${DOCS.map((d,i) => {
+    const f = d.versions[0];
+    return `<div class="doc">
+      <div class="ico ${f?'':'empty'}">${f ? esc(f.file.split('.').pop().toUpperCase().slice(0,4)) : '?'}</div>
+      <div class="name"><b>${esc(d.name)}</b> <span class="tag ${f?'ok':'miss'}">${f?'Đã có':'Chưa có'}</span>
+        <div class="sub">${f ? `${esc(f.file)} · ${f.size} · ${f.by} tải lên ${f.at}` : d.tpl ? `Có mẫu v${lib(d.tpl).v} trong thư viện` : 'Chưa có file'}</div></div>
+      <div class="acts">${f
+        ? `<button class="mini" data-act="soon">Xem</button><button class="mini" data-act="soon">Tải về</button><button class="mini" data-act="upload" data-id="${i}">Thay bản mới</button>${d.versions.length > 1 ? `<button class="mini" data-act="history" data-id="${i}">Lịch sử (${d.versions.length})</button>` : ''}`
+        : `${d.tpl ? `<button class="mini" data-act="get" data-id="${esc(d.tpl)}">Lấy mẫu</button>` : ''}<button class="mini pri" data-act="upload" data-id="${i}">Tải lên</button>`}</div>
+    </div>`;
+  }).join('')}</div>
+  <div class="card"><h2>Hồ sơ đã lập trước đây</h2><div class="sub">Nghiệm thu và Thanh lý soạn bằng chức năng cũ vẫn xem và in được, chỉ không lập mới.</div>
+    <div class="row" style="margin-top:8px"><button data-act="soon">Xem biên bản nghiệm thu cũ</button><button data-act="soon">Xem biên bản thanh lý cũ</button></div></div>`;
+}
+
+/* ---------- Màn 2: thư viện mẫu ---------- */
+function libraryRows(){
+  const q = S.q.trim().toLowerCase();
+  const list = LIB.filter(m => (S.field === 'Tất cả' || m.field === S.field) && m.name.toLowerCase().includes(q));
+  return list.map(m => `<div class="doc"><div class="ico">${m.type}</div>
+    <div class="name"><b>${esc(m.name)}</b> <span class="tag">v${m.v}</span> <span class="tag ${m.src==='LoLo'?'':'gray'}">${m.src}</span>
+      <div class="sub">${m.field} · cập nhật ${m.at} · ${esc(m.note)}</div></div>
+    <div class="acts"><button class="mini pri" data-act="get" data-id="${esc(m.name)}">Tải bản mới nhất</button>
+      ${S.admin && m.src === 'Công ty' ? `<button class="mini" data-act="newVer" data-id="${esc(m.name)}">Cập nhật mẫu</button>` : ''}</div></div>`).join('')
+    || '<div class="sub">Không tìm thấy mẫu phù hợp.</div>';
+}
+const screenLibrary = () => `
+  <div class="card"><div class="row between"><div><h1>Thư viện mẫu hồ sơ</h1><div class="sub">Lấy mẫu ở đây để luôn đúng bản mới nhất.</div></div>
+    ${S.admin ? '<button class="pri" data-act="newTpl">+ Thêm mẫu công ty</button>' : ''}</div></div>
+  <div class="card"><input id="search" placeholder="Tìm tên mẫu..." value="${esc(S.q)}" aria-label="Tìm tên mẫu">
+    <div class="tabs" style="margin-top:8px">${['Tất cả','Dùng chung','Nội thất','Xây dựng'].map(f => `<button class="mini ${S.field===f?'on':''}" data-act="field" data-id="${f}">${f}</button>`).join('')}</div></div>
+  ${S.admin ? '<div class="note">Quản trị chỉ sửa được mẫu của công ty. Mẫu "LoLo" do nền tảng cập nhật.</div>' : ''}
+  <div class="card" id="libList">${libraryRows()}</div>`;
+
+/* ---------- Hộp thoại ---------- */
+function openDialog(html){ const d = $('#dlg'); d.innerHTML = html; d.showModal(); }
+
+/* i = -1 nghĩa là tải thêm một hồ sơ ngoài danh sách bắt buộc */
+function uploadDialog(i){
+  openDialog(`<h2>${i < 0 ? 'Tải file khác' : 'Tải lên: ' + esc(DOCS[i].name)}</h2>
+    ${i < 0 ? '<label for="docName">Tên hồ sơ</label><input id="docName" placeholder="Ví dụ: Ảnh hiện trường">' : ''}
+    <label for="file">Chọn file (PDF, ảnh, Word, Excel; tối đa ${MAX_MB} MB)</label>
+    <div class="drop"><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"></div>
+    <div id="err" style="margin-top:8px"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-act="close">Hủy</button><button class="pri" data-act="save" data-id="${i}">Lưu hồ sơ</button></div>`);
+}
+
+function save(i){
+  const f = $('#file').files[0], name = i < 0 ? $('#docName').value.trim() : '';
+  const fail = m => { $('#err').innerHTML = `<span class="tag miss">${m}</span>`; };
+  if(i < 0 && !name) return fail('Chưa đặt tên hồ sơ');
+  if(!f) return fail('Chưa chọn file');
+  if(f.size > MAX_MB * 1048576) return fail(`File lớn hơn ${MAX_MB} MB`);
+  const ver = {file:f.name, size:(f.size/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1}) + ' MB', by:'Bạn', at:today};
+  if(i < 0) DOCS.push({name, tpl:null, versions:[ver]}); else DOCS[i].versions.unshift(ver);
+  $('#dlg').close(); render(); toast('Đã lưu hồ sơ');
+}
+
+/* ---------- Vẽ màn hình ---------- */
+function render(){
+  $('#tools').innerHTML = `<button class="${S.admin?'on':''}" data-act="admin">Vai trò: ${S.admin?'Quản trị':'Nhân viên'}</button>
+    <button class="${S.phone?'on':''}" data-act="phone">${S.phone?'Đang xem cỡ điện thoại':'Xem cỡ điện thoại'}</button>`;
+  $('#frame').classList.toggle('phone', S.phone);
+  $('#side').innerHTML = `<div class="logo">LoLo</div>
+    <button class="${S.page==='project'?'on':''}" data-act="page" data-id="project">Hồ sơ dự án</button>
+    <button class="${S.page==='library'?'on':''}" data-act="page" data-id="library">Thư viện mẫu</button>`;
+  $('#app').innerHTML = S.page === 'project' ? screenProject() : screenLibrary();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const {act, id} = b.dataset;
+  if(act === 'soon') return toast('Chức năng này chưa làm trong bản xem trước');
+  if(act === 'close') return $('#dlg').close();
+  if(act === 'upload') return uploadDialog(+id);
+  if(act === 'save') return save(+id);
+  if(act === 'get'){ const m = lib(id); return toast(`Đã lấy mẫu "${m.name}" bản v${m.v} (mô phỏng)`); }
+  if(act === 'history') return openDialog(`<h2>Lịch sử: ${esc(DOCS[+id].name)}</h2>${DOCS[+id].versions.map((v,n) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><b class="name">${esc(v.file)}</b> ${n===0?'<span class="tag ok">Đang dùng</span>':''}<div class="sub">${v.by} · ${v.at} · ${v.size}</div></div>`).join('')}<div class="row" style="justify-content:flex-end"><button data-act="close">Đóng</button></div>`);
+  if(act === 'newVer'){ const m = lib(id); m.v++; m.at = today; m.note = 'Bản cập nhật mới'; toast(`"${m.name}" đã lên v${m.v}`); }
+  if(act === 'newTpl') return toast('Chức năng này chưa làm trong bản xem trước');
+  if(act === 'page') S.page = id;
+  if(act === 'tab') S.tab = id;
+  if(act === 'field') S.field = id;
+  if(act === 'admin') S.admin = !S.admin;
+  if(act === 'phone') S.phone = !S.phone;
+  render();
+});
+/* Gõ tìm kiếm: chỉ vẽ lại danh sách để con trỏ không rời ô nhập */
+document.addEventListener('input', e => { if(e.target.id === 'search'){ S.q = e.target.value; $('#libList').innerHTML = libraryRows(); } });
+render();
+</script>
+</body>
+</html>

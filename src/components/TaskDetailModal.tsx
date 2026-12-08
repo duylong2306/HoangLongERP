@@ -7,6 +7,7 @@ import { findUniqueEmployeeByName } from '../lib/employeeLookup';
 import { paymentBelongsToSubcontractor } from '../lib/liabilityPayments';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Task, TaskUpdatePayload, Project, Employee, TaskPriority, TaskStatus, TaskComment, SubTaskMission, Customer, SubcontractorAdvanceProposal, Payment, ArchivedQuote, SupplierPartner, ChatMessage, ChatAttachment } from '../types';
+import { quoteTabOfType, quoteSectorOfType } from '../features/sectors/registry';
 import {
   X, Check, Clock, AlertCircle, FileUp, Users, Trash2,
   UserPlus, MessageSquare, Paperclip, Send, Calendar,
@@ -73,10 +74,8 @@ import UserAvatar from './UserAvatar';
 import MiniLoader from './MiniLoader';
 
 // Ánh xạ loại dự án (lĩnh vực) → tab Lưu Trữ Hồ Sơ tương ứng
-const sectorArchiveTab = (type?: string): string =>
-  type === 'construction' ? 'quotes-construction'
-  : type === 'mechanical' ? 'quotes-mechanical'
-  : 'quotes'; // furniture / general / mặc định → Hồ Sơ Nội Thất
+// (quy tắc nằm ở danh sách lĩnh vực dùng chung; general / trống mở Hồ Sơ Nội Thất)
+const sectorArchiveTab = quoteTabOfType;
 
 // Lấy chữ cái viết tắt cho avatar tròn — dùng ĐÚNG công thức đã áp dụng ở khu vực
 // "PHỤ TRÁCH CHÍNH:" / "NHÂN SỰ:" của danh sách nhiệm vụ (lấy chữ đầu của 2 từ cuối
@@ -3517,7 +3516,7 @@ export default function TaskDetailModal({
                       // Ưu tiên hồ sơ báo giá đúng lĩnh vực của dự án (một dự án có thể còn hồ sơ Thầu phụ cùng
                       // projectId — không được để hồ sơ đó "che" hồ sơ Xây dựng/Nội thất/Cơ khí), rồi lấy bản
                       // MỚI NHẤT theo ngày tạo — cùng cách chọn với màn Lưu trữ khi mở hồ sơ (pickLatestQuote).
-                      const projectSector = project?.type === 'construction' ? 'construction' : project?.type === 'mechanical' ? 'mechanical' : 'furniture';
+                      const projectSector = quoteSectorOfType(project?.type);
                       const sameSectorQuotes = projectArchivedQuotes.filter(q => ((q as any).sector || q._sectorType) === projectSector);
                       const quotePool = sameSectorQuotes.length > 0 ? sameSectorQuotes : projectArchivedQuotes;
                       const latestArchivedQuote = quotePool.length > 0

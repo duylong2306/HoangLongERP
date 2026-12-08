@@ -11,6 +11,7 @@ import { buildProjectCosts, buildProjectCostItems, describeProjectCost, costBudg
 import ProjectCostDetail from './ProjectCostDetail';
 import { dbService } from '../../lib/dbService';
 import { computeProjectProgress, columnsForProject, stageIdOf, buildPipeline, progressTone } from '../../lib/projectProgress';
+import { projectTabOfType } from '../../features/sectors/registry';
 import { useKanbanColumnsBySector } from '../../hooks/useKanbanColumnsBySector';
 import { useStageEntries } from '../../hooks/useStageEntries';
 import { isNoDeadlineProject } from '../../lib/projectDeadline';
@@ -28,7 +29,7 @@ const STATUS_LABEL: Record<string, string> = { new: 'Mới', processing: 'Đang 
 const STATUS_TONE: Record<string, Tone> = { new: 'sky', processing: 'emerald', paused: 'amber', maintenance: 'indigo', completed: 'slate', cancelled: 'rose' };
 /** Màu thanh tiến độ theo mức (đỏ < 30%, vàng < 60%, xanh dương < 100%, xanh lá = 100%) */
 const TONE_OF_LEVEL = { bad: 'rose', warn: 'amber', blue: 'sky', ok: 'emerald' } as const;
-const projectTab = (p: Project) => p.type === 'furniture' ? 'projects-furniture' : p.type === 'mechanical' ? 'projects-mechanical' : 'projects-construction';
+const projectTab = (p: Project) => projectTabOfType(p.type);
 
 type TaskView = 'all' | 'doing' | 'overdue' | 'todo' | 'reviewing' | 'completed';
 const TASK_VIEW_LABEL: Record<TaskView, string> = { all: 'Tất cả', doing: 'Đang làm', overdue: 'Quá hạn', todo: 'Chưa làm', reviewing: 'Chờ duyệt', completed: 'Đã hoàn thành' };

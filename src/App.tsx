@@ -1,5 +1,7 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
+import { findCompletedColumnId } from './lib/kanbanLogic';
+import { projectTabOfType, quoteTabOfType } from './features/sectors/registry';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
 import * as MT from './lib/messageTemplates';
 import { postProjectNotice, type ProjectNoticeParams } from './lib/projectNotice';
@@ -2625,11 +2627,13 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     const updated = projects.map(p => {
       if (p.id === id) {
         const isCompleted = (status === 'completed') || (progress === 100);
+        // Chuyển thẻ về đúng cột Hoàn thành CỦA LĨNH VỰC đó (chưa tải được cột thì giữ nguyên vị trí)
+        const doneColumnId = isCompleted ? findCompletedColumnId(kanbanColsBySector[p.type]) : undefined;
         return {
           ...p,
           status,
           progress,
-          ...(isCompleted ? { kanbanColumnId: 'col_done' } : {})
+          ...(doneColumnId ? { kanbanColumnId: doneColumnId } : {})
         };
       }
       return p;
@@ -2653,15 +2657,18 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
             const finalStatus = updates.status !== undefined ? updates.status : p.status;
             const finalProgress = updates.progress !== undefined ? updates.progress : p.progress;
             const isCompleted = (finalStatus === 'completed') || (finalProgress === 100);
-            // Chỉ ép về col_done khi dự án VỪA hoàn thành MÀ chưa nằm ở cột nào
+            // Chỉ ép về cột Hoàn thành khi dự án VỪA hoàn thành MÀ chưa nằm ở cột nào
             // (cả trong update lẫn trong dữ liệu hiện tại). Nếu dự án đã có cột
             // (ví dụ cột đã cấu hình "chuyển cột khi hoàn thành"), TUYỆT ĐỐI không
-            // ghi đè — nếu không mỗi lần cập nhật/save sẽ kéo thẻ về col_done gây
+            // ghi đè — nếu không mỗi lần cập nhật/save sẽ kéo thẻ về cột Hoàn thành gây
             // hiện tượng "chạy lung tung", không theo đúng cấu hình.
+            const doneColumnId = isCompleted && !updates.kanbanColumnId && !p.kanbanColumnId
+              ? findCompletedColumnId(kanbanColsBySector[p.type])
+              : undefined;
             const nextp = {
               ...p,
               ...updates,
-              ...(isCompleted && !updates.kanbanColumnId && !p.kanbanColumnId ? { kanbanColumnId: 'col_done' } : {})
+              ...(doneColumnId ? { kanbanColumnId: doneColumnId } : {})
             };
 
             // Trigger the Firestore save as a side-effect outside state rendering if possible,
@@ -3259,13 +3266,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     setPreselectedCustomerId(proj.customerId || '');
     
     // Choose active tab corresponding to the project type
-    let tabKey = 'quotes';
-    if (proj.type === 'construction') {
-      tabKey = 'quotes-construction';
-    } else if (proj.type === 'mechanical') {
-      tabKey = 'quotes-mechanical';
-    }
-    setActiveTab(tabKey);
+    setActiveTab(quoteTabOfType(proj.type));
   };
 
   const handleRedirectToSubcontractor = (projectId: string, subcontractorId: string, workName: string) => {
@@ -3703,7 +3704,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   // ─── "Mở công trình" từ Tin nhắn: mở thẳng chi tiết dự án, TÔN TRỌNG phân quyền (phải được vào phân hệ dự án tương ứng) ───
   const [pendingProjectId, setPendingProjectId] = useState<string | null>(null);
-  const projectTabOf = (pr: Project) => (pr.type === 'furniture' ? 'projects-furniture' : pr.type === 'mechanical' ? 'projects-mechanical' : 'projects-construction');
+  const projectTabOf = (pr: Project) => projectTabOfType(pr.type);
   const canOpenProject = (id: string) => { const pr = projects.find(x => x.id === id); return !!pr && isAccessible(projectTabOf(pr)); };
   const openProjectFromChat = (id: string) => {
     const pr = projects.find(x => x.id === id);

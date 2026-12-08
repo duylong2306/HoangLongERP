@@ -18,6 +18,7 @@ import {
 import MiniLoader from './MiniLoader';
 import { isNoDeadlineProject } from '../lib/projectDeadline';
 import { computeProjectProgress, columnsForProject } from '../lib/projectProgress';
+import { projectTabOfType } from '../features/sectors/registry';
 import { useKanbanColumnsBySector } from '../hooks/useKanbanColumnsBySector';
 
 interface ExecutiveDashboardProps {
@@ -41,7 +42,7 @@ const fmtShort = (n: number) => {
 const weekday = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
 const dm = (ymd: string) => `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}`;
 /** Công trình thuộc phân hệ nào → tab Kanban để bấm vào xem chi tiết */
-const projectTab = (p: Project) => p.type === 'furniture' ? 'projects-furniture' : p.type === 'mechanical' ? 'projects-mechanical' : 'projects-construction';
+const projectTab = (p: Project) => projectTabOfType(p.type);
 
 // ─── Thành phần giao diện nhỏ dùng chung ───────────────────────────────────────────────────────────
 const Card: React.FC<{ title: string; icon?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; id?: string }> = ({ title, icon, right, children, id }) => (
