@@ -3,6 +3,8 @@ import { computeProjectProgress, columnsForProject } from './lib/projectProgress
 import { findCompletedColumnId } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
+import { useDemoSectors } from './features/sectors/useDemoSectors';
+import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
 import * as MT from './lib/messageTemplates';
@@ -968,6 +970,12 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     return sessionStorage.getItem('hl_erp_active_tab') || 'dashboard';
   });
   const [tabHistory, setTabHistory] = useState<string[]>([]);
+  // Phòng Dự Án Demo: CHỈ quản trị của công ty đang được mở (features/sectors/rollout.ts)
+  const canUseDemo = !!currentUser && isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
+  // Lĩnh vực tự tạo hiện làm menu con; demoRequest = việc menu vừa yêu cầu (tạo mới / mở một lĩnh vực)
+  const [demoSectors, setDemoSectors] = useDemoSectors(canUseDemo);
+  const [demoRequest, setDemoRequest] = useState<DemoRequest | null>(null);
+  const [openSectorKey, setOpenSectorKey] = useState<string | null>(null);
   // Wrapper setActiveTab tự động lưu tab hiện tại vào history trước khi chuyển tab
   const setActiveTab = useCallback((tab: string) => {
     setTabHistory(prev => activeTab !== tab ? [...prev, activeTab] : prev);
@@ -3428,8 +3436,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   const isAccessible = (tab: string): boolean => {
     if (!currentUser) return false;
-    // Phòng Dự Án Demo: CHỈ quản trị của công ty đang được mở (features/sectors/rollout.ts), không cấp theo nhóm quyền thường
-    if (tab === CUSTOM_PROJECT_TAB) return isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
+    // Phòng Dự Án Demo không cấp theo nhóm quyền thường (xem canUseDemo)
+    if (tab === CUSTOM_PROJECT_TAB) return canUseDemo;
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
@@ -3651,9 +3659,16 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         isAccessible('projects-mechanical') && leaf('projects-mechanical', 'Cơ khí', activeTab === 'projects-mechanical', () => setActiveTab('projects-mechanical')),
       ]);
     }
-    add('projects-demo', 'Phòng Dự Án Demo', <FlaskConical className="lx-i" />, [
-      isAccessible(CUSTOM_PROJECT_TAB) && leaf(CUSTOM_PROJECT_TAB, 'Lĩnh vực thử', activeTab === CUSTOM_PROJECT_TAB, () => setActiveTab(CUSTOM_PROJECT_TAB)),
-    ]);
+    // Phòng Dự Án Demo: không dùng add() vì chưa có lĩnh vực nào thì menu con để trống nhưng nhóm (và nút "+") vẫn phải hiện
+    if (canUseDemo) {
+      const openDemo = (request: DemoRequest) => { setActiveTab(CUSTOM_PROJECT_TAB); setDemoRequest(request); };
+      out.push({
+        id: 'projects-demo', label: 'Phòng Dự Án Demo', icon: <FlaskConical className="lx-i" />,
+        active: activeTab === CUSTOM_PROJECT_TAB,
+        children: demoSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'edit', key: s.key }))),
+        action: { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) },
+      });
+    }
     if (isAccessible('hr-office')) {
       add('hr', 'Phòng Nhân Sự', <Users className="lx-i" />, [
         isAccessible('employees') && leaf('hr-profiles', 'Hệ thống Nhân sự', activeTab === 'employees' && hrSubTab !== 'hr_data', () => { setActiveTab('employees'); setHrSubTab('profiles'); }),
@@ -3968,7 +3983,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {/* Phòng Dự Án Demo — tải mã khi cần; quyền đã chặn bởi isAccessible ở trên */}
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
-              <DemoOffice />
+              <DemoOffice request={demoRequest} onRequestHandled={() => setDemoRequest(null)}
+                onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} />
             </React.Suspense>
           )}
 

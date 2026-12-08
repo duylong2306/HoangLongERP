@@ -26,9 +26,10 @@ interface Props {
   initial: SectorDraft;
   existing: CustomSector[];
   onDone: (saved: boolean) => void;
+  onDirty?: () => void;   // người dùng vừa sửa gì đó
 }
 
-export default function SectorWizard({ store, initial, existing, onDone }: Props) {
+export default function SectorWizard({ store, initial, existing, onDone, onDirty }: Props) {
   const [draft, setDraft] = useState<SectorDraft>(initial);
   const [step, setStep] = useState(0);
   const [copyFrom, setCopyFrom] = useState('');
@@ -37,7 +38,7 @@ export default function SectorWizard({ store, initial, existing, onDone }: Props
   const [busy, setBusy] = useState(false);
   const isNew = !initial.key;
 
-  const patch = (changes: Partial<SectorDraft>) => { setDraft(d => ({ ...d, ...changes })); setErrors([]); };
+  const patch = (changes: Partial<SectorDraft>) => { setDraft(d => ({ ...d, ...changes })); setErrors([]); onDirty?.(); };
 
   /* Đổi nguồn sao chép → thay bộ cột của bản nháp */
   const changeSource = async (source: string) => {

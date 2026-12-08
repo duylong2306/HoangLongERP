@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, UserCog, Palette, RefreshCw, LogOut } from 'lucide-react';
+import { ChevronRight, Plus, UserCog, Palette, RefreshCw, LogOut } from 'lucide-react';
 import type { NavTop, NavGroup, NavUser } from './navModel';
 import { initialOf } from './navModel';
 import './shell.css';
@@ -54,11 +54,17 @@ export default function AppRail({ brandName, brandSlogan, logoSrc = '/lolo-icon-
             const isExp = expanded.has(g.id);
             return (
               <React.Fragment key={g.id}>
-                <button type="button" className={`lx-ri ${g.active ? 'grp-on' : ''}`} title={g.label} data-testid={`rail-group-${g.id}`}
-                  onClick={e => { if (open) setExpanded(s => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; }); else flyAt(e, 'group', g.id); }}>
-                  {g.icon}<span className="lx-rl">{g.label}</span><i className={`lx-car ${isExp ? 'exp' : ''}`}><ChevronRight /></i>
-                </button>
-                {open && isExp && (
+                {/* Nút "+" là nút riêng nằm đè lên dòng nhóm (không lồng nút trong nút); chỉ hiện khi menu mở rộng */}
+                <div className={`lx-row ${g.action ? 'has-add' : ''}`}>
+                  <button type="button" className={`lx-ri ${g.active ? 'grp-on' : ''}`} title={g.label} data-testid={`rail-group-${g.id}`}
+                    onClick={e => { if (open) setExpanded(s => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; }); else flyAt(e, 'group', g.id); }}>
+                    {g.icon}<span className="lx-rl">{g.label}</span><i className={`lx-car ${isExp ? 'exp' : ''}`}><ChevronRight /></i>
+                  </button>
+                  {open && g.action && (
+                    <button type="button" className="lx-add" title={g.action.label} aria-label={g.action.label} data-testid={`rail-add-${g.id}`}
+                      onClick={() => { close(); setExpanded(s => new Set(s).add(g.id)); g.action!.onSelect(); }}><Plus /></button>)}
+                </div>
+                {open && isExp && g.children.length > 0 && (
                   <ul className="lx-subs">
                     {g.children.map(c => <li key={c.id}><button type="button" className={`lx-sub ${c.active ? 'on' : ''}`} onClick={c.onSelect}>{c.label}</button></li>)}
                   </ul>)}
@@ -76,6 +82,7 @@ export default function AppRail({ brandName, brandSlogan, logoSrc = '/lolo-icon-
         <div className="lx-fly" style={{ left: flyLeft, top: fly!.top }} role="menu" data-testid="rail-flyout">
           <h4>{flyGroup.label}</h4>
           {flyGroup.children.map(c => <button key={c.id} type="button" role="menuitem" className={`lx-fi ${c.active ? 'on' : ''}`} onClick={() => { close(); c.onSelect(); }}>{c.label}</button>)}
+          {flyGroup.action && <button type="button" role="menuitem" className="lx-fi" onClick={() => { close(); flyGroup.action!.onSelect(); }}><Plus size={18} />{flyGroup.action.label}</button>}
         </div>)}
       {fly?.kind === 'user' && (
         <div className="lx-fly" style={{ left: flyLeft, top: fly.top }} role="menu" data-testid="rail-usermenu">

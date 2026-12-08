@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LayoutGrid, User, ChevronLeft, UserCog, Palette, RefreshCw, LogOut, Ruler } from 'lucide-react';
+import { LayoutGrid, Plus, User, ChevronLeft, UserCog, Palette, RefreshCw, LogOut, Ruler } from 'lucide-react';
 import type { NavTop, NavGroup, NavUser } from './navModel';
 import { UserAvatar } from './AppRail';
 import './shell.css';
@@ -50,13 +50,19 @@ export default function MobileNav({ tops, groups, user }: Props) {
             {!group ? (
               <div className="lx-gg">
                 {groups.map(g => (
-                  <button key={g.id} type="button" className={`lx-gc ${g.active ? 'on' : ''}`} onClick={() => (g.children.length === 1 ? (closeAll(), g.children[0].onSelect()) : setGrp(g.id))} data-testid={`cat-${g.id}`}>
-                    <span className="lx-gic">{g.icon}</span><b>{g.label}</b><small>{g.children.length} mục</small>
-                  </button>))}
+                  <div key={g.id} className="lx-gw">
+                    <button type="button" className={`lx-gc ${g.active ? 'on' : ''}`} onClick={() => (g.children.length === 1 ? (closeAll(), g.children[0].onSelect()) : setGrp(g.id))} data-testid={`cat-${g.id}`}>
+                      <span className="lx-gic">{g.icon}</span><b>{g.label}</b><small>{g.children.length} mục</small>
+                    </button>
+                    {g.action && (
+                      <button type="button" className="lx-gadd" aria-label={g.action.label} data-testid={`cat-add-${g.id}`}
+                        onClick={() => { closeAll(); g.action!.onSelect(); }}><Plus size={18} /></button>)}
+                  </div>))}
               </div>
             ) : (
               <div className="lx-list">
                 {group.children.map(c => <button key={c.id} type="button" className={`lx-li ${c.active ? 'on' : ''}`} onClick={() => { closeAll(); c.onSelect(); }}>{c.label}</button>)}
+                {group.action && <button type="button" className="lx-li" onClick={() => { closeAll(); group.action!.onSelect(); }}><Plus size={20} />{group.action.label}</button>}
               </div>)}
           </div>
         </div>)}

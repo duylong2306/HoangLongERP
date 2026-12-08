@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import DemoOffice from '../DemoOffice';
 import { copyColumns, emptyDraft, suggestAbbr, validateDraft, type CustomSector } from '../model';
@@ -92,5 +92,45 @@ describe('màn Phòng Dự Án Demo', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Chưa tải được cột');
     expect(screen.queryByRole('button', { name: 'Tiếp tục' })).not.toBeInTheDocument();
+  });
+});
+
+describe('yêu cầu từ menu', () => {
+  const nameInput = () => screen.getByLabelText('Tên lĩnh vực') as HTMLInputElement;
+  /** Kho có sẵn 2 lĩnh vực */
+  const seeded = async () => {
+    const fake = fakeStore();
+    await saveDraft(fake.store, { ...valid(), key: 'lv_a' });
+    await saveDraft(fake.store, { ...valid(), key: 'lv_b', name: 'Cảnh quan', abbr: 'CQ' });
+    return fake.store;
+  };
+
+  it('"+" mở thẳng bước tạo lĩnh vực, báo đã xử lý và đưa danh sách lên menu', async () => {
+    const onRequestHandled = vi.fn();
+    const onSectorsChange = vi.fn();
+    render(<DemoOffice store={await seeded()} request={{ kind: 'create' }} onRequestHandled={onRequestHandled} onSectorsChange={onSectorsChange} />);
+    expect((await screen.findByLabelText('Tên lĩnh vực') as HTMLInputElement).value).toBe('');
+    expect(onRequestHandled).toHaveBeenCalled();
+    expect(onSectorsChange.mock.calls[0][0]).toHaveLength(2);
+  });
+
+  it('bấm tên lĩnh vực mở đúng lĩnh vực; chưa sửa gì thì chuyển được sang lĩnh vực khác', async () => {
+    const store = await seeded();
+    const onOpenSector = vi.fn();
+    const view = render(<DemoOffice store={store} request={{ kind: 'edit', key: 'lv_a' }} onOpenSector={onOpenSector} />);
+    await waitFor(() => expect(nameInput().value).toBe('Rèm cửa'));
+    view.rerender(<DemoOffice store={store} request={{ kind: 'edit', key: 'lv_b' }} onOpenSector={onOpenSector} />);
+    await waitFor(() => expect(nameInput().value).toBe('Cảnh quan'));
+    expect(onOpenSector).toHaveBeenLastCalledWith('lv_b');
+  });
+
+  it('đang nhập dở thì không bị xóa trắng', async () => {
+    const { store } = fakeStore();
+    const view = render(<DemoOffice store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
+    fireEvent.change(nameInput(), { target: { value: 'Rèm cửa' } });
+    view.rerender(<DemoOffice store={store} request={{ kind: 'create' }} />);
+    expect(nameInput().value).toBe('Rèm cửa');
+    expect(screen.getByRole('status').textContent).toContain('chưa lưu');
   });
 });

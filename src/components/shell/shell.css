@@ -40,6 +40,13 @@
 .lx-rail.open .lx-ri .lx-car { display: block; margin-left: auto; opacity: .75; transition: transform .15s; }
 .lx-rail.open .lx-ri .lx-car.exp { transform: rotate(90deg); }
 .lx-car svg { width: 16px; height: 16px; }
+/* Nút "+" trên dòng nhóm. Dòng có nút này bỏ mũi tên xổ để tên nhóm không bị cắt (bấm vào dòng vẫn xổ như cũ) */
+.lx-row { position: relative; display: flex; flex-direction: column; flex: none; }
+.lx-rail.open .lx-row.has-add .lx-ri { padding-right: 42px; }
+.lx-rail.open .lx-row.has-add .lx-car { display: none; }
+.lx-add { position: absolute; top: 9px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; }
+.lx-add:hover { background: #fff; color: var(--lx-2); }
+.lx-add svg { width: 17px; height: 17px; stroke-width: 2.4; }
 .lx-badge { position: absolute; top: 3px; right: 3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #ff3b30; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--lx-2); line-height: 1; }
 .lx-ri.on .lx-badge { border-color: #fff; }
 .lx-rail.open .lx-badge { position: static; margin-left: auto; border-color: transparent; }
@@ -105,6 +112,9 @@
 .lx-sb { flex: 1; overflow-y: auto; padding: 14px 14px calc(var(--lx-bnav) + var(--lx-bsafe) + 14px); }
 .lx-gg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lx-gc { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border: 1px solid var(--lx-line); border-radius: 18px; background: #fff; text-align: left; font: inherit; color: var(--lx-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+.lx-gw { position: relative; display: flex; flex-direction: column; }
+.lx-gw .lx-gc { flex: 1; }
+.lx-gadd { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: #e8efff; color: var(--lx-2); cursor: pointer; }
 .lx-gc.on { border-color: var(--lx-1); box-shadow: 0 0 0 2px rgba(31,107,255,.25); }
 .lx-gic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 6px; background: linear-gradient(135deg, var(--lx-1), var(--lx-2)); color: #fff; }
 .lx-gic svg { width: 26px; height: 26px; }

@@ -7,7 +7,9 @@ export interface NavLeaf { id: string; label: string; active: boolean; onSelect:
 /** Mục cấp 1 đứng riêng (Tổng quan, Việc của tôi, Tin nhắn). */
 export interface NavTop extends NavLeaf { icon: ReactNode; badge?: number }
 /** Nhóm (phòng ban) gồm nhiều mục con. */
-export interface NavGroup { id: string; label: string; icon: ReactNode; active: boolean; children: NavLeaf[] }
+export interface NavGroup { id: string; label: string; icon: ReactNode; active: boolean; children: NavLeaf[]; action?: NavAction }
+/** Nút "+" đặt ngay trên dòng tên nhóm (vd thêm lĩnh vực ở Phòng Dự Án Demo). */
+export interface NavAction { label: string; onSelect: () => void }
 /** Thông tin người đăng nhập + hành động trong menu tài khoản. */
 export interface NavUser {
   name: string; avatar?: string; subtitle?: string;
