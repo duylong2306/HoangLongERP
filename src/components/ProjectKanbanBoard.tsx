@@ -397,6 +397,11 @@ export default function ProjectKanbanBoard({
           ...cabinetList.map((item: any) => ({ ...item, _sectorType: 'furniture' })),
           ...mechanicalList.map((item: any) => ({ ...item, _sectorType: 'mechanical' }))
         ];
+        // Bảng của lĩnh vực tự tạo: tải thêm báo giá của đúng lĩnh vực đó để thẻ dự án hiện trạng thái hồ sơ
+        if (isCustomSector(sector)) {
+          const own = await dbService.archivedQuotes.list(sector).catch(() => []);
+          combinedList.push(...own.map((item: any) => ({ ...item, _sectorType: sector })));
+        }
 
         // Deduplicate by ID just in case
         const uniqueList: any[] = [];
@@ -6671,9 +6676,9 @@ export default function ProjectKanbanBoard({
             onOpenConnectedTool={(tool) => {
               const task = tasks.find(t => t.id === overlayTaskId);
               if (task && task.projectId) {
-                // Lĩnh vực tự tạo chưa có báo giá / hợp đồng → báo rõ, không mở nhầm công cụ của lĩnh vực cũ
-                if (['quotation', 'contract', 'acceptance', 'liquidation'].includes(tool) && isCustomSector(projects.find(p => p.id === task.projectId)?.type)) {
-                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Báo giá và hợp đồng của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
+                // Lĩnh vực tự tạo mới có báo giá (mở màn riêng ở dưới); hợp đồng... chưa có → báo rõ, không mở nhầm công cụ cũ
+                if (['contract', 'acceptance', 'liquidation'].includes(tool) && isCustomSector(projects.find(p => p.id === task.projectId)?.type)) {
+                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Hợp đồng, nghiệm thu, thanh lý của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
                   return;
                 }
                 if (tool === 'quotation' && onRedirectToQuote) {

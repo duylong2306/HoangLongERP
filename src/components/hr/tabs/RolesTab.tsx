@@ -18,7 +18,7 @@ import { loadTaskPermissionMatrix, syncTaskPermissionsFromCloud, saveTaskPermiss
 import { dbService } from '../../../lib/dbService';
 import SearchableMultiSelect from '../../SearchableMultiSelect';
 import { getCustomSectors } from '../../../features/sectors/customSectors';
-import { sectorPermissionCode } from '../../../features/sectors/access';
+import { sectorPermissionCode, quotePermissionCode } from '../../../features/sectors/access';
 
 // Id các nhóm Admin luôn full quyền, không cho sửa checkbox. 'role_admin' là id quy ước cũ;
 // 'role_superadmin' là id THẬT của nhóm "Siêu Admin (Super Admin)" trong dữ liệu đang chạy — trước đây
@@ -839,11 +839,18 @@ export default function RolesTab(props: RolesTabProps) {
           groupedModules.splice(groupedModules.findIndex(g => g.department === 'PHÒNG DỰ ÁN') + 1, 0, {
             department: 'PHÒNG DỰ ÁN DEMO',
             color: 'border-[#bcd0ff] text-[#0d47c9] bg-[#e8efff]',
-            modules: customSectors.map(s => ({
-              code: sectorPermissionCode(s.key),
-              name: `Phòng Dự Án Demo: ${s.name}`,
-              desc: 'Tick "Xem" để nhóm này mở bảng dự án của lĩnh vực. Thao tác trên thẻ theo Quyền Dự Án.',
-            })),
+            modules: customSectors.flatMap(s => [
+              {
+                code: sectorPermissionCode(s.key),
+                name: `Phòng Dự Án Demo: ${s.name}`,
+                desc: 'Tick "Xem" để nhóm này mở bảng dự án của lĩnh vực. Thao tác trên thẻ theo Quyền Dự Án.',
+              },
+              {
+                code: quotePermissionCode(s.key),
+                name: `Báo giá Demo: ${s.name}`,
+                desc: 'Tick "Xem" để nhóm này xem, lập và sửa báo giá của lĩnh vực.',
+              },
+            ]),
           });
         }
 
@@ -1016,7 +1023,7 @@ export default function RolesTab(props: RolesTabProps) {
 
                           const isSub = m.name.trim().startsWith('↳');
                           // Dòng lĩnh vực tự tạo đứng riêng: không thụt vào, nhưng cũng không phải "menu cha"
-                          const isParentRow = !isSub && !m.name.startsWith('Phòng Dự Án Demo:');
+                          const isParentRow = !isSub && !m.code.includes('_lv_');
                           return (
                             <tr key={m.code} className="hover:bg-slate-900/40 transition-colors">
                               <td className={`p-3 ${isSub ? 'pl-10' : ''}`}>

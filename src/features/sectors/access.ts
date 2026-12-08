@@ -20,3 +20,13 @@ export const hasAnySectorPermission = (allowedTabs: readonly string[]): boolean 
 
 export const visibleSectors = (sectors: CustomSector[], allowedTabs: readonly string[], isManager: boolean): CustomSector[] =>
   sectors.filter(s => canViewSector(s.key, allowedTabs, isManager));
+
+/* Báo giá cấp RIÊNG với bảng dự án (giống 3 lĩnh vực cũ: quyền hồ sơ tách khỏi quyền dự án).
+ * Tick "Xem" = xem, lập và sửa báo giá chưa duyệt. */
+export const quotePermissionCode = (sectorKey: string): string => `quotes_${sectorKey}`;
+
+export const canQuoteSector = (sectorKey: string, allowedTabs: readonly string[], isManager: boolean): boolean =>
+  isManager || allowedTabs.includes(quotePermissionCode(sectorKey).replace(/_/g, '-'));
+
+export const hasAnyQuotePermission = (allowedTabs: readonly string[]): boolean =>
+  allowedTabs.some(t => t.startsWith('quotes-lv-'));

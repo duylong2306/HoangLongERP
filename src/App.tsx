@@ -4,7 +4,7 @@ import { findCompletedColumnId } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
-import { canViewSector, hasAnySectorPermission, visibleSectors } from './features/sectors/access';
+import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors } from './features/sectors/access';
 import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
@@ -223,6 +223,7 @@ const getEmployeePermissionGroupName = (emp: any): string => {
 type DirectorSub = 'projects' | 'hr' | 'accounting' | 'warehouse' | 'subcontractor' | 'summary';
 const DIRECTOR_SUBS: DirectorSub[] = ['summary', 'projects', 'hr', 'accounting', 'warehouse', 'subcontractor'];
 const DemoOffice = React.lazy(() => import('./features/sectors/DemoOffice'));
+const QuoteOffice = React.lazy(() => import('./features/sectors/QuoteOffice'));
 const DIRECTOR_TAB_OF: Record<DirectorSub, string> = { summary: 'director-summary', projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor' };
 // Mã quyền của từng tab ("Tổng Hợp" dùng lại mã director_dashboard có sẵn nên nhóm đã tick từ trước vẫn xem được)
 const DIRECTOR_CODE_OF_TAB: Record<string, string> = { 'director-summary': 'director_dashboard', 'director-projects': 'director_projects', 'director-hr': 'director_hr', 'director-finance': 'director_finance', 'director-warehouse': 'director_warehouse', 'director-subcontractor': 'director_subcontractor' };
@@ -983,8 +984,6 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   const [openSectorKey, setOpenSectorKey] = useState<string | null>(null);
   // Wrapper setActiveTab tự động lưu tab hiện tại vào history trước khi chuyển tab
   const setActiveTab = useCallback((tab: string) => {
-    // Lĩnh vực tự tạo chưa có màn hồ sơ báo giá: báo rõ và ở lại màn hiện tại
-    if (tab === CUSTOM_QUOTE_TAB) { addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Báo giá và hợp đồng của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' }); return; }
     setTabHistory(prev => activeTab !== tab ? [...prev, activeTab] : prev);
     setActiveTabState(tab);
   }, [activeTab]);
@@ -3445,6 +3444,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     if (!currentUser) return false;
     // Phòng Dự Án Demo có quy tắc quyền riêng (xem canManageDemo ở trên)
     if (tab === CUSTOM_PROJECT_TAB) return canManageDemo || hasAnySectorPermission(demoAllowedTabs);
+    if (tab === CUSTOM_QUOTE_TAB) return canManageDemo || hasAnyQuotePermission(demoAllowedTabs);
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
@@ -3672,7 +3672,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       const openDemo = (request: DemoRequest) => { setActiveTab(CUSTOM_PROJECT_TAB); setDemoRequest(request); };
       out.push({
         id: 'projects-demo', label: 'Phòng Dự Án Demo', icon: <FlaskConical className="lx-i" />,
-        active: activeTab === CUSTOM_PROJECT_TAB,
+        active: activeTab === CUSTOM_PROJECT_TAB || activeTab === CUSTOM_QUOTE_TAB,
         children: menuSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'open', key: s.key }))),
         action: canManageDemo ? { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) } : undefined,
       });
@@ -3807,6 +3807,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-furniture' && 'Dự Án Nội Thất'}
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
               {activeTab === CUSTOM_PROJECT_TAB && (demoSectors.find(s => s.key === openSectorKey)?.name || 'Phòng Dự Án Demo')}
+              {activeTab === CUSTOM_QUOTE_TAB && 'Báo Giá Lĩnh Vực Mới'}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -3991,10 +3992,24 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
             />
           )}
 
+          {/* Báo giá của lĩnh vực tự tạo — chỉ liệt kê dự án thuộc lĩnh vực được cấp quyền báo giá */}
+          {activeTab === CUSTOM_QUOTE_TAB && isAccessible(CUSTOM_QUOTE_TAB) && (
+            <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
+              <QuoteOffice
+                projects={projects.filter(p => isCustomSector(p.type) && canQuoteSector(p.type, demoAllowedTabs, canManageDemo))}
+                sectors={demoSectors}
+                customers={customers}
+                currentUser={currentUser ?? undefined}
+                preselectedProjectId={preselectedProjectId}
+              />
+            </React.Suspense>
+          )}
+
           {/* Phòng Dự Án Demo — tải mã khi cần; quyền đã chặn bởi isAccessible ở trên */}
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
-              <DemoOffice canManage={canManageDemo} canView={canSeeSector} request={demoRequest} onRequestHandled={() => setDemoRequest(null)}
+              <DemoOffice canManage={canManageDemo} canView={canSeeSector} request={demoRequest}
+                onOpenQuotes={isAccessible(CUSTOM_QUOTE_TAB) ? () => { setPreselectedProjectId(''); setActiveTab(CUSTOM_QUOTE_TAB); } : undefined} onRequestHandled={() => setDemoRequest(null)}
                 onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} initialBoardKey={openSectorKey}
                 isColumnInUse={(key, columnId) => projects.some(p => p.type === key && ((p as any).kanbanColumnId === columnId || tasks.some(t => t.projectId === p.id && t.columnId === columnId)))}
                 renderBoard={sector => (

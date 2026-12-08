@@ -138,3 +138,8 @@ src/features/sectors/
   từng lĩnh vực; quản trị tạo/sửa. Chặn ở giao diện như các phân hệ khác.
   Chưa có: báo giá/hợp đồng cho lĩnh vực mới;
   Tổng quan và ô chọn lĩnh vực ở Quản lý dự án chưa liệt kê riêng lĩnh vực mới; xóa/ẩn lĩnh vực.
+- **Báo giá bản đầu** (08/12/2026): `features/sectors/QuoteOffice.tsx`, cách tính "Đơn giá"
+  (`engines/unitPrice.ts`), lưu vào `archived_quotes` với `sector` = mã `lv_...` (không cần SQL).
+  Chiết khấu, VAT mặc định 0%; có ô "Giá đã bao gồm VAT" (`config.vatIncluded`), **hợp đồng làm sau phải đọc cờ này**.
+  Quyền xem/lập báo giá cấp riêng theo nhóm (`quotes_lv_...`).
+  Chưa có: duyệt, hợp đồng, nghiệm thu, thanh lý, bản in, cách tính "Bóc khối lượng" và "Cấu thành".

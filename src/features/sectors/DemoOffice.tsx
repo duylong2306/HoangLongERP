@@ -26,9 +26,10 @@ interface Props {
   isColumnInUse?: (sectorKey: string, columnId: string) => boolean;
   canManage?: boolean;                       // tạo / sửa lĩnh vực
   canView?: (sectorKey: string) => boolean;  // được mở lĩnh vực nào
+  onOpenQuotes?: () => void;                 // không truyền = không có quyền báo giá
 }
 
-export default function DemoOffice({ store = defaultStore, request = null, onRequestHandled, onSectorsChange, onOpenSector, initialBoardKey = null, renderBoard, isColumnInUse, canManage = true, canView }: Props) {
+export default function DemoOffice({ store = defaultStore, request = null, onRequestHandled, onSectorsChange, onOpenSector, initialBoardKey = null, renderBoard, isColumnInUse, canManage = true, canView, onOpenQuotes }: Props) {
   const [boardKey, setBoardKey] = useState<string | null>(initialBoardKey);
   const [sectors, setSectors] = useState<CustomSector[] | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -88,7 +89,8 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
         <div className="lolo-ui space-y-3 text-slate-900">
           <div className={`${CARD} flex flex-wrap items-center justify-between gap-2`}>
             <h2 className="text-base font-black break-words">{board.name}</h2>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {onOpenQuotes && <button type="button" className={BTN} onClick={onOpenQuotes}>Báo giá</button>}
               <button type="button" className={BTN} onClick={() => { setMessage(''); setBoardKey(null); }}>Danh sách lĩnh vực</button>
               {canManage && <button type="button" className={BTN} onClick={() => edit(board)}>Sửa lĩnh vực</button>}
             </div>

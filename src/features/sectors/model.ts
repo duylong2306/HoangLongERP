@@ -65,7 +65,7 @@ export const emptyDraft = (): SectorDraft => ({
   name: '',
   abbr: '',
   methods: ['unit'],
-  rates: { wastage: 0, labor: 0, general: 0, profit: 0, discount: 0, vat: 8 },
+  rates: { wastage: 0, labor: 0, general: 0, profit: 0, discount: 0, vat: 0 },
   docs: SUGGESTED_DOCS.slice(0, 3),
   active: true,
   columns: starterColumns(),

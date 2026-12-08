@@ -464,6 +464,7 @@ export interface QuoteConfig {
   profitPercent: number;    // Lợi nhuận %
   wastagePercent: number;   // Hao hụt %
   vatPercent: number;       // % Thuế VAT
+  vatIncluded?: boolean;    // đơn giá đã gồm VAT, không cộng thêm
   // Người đại diện khách hàng (Bên A) trong Hợp đồng/Nghiệm thu/Thanh lý — đọc bởi
   // ContractDocument.tsx/AcceptanceDocument.tsx/LiquidationDocument.tsx cho cả placeholder
   // {{DAI_DIEN_KHACH_HANG}} lẫn khối chữ ký; mặc định lấy theo Tên khách hàng nếu bỏ trống.
@@ -757,7 +758,7 @@ export interface ArchivedQuote {
   customerAddress?: string;
   projectId?: string;
   projectName?: string;
-  sector: 'furniture' | 'construction' | 'mechanical' | 'subcontractor';
+  sector: 'furniture' | 'construction' | 'mechanical' | 'subcontractor' | `lv_${string}`;
   totalAmount: number;
   date: string;
   items: QuoteItem[];

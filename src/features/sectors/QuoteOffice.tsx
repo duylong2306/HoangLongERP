@@ -1,0 +1,229 @@
+/**
+ * BÁO GIÁ của lĩnh vực tự tạo: chọn dự án → danh sách báo giá → lập / mở lại / lưu (cách tính Đơn giá).
+ * Chưa có: duyệt, hợp đồng, bản in.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FileText, Plus, Trash2 } from 'lucide-react';
+import MiniLoader from '../../components/MiniLoader';
+import { dbService } from '../../lib/dbService';
+import type { ArchivedQuote, Customer, Project } from '../../types';
+import type { CustomSector } from './model';
+import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
+import { buildQuoteRecord, draftFromQuote, emptyQuote, newLine, validateQuote, type QuoteDraft } from './quoteModel';
+
+export interface QuoteStore {
+  list(sectorKey: string): Promise<ArchivedQuote[]>;
+  save(quote: ArchivedQuote): Promise<void>;
+}
+
+const defaultStore: QuoteStore = {
+  list: key => dbService.archivedQuotes.list(key),
+  save: async quote => {
+    await dbService.archivedQuotes.save(quote);
+    // Bảng dự án và menu công việc nghe sự kiện này để cập nhật trạng thái hồ sơ
+    window.dispatchEvent(new CustomEvent('hl-archived-quotes-updated'));
+  },
+};
+
+const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] disabled:bg-slate-50';
+const NUM = `${INPUT} text-right`;
+const money = (n: number) => `${n.toLocaleString('vi-VN')} đ`;
+
+interface Props {
+  projects: Project[];        // chỉ dự án thuộc lĩnh vực người dùng được xem báo giá
+  sectors: CustomSector[];
+  customers: Customer[];
+  currentUser?: { id: string; name: string };
+  preselectedProjectId?: string;
+  store?: QuoteStore;
+}
+
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, store = defaultStore }: Props) {
+  const [projectId, setProjectId] = useState(preselectedProjectId || '');
+  const [quotes, setQuotes] = useState<ArchivedQuote[] | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [draft, setDraft] = useState<QuoteDraft | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const dirty = useRef(false);
+
+  const project = projects.find(p => p.id === projectId);
+  const sector = sectors.find(s => s.key === project?.type);
+  const sectorKey = sector?.key;
+
+  // Đi từ một dự án khác sang (bấm "Báo giá" trên thẻ): đổi theo, trừ khi đang soạn dở
+  useEffect(() => {
+    if (preselectedProjectId && !dirty.current) { setProjectId(preselectedProjectId); setDraft(null); }
+  }, [preselectedProjectId]);
+
+  const reload = useCallback(async () => {
+    if (!sectorKey || !projectId) { setQuotes(null); return; }
+    setLoadError('');
+    setQuotes(null);
+    try {
+      const all = await store.list(sectorKey);
+      setQuotes(all.filter(q => q.projectId === projectId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
+    } catch (e: any) {
+      setLoadError(e?.message || 'Không tải được báo giá.');
+    }
+  }, [store, sectorKey, projectId]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const open = (next: QuoteDraft | null) => { dirty.current = false; setErrors([]); setMessage(''); setDraft(next); };
+  const close = () => {
+    if (dirty.current && !window.confirm('Bỏ các thay đổi chưa lưu?')) return;
+    open(null);
+  };
+  const patch = (changes: Partial<QuoteDraft>) => { dirty.current = true; setErrors([]); setDraft(d => (d ? { ...d, ...changes } : d)); };
+  const patchLine = (id: string, changes: Partial<UnitLine>) => patch({ lines: draft!.lines.map(l => (l.id === id ? { ...l, ...changes } : l)) });
+
+  const save = async () => {
+    if (!draft || !project || !sector) return;
+    const found = validateQuote(draft);
+    if (found.length) { setErrors(found); return; }
+    setBusy(true);
+    try {
+      await store.save(buildQuoteRecord(draft, { sector, project, customer: customers.find(c => c.id === project.customerId), user: currentUser }));
+      open(null);
+      setMessage('Đã lưu báo giá.');
+      await reload();
+    } catch (e: any) {
+      setErrors([e?.message || 'Không lưu được báo giá.']);
+    } finally { setBusy(false); }
+  };
+
+  // Báo giá đã duyệt thì chỉ xem
+  const locked = !!(draft?.existing?.isApproved || draft?.existing?.contractApproved);
+  const totals = draft && quoteTotals(draft.lines, toNumber(draft.discount), toNumber(draft.vat), draft.vatIncluded);
+  const methodMissing = sector && !sector.methods.includes('unit');
+
+  return (
+    <div className="lolo-ui space-y-3 text-slate-900">
+      <div className={`${CARD} flex flex-wrap items-end justify-between gap-3`}>
+        <div className="flex items-center gap-3">
+          <FileText className="w-5 h-5 text-[#0d47c9]" />
+          <div>
+            <h2 className="text-base font-black">Báo giá lĩnh vực mới</h2>
+            <p className="text-xs text-slate-500">Duyệt, hợp đồng, nghiệm thu, thanh lý và bản in sẽ làm ở bước sau.</p>
+          </div>
+        </div>
+        <div className="w-full sm:w-96">
+          <label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_project">Dự án</label>
+          <select id="quote_project" className={INPUT} value={projectId} disabled={!!draft} onChange={e => { setProjectId(e.target.value); setMessage(''); }}>
+            <option value="">-- Chọn dự án --</option>
+            {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({sectors.find(s => s.key === p.type)?.name})</option>)}
+          </select>
+        </div>
+      </div>
+
+      {message && <p role="status" className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">{message}</p>}
+
+      {!project || !sector ? (
+        <div className={`${CARD} text-center text-sm text-slate-500`}>
+          {!projects.length ? 'Chưa có dự án nào thuộc lĩnh vực mới mà bạn được báo giá.'
+            : projectId && !project ? 'Bạn chưa được cấp quyền báo giá cho lĩnh vực của dự án này.'
+            : 'Chọn dự án để xem và lập báo giá.'}
+        </div>
+      ) : draft && totals ? (
+        <div className={`${CARD} space-y-3`}>
+          <p className="text-sm font-bold">{draft.existing ? draft.existing.code : 'Báo giá mới'} · {project.name}
+            {locked && <span className="ml-2 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] text-emerald-700">Đã duyệt, chỉ xem</span>}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[820px] text-sm">
+              <thead>
+                <tr className="text-left text-xs text-slate-500">
+                  <th className="p-1">Hạng mục</th><th className="p-1 w-24">Đơn vị</th><th className="p-1 w-24">Số lượng</th>
+                  <th className="p-1 w-24">Dài</th><th className="p-1 w-24">Rộng/Cao</th><th className="p-1 w-36">Đơn giá</th>
+                  <th className="p-1 w-36 text-right">Thành tiền</th><th className="p-1 w-10" />
+                </tr>
+              </thead>
+              <tbody>
+                {draft.lines.map((l, i) => (
+                  <tr key={l.id}>
+                    <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
+                    <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
+                    {([['qty', 'Số lượng'], ['length', 'Dài'], ['width', 'Rộng'], ['unitPrice', 'Đơn giá']] as const).map(([key, label]) => (
+                      <td key={key} className="p-1"><input className={NUM} inputMode="decimal" aria-label={`${label} dòng ${i + 1}`} value={l[key]} disabled={locked} onChange={e => patchLine(l.id, { [key]: e.target.value })} /></td>
+                    ))}
+                    <td className="p-1 text-right font-bold whitespace-nowrap">{money(lineTotal(l))}</td>
+                    <td className="p-1">
+                      {!locked && <button type="button" className={BTN} aria-label={`Xóa dòng ${i + 1}`} disabled={draft.lines.length === 1}
+                        onClick={() => patch({ lines: draft.lines.filter(x => x.id !== l.id) })}><Trash2 className="w-3.5 h-3.5" /></button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>
+          {!locked && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_discount">Chiết khấu %</label>
+                  <input id="quote_discount" className={NUM} inputMode="decimal" value={draft.discount} disabled={locked} onChange={e => patch({ discount: e.target.value })} /></div>
+                <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_vat">VAT %</label>
+                  <input id="quote_vat" className={NUM} inputMode="decimal" value={draft.vatIncluded ? '0' : draft.vat} disabled={locked || draft.vatIncluded} onChange={e => patch({ vat: e.target.value })} /></div>
+              </div>
+              <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                <input type="checkbox" className="h-4 w-4 accent-[#0d47c9]" checked={!!draft.vatIncluded} disabled={locked} onChange={e => patch({ vatIncluded: e.target.checked })} />
+                Giá đã bao gồm VAT (không tính thêm VAT)
+              </label>
+              <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_notes">Ghi chú</label>
+                <textarea id="quote_notes" rows={3} className={INPUT} value={draft.notes} disabled={locked} onChange={e => patch({ notes: e.target.value })} /></div>
+            </div>
+            <dl className="grid grid-cols-2 content-start gap-y-1 rounded-xl border border-[#bcd0ff] bg-[#e8efff] p-3 text-sm">
+              <dt>Cộng hạng mục</dt><dd className="text-right">{money(totals.subtotal)}</dd>
+              <dt>Chiết khấu</dt><dd className="text-right">− {money(totals.discount)}</dd>
+              <dt>VAT</dt><dd className="text-right">{draft.vatIncluded ? 'Đã gồm trong giá' : money(totals.vat)}</dd>
+              <dt className="font-black text-[#0d47c9]">Tổng cộng</dt><dd className="text-right font-black text-[#0d47c9]" data-testid="quote-total">{money(totals.total)}</dd>
+            </dl>
+          </div>
+
+          {errors.length > 0 && (
+            <ul role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{errors.map(e => <li key={e}>{e}</li>)}</ul>
+          )}
+          <div className="flex items-center justify-end gap-2">
+            {busy && <MiniLoader label="Đang lưu" />}
+            <button type="button" className={BTN} disabled={busy} onClick={close}>Đóng</button>
+            {!locked && <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={save}>Lưu báo giá</button>}
+          </div>
+        </div>
+      ) : loadError ? (
+        <div className={CARD}>
+          <p role="alert" className="text-sm font-bold text-red-700">{loadError}</p>
+          <button type="button" className={`${BTN} mt-3`} onClick={reload}>Tải lại</button>
+        </div>
+      ) : !quotes ? (
+        <div className={CARD}><MiniLoader label="Đang tải" /></div>
+      ) : (
+        <div className={`${CARD} space-y-2`}>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-bold">Báo giá của dự án</p>
+            {!methodMissing && <button type="button" className={BTN_PRIMARY} onClick={() => open(emptyQuote(sector))}><Plus className="w-3.5 h-3.5" /> Lập báo giá</button>}
+          </div>
+          {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính "Đơn giá". Các cách tính khác sẽ làm sau; vào "Sửa lĩnh vực" để chọn thêm.</p>}
+          {quotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
+          {quotes.map(q => (
+            <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">
+              <div>
+                <p className="text-sm font-bold">{q.code}</p>
+                <p className="text-xs text-slate-500">{q.date}{q.creatorName ? ` · ${q.creatorName}` : ''}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                {q.config?.vatIncluded && <span className="text-xs text-slate-500">Đã gồm VAT</span>}
+                <span className="text-sm font-black">{money(q.totalAmount || 0)}</span>
+                <button type="button" className={BTN} onClick={() => open(draftFromQuote(q))}>Mở</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
