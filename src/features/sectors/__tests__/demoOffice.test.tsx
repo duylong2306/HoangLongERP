@@ -161,3 +161,29 @@ describe('bảng dự án của lĩnh vực', () => {
     expect((screen.getByRole('button', { name: 'Xóa cột 2' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
+
+describe('nhân viên chỉ được xem', () => {
+  it('chỉ thấy lĩnh vực được cấp, mở được bảng, không tạo/sửa được', async () => {
+    const { store } = fakeStore();
+    await saveDraft(store, { ...valid(), key: 'lv_a' });
+    await saveDraft(store, { ...valid(), key: 'lv_b', name: 'Cảnh quan', abbr: 'CQ' });
+    render(<DemoOffice store={store} canManage={false} canView={k => k === 'lv_b'} renderBoard={s => <div data-testid="board">{s.key}</div>} />);
+
+    expect(await screen.findByText('Cảnh quan')).toBeTruthy();
+    expect(screen.queryByText('Rèm cửa')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Tạo lĩnh vực|^Sửa$/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở bảng dự án' }));
+    expect(screen.getByTestId('board').textContent).toBe('lv_b');
+    expect(screen.queryByRole('button', { name: 'Sửa lĩnh vực' })).toBeNull();
+  });
+
+  it('yêu cầu mở lĩnh vực không được cấp thì không hiện bảng; yêu cầu tạo bị bỏ qua', async () => {
+    const { store } = fakeStore();
+    await saveDraft(store, { ...valid(), key: 'lv_a' });
+    const view = render(<DemoOffice store={store} canManage={false} canView={() => false} request={{ kind: 'open', key: 'lv_a' }} renderBoard={() => <div data-testid="board" />} />);
+    expect(await screen.findByText('Bạn chưa được cấp quyền xem lĩnh vực nào.')).toBeTruthy();
+    view.rerender(<DemoOffice store={store} canManage={false} canView={() => false} request={{ kind: 'create' }} />);
+    expect(screen.queryByTestId('board')).toBeNull();
+    expect(screen.queryByLabelText('Tên lĩnh vực')).toBeNull();
+  });
+});

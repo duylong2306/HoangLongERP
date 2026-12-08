@@ -1,9 +1,10 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId } from './lib/kanbanLogic';
-import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB } from './features/sectors/registry';
+import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
+import { canViewSector, hasAnySectorPermission, visibleSectors } from './features/sectors/access';
 import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
@@ -970,8 +971,11 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     return sessionStorage.getItem('hl_erp_active_tab') || 'dashboard';
   });
   const [tabHistory, setTabHistory] = useState<string[]>([]);
-  // Phòng Dự Án Demo: CHỈ quản trị của công ty đang được mở (features/sectors/rollout.ts)
-  const canUseDemo = !!currentUser && isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
+  // Phòng Dự Án Demo, chỉ ở công ty đang được mở (features/sectors/rollout.ts):
+  // quản trị tạo/sửa lĩnh vực; người khác mở lĩnh vực mà nhóm của mình được tick (features/sectors/access.ts)
+  const canManageDemo = !!currentUser && isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
+  const demoAllowedTabs = !!currentUser && isDemoEnabled() ? getAllowedTabsFromRoleGroups(currentUser) : [];
+  const canSeeSector = (key: string) => isDemoEnabled() && canViewSector(key, demoAllowedTabs, canManageDemo);
   // Lĩnh vực tự tạo hiện làm menu con; demoRequest = việc vừa được yêu cầu (tạo mới / mở bảng một lĩnh vực)
   // Tải cho mọi người dùng của công ty đã mở tính năng: các màn khác cần tên lĩnh vực của dự án
   const [demoSectors, setDemoSectors] = useDemoSectors(!!currentUser && isDemoEnabled());
@@ -3439,8 +3443,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   const isAccessible = (tab: string): boolean => {
     if (!currentUser) return false;
-    // Phòng Dự Án Demo không cấp theo nhóm quyền thường (xem canUseDemo)
-    if (tab === CUSTOM_PROJECT_TAB) return canUseDemo;
+    // Phòng Dự Án Demo có quy tắc quyền riêng (xem canManageDemo ở trên)
+    if (tab === CUSTOM_PROJECT_TAB) return canManageDemo || hasAnySectorPermission(demoAllowedTabs);
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
@@ -3663,13 +3667,14 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       ]);
     }
     // Phòng Dự Án Demo: không dùng add() vì chưa có lĩnh vực nào thì menu con để trống nhưng nhóm (và nút "+") vẫn phải hiện
-    if (canUseDemo) {
+    const menuSectors = visibleSectors(demoSectors, demoAllowedTabs, canManageDemo);
+    if (canManageDemo || menuSectors.length > 0) {
       const openDemo = (request: DemoRequest) => { setActiveTab(CUSTOM_PROJECT_TAB); setDemoRequest(request); };
       out.push({
         id: 'projects-demo', label: 'Phòng Dự Án Demo', icon: <FlaskConical className="lx-i" />,
         active: activeTab === CUSTOM_PROJECT_TAB,
-        children: demoSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'open', key: s.key }))),
-        action: { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) },
+        children: menuSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'open', key: s.key }))),
+        action: canManageDemo ? { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) } : undefined,
       });
     }
     if (isAccessible('hr-office')) {
@@ -3731,11 +3736,13 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   // ─── "Mở công trình" từ Tin nhắn: mở thẳng chi tiết dự án, TÔN TRỌNG phân quyền (phải được vào phân hệ dự án tương ứng) ───
   const [pendingProjectId, setPendingProjectId] = useState<string | null>(null);
   const projectTabOf = (pr: Project) => projectTabOfType(pr.type);
-  const canOpenProject = (id: string) => { const pr = projects.find(x => x.id === id); return !!pr && isAccessible(projectTabOf(pr)); };
+  // Lĩnh vực tự tạo còn phải được cấp đúng lĩnh vực đó
+  const canSeeProject = (pr: Project) => isAccessible(projectTabOf(pr)) && (!isCustomSector(pr.type) || canSeeSector(pr.type));
+  const canOpenProject = (id: string) => { const pr = projects.find(x => x.id === id); return !!pr && canSeeProject(pr); };
   const openProjectFromChat = (id: string) => {
     const pr = projects.find(x => x.id === id);
     if (!pr) { addToast({ title: '🔍 Không tìm thấy dự án', message: 'Dự án có thể đã bị xóa.', type: 'warning' }); return; }
-    if (!isAccessible(projectTabOf(pr))) { addToast({ title: '⛔ Không có quyền', message: 'Tài khoản của bạn không được xem dự án này.', type: 'warning' }); return; }
+    if (!canSeeProject(pr)) { addToast({ title: '⛔ Không có quyền', message: 'Tài khoản của bạn không được xem dự án này.', type: 'warning' }); return; }
     setPendingProjectId(id); setActiveTab(projectTabOf(pr));
     if (projectTabOf(pr) === CUSTOM_PROJECT_TAB) setDemoRequest({ kind: 'open', key: pr.type });
   };
@@ -3987,7 +3994,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {/* Phòng Dự Án Demo — tải mã khi cần; quyền đã chặn bởi isAccessible ở trên */}
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
-              <DemoOffice request={demoRequest} onRequestHandled={() => setDemoRequest(null)}
+              <DemoOffice canManage={canManageDemo} canView={canSeeSector} request={demoRequest} onRequestHandled={() => setDemoRequest(null)}
                 onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} initialBoardKey={openSectorKey}
                 isColumnInUse={(key, columnId) => projects.some(p => p.type === key && ((p as any).kanbanColumnId === columnId || tasks.some(t => t.projectId === p.id && t.columnId === columnId)))}
                 renderBoard={sector => (

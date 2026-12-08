@@ -17,6 +17,8 @@ import { loadProjectPermissions, syncProjectPermissionsFromDb, saveProjectPermis
 import { loadTaskPermissionMatrix, syncTaskPermissionsFromCloud, saveTaskPermissionMatrix, DEFAULT_TASK_PERMISSIONS, TaskPermissionMatrix } from '../hrTaskPermissions';
 import { dbService } from '../../../lib/dbService';
 import SearchableMultiSelect from '../../SearchableMultiSelect';
+import { getCustomSectors } from '../../../features/sectors/customSectors';
+import { sectorPermissionCode } from '../../../features/sectors/access';
 
 // Id các nhóm Admin luôn full quyền, không cho sửa checkbox. 'role_admin' là id quy ước cũ;
 // 'role_superadmin' là id THẬT của nhóm "Siêu Admin (Super Admin)" trong dữ liệu đang chạy — trước đây
@@ -831,6 +833,20 @@ export default function RolesTab(props: RolesTabProps) {
           }
         ];
 
+        // Lĩnh vực công ty tự tạo (nếu có): mỗi lĩnh vực một dòng, đặt ngay sau Phòng Dự Án, không có menu cha
+        const customSectors = getCustomSectors();
+        if (customSectors.length > 0) {
+          groupedModules.splice(groupedModules.findIndex(g => g.department === 'PHÒNG DỰ ÁN') + 1, 0, {
+            department: 'PHÒNG DỰ ÁN DEMO',
+            color: 'border-[#bcd0ff] text-[#0d47c9] bg-[#e8efff]',
+            modules: customSectors.map(s => ({
+              code: sectorPermissionCode(s.key),
+              name: `Phòng Dự Án Demo: ${s.name}`,
+              desc: 'Tick "Xem" để nhóm này mở bảng dự án của lĩnh vực. Thao tác trên thẻ theo Quyền Dự Án.',
+            })),
+          });
+        }
+
         const modulesList = groupedModules.flatMap(g => g.modules);
 
         return (
@@ -999,10 +1015,12 @@ export default function RolesTab(props: RolesTabProps) {
                           };
 
                           const isSub = m.name.trim().startsWith('↳');
+                          // Dòng lĩnh vực tự tạo đứng riêng: không thụt vào, nhưng cũng không phải "menu cha"
+                          const isParentRow = !isSub && !m.name.startsWith('Phòng Dự Án Demo:');
                           return (
                             <tr key={m.code} className="hover:bg-slate-900/40 transition-colors">
                               <td className={`p-3 ${isSub ? 'pl-10' : ''}`}>
-                                <div className={`font-bold ${isSub ? 'text-slate-300 font-medium' : 'text-white'} text-[12px]`}>{m.name}<HelpTip text={moduleHelp(m.desc, !isSub)} label={m.name.replace('↳','').trim()} /></div>
+                                <div className={`font-bold ${isSub ? 'text-slate-300 font-medium' : 'text-white'} text-[12px]`}>{m.name}<HelpTip text={moduleHelp(m.desc, isParentRow)} label={m.name.replace('↳','').trim()} /></div>
                                 <div className="text-[10px] text-slate-450 mt-0.5 leading-tight">{m.desc}</div>
                               </td>
                               <td className="p-3 text-center">

@@ -46,8 +46,9 @@ describe('App — nhớ menu & bố cục Tin nhắn trên điện thoại', () 
   it('Mở công trình từ Tin nhắn: App kiểm quyền phân hệ trước khi mở; bảng dự án mở sẵn chi tiết dự án được yêu cầu', () => {
     const app2 = fs.readFileSync('src/App.tsx', 'utf8');
     const kanban = fs.readFileSync('src/components/ProjectKanbanBoard.tsx', 'utf8');
-    expect(app2).toMatch(/canOpenProject = \(id: string\) => \{ const pr = projects\.find\(x => x\.id === id\); return !!pr && isAccessible\(projectTabOf\(pr\)\); \}/);
-    expect(app2).toMatch(/if \(!isAccessible\(projectTabOf\(pr\)\)\) \{ addToast\(\{ title: '⛔ Không có quyền'/);
+    expect(app2).toMatch(/canSeeProject = \(pr: Project\) => isAccessible\(projectTabOf\(pr\)\) && /);   // quyền phân hệ, lĩnh vực tự tạo xét thêm đúng lĩnh vực
+    expect(app2).toMatch(/canOpenProject = \(id: string\) => \{ const pr = projects\.find\(x => x\.id === id\); return !!pr && canSeeProject\(pr\); \}/);
+    expect(app2).toMatch(/if \(!canSeeProject\(pr\)\) \{ addToast\(\{ title: '⛔ Không có quyền'/);
     expect((app2.match(/initialProjectId=\{pendingProjectId \?\? undefined\}/g) || []).length).toBe(4);   // Xây dựng, Nội thất, Cơ khí và bảng của lĩnh vực tự tạo
     expect(kanban).toMatch(/setSelectedProjectId\(initialProjectId\)/);
   });

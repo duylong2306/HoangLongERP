@@ -132,5 +132,7 @@ src/features/sectors/
   Chưa có: xóa/ẩn lĩnh vực, sửa quy trình tự động từng cột, tỷ lệ sao chép từ lĩnh vực cũ.
 - **C4b** (08/12/2026): bảng dự án cho lĩnh vực tự tạo, dùng lại `ProjectKanbanBoard`. **Chủ dự án chốt:**
   dự án lĩnh vực mới **hiện chung** với 3 lĩnh vực cũ (không làm bộ lọc cách ly ở mục 2).
-  Chưa có: báo giá/hợp đồng cho lĩnh vực mới; nhân viên không phải quản trị chưa mở được bảng;
+  **Quyền xem** (cùng ngày): cấp theo nhóm ở Phân Quyền Và Vai Trò, mã `projects_<mã lĩnh vực>`, tick riêng
+  từng lĩnh vực; quản trị tạo/sửa. Chặn ở giao diện như các phân hệ khác.
+  Chưa có: báo giá/hợp đồng cho lĩnh vực mới;
   Tổng quan và ô chọn lĩnh vực ở Quản lý dự án chưa liệt kê riêng lĩnh vực mới; xóa/ẩn lĩnh vực.
