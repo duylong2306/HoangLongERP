@@ -5,11 +5,11 @@ import { createPortal } from 'react-dom';
 import { postProjectNotice } from '../lib/projectNotice';
 import { exportProjectLogExcel } from '../lib/projectEventsExport';
 import ProjectActivityModal from './ProjectActivityModal';
-import { Project, ProjectStatus, Customer, Employee, Task, TaskUpdatePayload, TaskPriority, TaskStatus, ProjectDoc, Receipt, Payment, Quote, SubcontractorAdvanceProposal, ArchivedQuote, SubTaskMission, SubTaskMissionTemplate, Supplier, ChatMessage } from '../types';
+import { Project, ProjectStatus, Customer, Employee, Task, TaskUpdatePayload, TaskPriority, TaskStatus, ProjectDoc, Receipt, Payment, Quote, SubcontractorAdvanceProposal, ArchivedQuote, SubTaskMission, SubTaskMissionTemplate, Supplier, ChatMessage, ProjectType } from '../types';
 import ProjectProgressCard from './kanban/ProjectProgressCard';
 import { getProjectDaysLeft, compareByDaysLeft } from '../lib/projectDeadline';
 import { computeProjectProgress } from '../lib/projectProgress';
-import { quoteTabOfType, builtinSectorKey } from '../features/sectors/registry';
+import { quoteTabOfType, builtinSectorKey, isCustomSector } from '../features/sectors/registry';
 import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS } from '../lib/kanbanLogic';
 import { useNotification } from '../context';
 import {
@@ -65,7 +65,7 @@ const STATUS_SET_DEFAULT: ProjectStatus = 'processing';
 
 // PROPS (Interface) - Định nghĩa các props component nhận từ parent (App.tsx / SectorKanbanWrapper)
 // =================================================================================================
-// sector: 'construction' | 'furniture' | 'mechanical' → Phân hệ (Xây dựng/Nội thất/Cơ khí)
+// sector: 'construction' | 'furniture' | 'mechanical' → Phân hệ (Xây dựng/Nội thất/Cơ khí); `lv_...` → lĩnh vực tự tạo (kèm sectorName)
 // projects, customers, employees, tasks → Mảng dữ liệu chính từ App.tsx
 // receipts, payments → Dữ liệu tài chính
 // onAddProject, onUpdateProject, onDeleteProject → Callbacks thao tác Project
@@ -76,7 +76,9 @@ const STATUS_SET_DEFAULT: ProjectStatus = 'processing';
 // quotes → Danh sách báo giá
 // onRedirectToQuote, onRedirectToSubcontractor → Callbacks điều hướng
 interface ProjectKanbanBoardProps {
-  sector: 'construction' | 'furniture' | 'mechanical';
+  sector: string;
+  /** Tên hiển thị của lĩnh vực tự tạo */
+  sectorName?: string;
   projects: Project[];
   customers: Customer[];
   employees: Employee[];
@@ -102,6 +104,7 @@ interface ProjectKanbanBoardProps {
 
 export default function ProjectKanbanBoard({
   sector,
+  sectorName,
   projects,
   customers,
   employees,
@@ -1031,9 +1034,7 @@ export default function ProjectKanbanBoard({
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
   const [newProjName, setNewProjName] = useState('');
   const [newProjCustomer, setNewProjCustomer] = useState('');
-  const [newProjType, setNewProjType] = useState<'construction' | 'furniture' | 'mechanical' | 'general'>(
-    sector === 'furniture' ? 'furniture' : sector === 'mechanical' ? 'mechanical' : 'construction'
-  );
+  const [newProjType, setNewProjType] = useState<ProjectType>(sector as ProjectType);
   const [newProjValue, setNewProjValue] = useState(0); // Ẩn và mặc định là 0
   const [newProjPm, setNewProjPm] = useState('emp_3');
   const [columnAssignableId, setColumnAssignableId] = useState<string>('');
@@ -1087,9 +1088,7 @@ export default function ProjectKanbanBoard({
     const defaultCustId = customers[0]?.id || '';
     setNewProjCustomer(defaultCustId);
     setPrevCustId(defaultCustId);
-    setNewProjType(
-      sector === 'furniture' ? 'furniture' : sector === 'mechanical' ? 'mechanical' : 'construction'
-    );
+    setNewProjType(sector as ProjectType);
     setNewProjValue(0); // Ẩn và mặc định 0
 
     const targetColId = colId || columns[0]?.id || 'col_design';
@@ -2165,7 +2164,7 @@ export default function ProjectKanbanBoard({
       // KHÔNG liên kết với Trưởng Dự Án (pmId) của Chi tiết Dự Án.
       assignerId: subTaskAssignerId || currentUser?.id || 'emp_1',
       assigneeId: subTaskAssigneeId,
-      department: sector === 'construction' ? 'Kỹ Thuật Xây Dựng' : sector === 'furniture' ? 'Phòng Dự Án - Nội Thất' : 'Tổ Xưởng Cơ Khí',
+      department: isCustomSector(sector) ? (sectorName || 'Phòng Dự Án') : sector === 'construction' ? 'Kỹ Thuật Xây Dựng' : sector === 'furniture' ? 'Phòng Dự Án - Nội Thất' : 'Tổ Xưởng Cơ Khí',
       deadline: subTaskDeadline,
       priority: 'medium', // Default priority since field was removed
       status: 'todo',
@@ -2299,6 +2298,7 @@ export default function ProjectKanbanBoard({
   // getAISuggestions() → Trả về gợi ý text mô phỏng AI cho dự án (hard-coded suggestions)
   // ===========================================================================
   const getAISuggestions = (pName: string) => {
+    if (isCustomSector(sector)) return [];   // chưa có gợi ý riêng, không mượn gợi ý của lĩnh vực khác
     if (sector === 'construction') {
       return [
         'Khảo sát địa chất thô móng biệt thự và kiểm định độ lún ép cọc ly tâm.',
@@ -2852,11 +2852,16 @@ export default function ProjectKanbanBoard({
                     onChange={(e) => setNewProjType(e.target.value as any)}
                     className="w-full bg-white border border-slate-300 rounded-xl p-2 text-slate-900 outline-none cursor-pointer focus:border-[#0d47c9] focus:ring-2 focus:ring-[#0d47c9]/15 transition-colors text-[13px]"
                   >
+                    {/* Bảng của lĩnh vực tự tạo chỉ tạo dự án cho chính nó */}
+                    {isCustomSector(sector) ? (
+                      <option value={sector}>{sectorName || 'Lĩnh vực mới'}</option>
+                    ) : (<>
                     <option value="">-- Chọn lĩnh vực --</option>
                     <option value="construction">Xây dựng (Construction)</option>
                     <option value="furniture">Nội thất (Furniture)</option>
                     <option value="mechanical">Cơ khí (Mechanical)</option>
                     <option value="general">Tổng hợp (General)</option>
+                    </>)}
                   </select>
                 </div>
 
@@ -3391,7 +3396,7 @@ export default function ProjectKanbanBoard({
                       {selectedProject.code}
                     </span>
                     <span className="font-bold text-[9.5px] uppercase tracking-wider text-slate-400">
-                       {sector === 'construction' ? 'PHÂN HỆ XÂY DỰNG' : sector === 'furniture' ? 'PHÂN HỆ NỘI THẤT' : 'PHÂN HỆ CƠ KHÍ'}
+                       {isCustomSector(sector) ? `PHÂN HỆ ${(sectorName || 'LĨNH VỰC MỚI').toLocaleUpperCase('vi')}` : sector === 'construction' ? 'PHÂN HỆ XÂY DỰNG' : sector === 'furniture' ? 'PHÂN HỆ NỘI THẤT' : 'PHÂN HỆ CƠ KHÍ'}
                     </span>
                   </div>
                   <h4 className="lx-dh-title font-black text-white text-base mt-0.5 break-words">{selectedProject.name}</h4>
@@ -6666,6 +6671,11 @@ export default function ProjectKanbanBoard({
             onOpenConnectedTool={(tool) => {
               const task = tasks.find(t => t.id === overlayTaskId);
               if (task && task.projectId) {
+                // Lĩnh vực tự tạo chưa có báo giá / hợp đồng → báo rõ, không mở nhầm công cụ của lĩnh vực cũ
+                if (['quotation', 'contract', 'acceptance', 'liquidation'].includes(tool) && isCustomSector(projects.find(p => p.id === task.projectId)?.type)) {
+                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Báo giá và hợp đồng của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
+                  return;
+                }
                 if (tool === 'quotation' && onRedirectToQuote) {
                   setOverlayTaskId(null); // Close the detail modal
                   onRedirectToQuote(task.projectId);

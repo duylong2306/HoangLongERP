@@ -1,7 +1,7 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId } from './lib/kanbanLogic';
-import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB } from './features/sectors/registry';
+import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
 import type { DemoRequest } from './features/sectors/DemoOffice';
@@ -972,12 +972,15 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   const [tabHistory, setTabHistory] = useState<string[]>([]);
   // Phòng Dự Án Demo: CHỈ quản trị của công ty đang được mở (features/sectors/rollout.ts)
   const canUseDemo = !!currentUser && isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
-  // Lĩnh vực tự tạo hiện làm menu con; demoRequest = việc menu vừa yêu cầu (tạo mới / mở một lĩnh vực)
-  const [demoSectors, setDemoSectors] = useDemoSectors(canUseDemo);
+  // Lĩnh vực tự tạo hiện làm menu con; demoRequest = việc vừa được yêu cầu (tạo mới / mở bảng một lĩnh vực)
+  // Tải cho mọi người dùng của công ty đã mở tính năng: các màn khác cần tên lĩnh vực của dự án
+  const [demoSectors, setDemoSectors] = useDemoSectors(!!currentUser && isDemoEnabled());
   const [demoRequest, setDemoRequest] = useState<DemoRequest | null>(null);
   const [openSectorKey, setOpenSectorKey] = useState<string | null>(null);
   // Wrapper setActiveTab tự động lưu tab hiện tại vào history trước khi chuyển tab
   const setActiveTab = useCallback((tab: string) => {
+    // Lĩnh vực tự tạo chưa có màn hồ sơ báo giá: báo rõ và ở lại màn hiện tại
+    if (tab === CUSTOM_QUOTE_TAB) { addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Báo giá và hợp đồng của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' }); return; }
     setTabHistory(prev => activeTab !== tab ? [...prev, activeTab] : prev);
     setActiveTabState(tab);
   }, [activeTab]);
@@ -3665,7 +3668,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       out.push({
         id: 'projects-demo', label: 'Phòng Dự Án Demo', icon: <FlaskConical className="lx-i" />,
         active: activeTab === CUSTOM_PROJECT_TAB,
-        children: demoSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'edit', key: s.key }))),
+        children: demoSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'open', key: s.key }))),
         action: { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) },
       });
     }
@@ -3734,6 +3737,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     if (!pr) { addToast({ title: '🔍 Không tìm thấy dự án', message: 'Dự án có thể đã bị xóa.', type: 'warning' }); return; }
     if (!isAccessible(projectTabOf(pr))) { addToast({ title: '⛔ Không có quyền', message: 'Tài khoản của bạn không được xem dự án này.', type: 'warning' }); return; }
     setPendingProjectId(id); setActiveTab(projectTabOf(pr));
+    if (projectTabOf(pr) === CUSTOM_PROJECT_TAB) setDemoRequest({ kind: 'open', key: pr.type });
   };
   const navUser = !currentUser ? null : {
     name: currentUser.name, avatar: currentUser.avatar, subtitle: displaySettings.brandName,
@@ -3795,7 +3799,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-construction' && 'Dự Án Xây Dựng'}
               {activeTab === 'projects-furniture' && 'Dự Án Nội Thất'}
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
-              {activeTab === CUSTOM_PROJECT_TAB && 'Phòng Dự Án Demo'}
+              {activeTab === CUSTOM_PROJECT_TAB && (demoSectors.find(s => s.key === openSectorKey)?.name || 'Phòng Dự Án Demo')}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -3984,7 +3988,35 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
               <DemoOffice request={demoRequest} onRequestHandled={() => setDemoRequest(null)}
-                onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} />
+                onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} initialBoardKey={openSectorKey}
+                isColumnInUse={(key, columnId) => projects.some(p => p.type === key && ((p as any).kanbanColumnId === columnId || tasks.some(t => t.projectId === p.id && t.columnId === columnId)))}
+                renderBoard={sector => (
+                  <ProjectKanbanBoard
+                    key={sector.key}
+                    sector={sector.key}
+                    sectorName={sector.name}
+                    initialProjectId={pendingProjectId ?? undefined}
+                    onInitialProjectOpened={() => setPendingProjectId(null)}
+                    projects={projects}
+                    customers={customers}
+                    employees={employees}
+                    tasks={tasks}
+                    receipts={receipts}
+                    payments={payments}
+                    onAddProject={handleAddProject}
+                    onUpdateProject={handleUpdateProject}
+                    onDeleteProject={handleDeleteProject}
+                    onAddTask={handleAddTask}
+                    onUpdateTask={handleUpdateTask}
+                    onDeleteTask={handleDeleteTask}
+                    onDeleteMultipleTasks={handleDeleteMultipleTasks}
+                    onAddCustomer={handleAddCustomer}
+                    currentUser={currentUser}
+                    quotes={quotes}
+                    onRedirectToQuote={handleRedirectToQuote}
+                    onRedirectToSubcontractor={handleRedirectToSubcontractor}
+                  />
+                )} />
             </React.Suspense>
           )}
 

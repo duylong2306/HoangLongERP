@@ -1,6 +1,6 @@
 /**
- * PHÒNG DỰ ÁN DEMO (chỉ quản trị): danh sách lĩnh vực tự tạo + trình khởi tạo.
- * Giai đoạn này CHƯA tạo dự án, nên không có dữ liệu nào lọt sang các màn đang dùng thật.
+ * PHÒNG DỰ ÁN DEMO (chỉ quản trị): danh sách lĩnh vực tự tạo, trình khởi tạo và bảng dự án của từng lĩnh vực.
+ * Dự án tạo ở đây là dự án THẬT của công ty (chung bảng `projects`), hiện cả ở Tổng quan, Công việc, Kế toán.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlaskConical, Plus } from 'lucide-react';
@@ -10,8 +10,8 @@ import { BUILTIN_SECTORS } from './registry';
 import { defaultStore, type SectorStore } from './store';
 import SectorWizard, { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 
-/** Việc menu yêu cầu: bấm "+" (tạo mới) hoặc bấm tên một lĩnh vực (mở lĩnh vực đó) */
-export type DemoRequest = { kind: 'create' } | { kind: 'edit'; key: string };
+/** Việc được yêu cầu: tạo mới (nút "+"), mở bảng dự án (bấm tên lĩnh vực) hoặc sửa lĩnh vực */
+export type DemoRequest = { kind: 'create' } | { kind: 'open'; key: string } | { kind: 'edit'; key: string };
 
 interface Props {
   store?: SectorStore;
@@ -20,9 +20,13 @@ interface Props {
   onRequestHandled?: () => void;
   onSectorsChange?: (sectors: CustomSector[]) => void;   // cập nhật menu sau khi tải / lưu
   onOpenSector?: (key: string | null) => void;           // để menu tô đậm lĩnh vực đang mở
+  initialBoardKey?: string | null;                        // mở lại đúng bảng khi quay về tab này
+  renderBoard?: (sector: CustomSector) => React.ReactNode;
+  isColumnInUse?: (sectorKey: string, columnId: string) => boolean;
 }
 
-export default function DemoOffice({ store = defaultStore, request = null, onRequestHandled, onSectorsChange, onOpenSector }: Props) {
+export default function DemoOffice({ store = defaultStore, request = null, onRequestHandled, onSectorsChange, onOpenSector, initialBoardKey = null, renderBoard, isColumnInUse }: Props) {
+  const [boardKey, setBoardKey] = useState<string | null>(initialBoardKey);
   const [sectors, setSectors] = useState<CustomSector[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [message, setMessage] = useState('');
@@ -47,7 +51,7 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
   const openDraft = (next: SectorDraft) => { dirty.current = false; setSession(n => n + 1); setDraft(next); };
   const create = () => { setMessage(''); openDraft(emptyDraft()); };
 
-  useEffect(() => { onOpenSector?.(draft?.key ?? null); }, [draft]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onOpenSector?.(draft?.key ?? boardKey); }, [draft, boardKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Sửa: phải tải được cột đang lưu; không tải được thì KHÔNG mở (tránh ghi đè bằng cột trống/mặc định) */
   const edit = async (sector: CustomSector) => {
@@ -65,9 +69,32 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
     if (draft && request.kind === 'edit' && draft.key === request.key) return;
     if (draft && dirty.current) { setMessage('Đang mở một lĩnh vực chưa lưu. Bấm "Lưu lĩnh vực" hoặc "Hủy" trước khi chuyển.'); return; }
     if (request.kind === 'create') { create(); return; }
+    if (request.kind === 'open') { setMessage(''); setDraft(null); setBoardKey(request.key); return; }
     const sector = sectors.find(s => s.key === request.key);
     if (sector) edit(sector);
   }, [request, sectors, loadError]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const notice = message && <p role="status" className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">{message}</p>;
+  const board = !draft ? sectors?.find(s => s.key === boardKey) : undefined;
+
+  /* Bảng dự án nằm NGOÀI khung `lolo-ui` để giữ đúng giao diện như bảng của 3 lĩnh vực cũ */
+  if (board) {
+    return (
+      <div className="space-y-3">
+        <div className="lolo-ui space-y-3 text-slate-900">
+          <div className={`${CARD} flex flex-wrap items-center justify-between gap-2`}>
+            <h2 className="text-base font-black break-words">{board.name}</h2>
+            <div className="flex gap-2">
+              <button type="button" className={BTN} onClick={() => { setMessage(''); setBoardKey(null); }}>Danh sách lĩnh vực</button>
+              <button type="button" className={BTN} onClick={() => edit(board)}>Sửa lĩnh vực</button>
+            </div>
+          </div>
+          {notice}
+        </div>
+        {renderBoard?.(board)}
+      </div>
+    );
+  }
 
   return (
     <div className="lolo-ui space-y-3 text-slate-900">
@@ -76,7 +103,7 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
           <FlaskConical className="w-5 h-5 text-[#0d47c9]" />
           <div>
             <h2 className="text-base font-black">Phòng Dự Án Demo</h2>
-            <p className="text-xs text-slate-500">Tạo thử lĩnh vực mới. Không ảnh hưởng Xây dựng, Nội thất, Cơ khí.</p>
+            <p className="text-xs text-slate-500">Tạo thử lĩnh vực mới. Dự án tạo ở đây hiện cả trong Tổng quan, Công việc, Kế toán.</p>
           </div>
         </div>
         {!draft && sectors && (
@@ -86,11 +113,16 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
         )}
       </div>
 
-      {message && <p role="status" className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">{message}</p>}
+      {notice}
 
       {draft ? (
         <SectorWizard key={session} store={store} initial={draft} existing={sectors ?? []} onDirty={() => { dirty.current = true; }}
-          onDone={saved => { setDraft(null); if (saved) { setMessage('Đã lưu lĩnh vực.'); reload(); } }} />
+          isColumnInUse={columnId => !!draft.key && !!isColumnInUse?.(draft.key, columnId)}
+          onDone={savedKey => {
+            setDraft(null);
+            // Lưu xong thì vào luôn bảng dự án của lĩnh vực đó (sau khi tải lại danh sách)
+            if (savedKey) { setBoardKey(savedKey); setMessage('Đã lưu lĩnh vực.'); reload(); }
+          }} />
       ) : loadError ? (
         <div className={CARD}>
           <p role="alert" className="text-sm font-bold text-red-700">{loadError}</p>
@@ -112,7 +144,10 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
                 {CALC_METHODS.filter(m => s.methods.includes(m.key)).map(m => m.name).join(', ')}
                 {s.legacyKey ? ` · sao chép từ ${BUILTIN_SECTORS[s.legacyKey].name}` : ''}
               </p>
-              <button type="button" className={`${BTN} mt-3`} onClick={() => edit(s)}>Sửa</button>
+              <div className="mt-3 flex gap-2">
+                <button type="button" className={BTN_PRIMARY} onClick={() => { setMessage(''); setBoardKey(s.key); }}>Mở bảng dự án</button>
+                <button type="button" className={BTN} onClick={() => edit(s)}>Sửa</button>
+              </div>
             </div>
           ))}
         </div>

@@ -6,6 +6,7 @@
 import * as XLSX from 'xlsx';
 import type { Project, Task, Customer, Employee } from '../types';
 import { EVENT_TYPE_META, loadAllProjectEvents, type ProjectEventRow } from './projectEvents';
+import { customSectorName } from '../features/sectors/customSectors';
 
 const PROJECT_STATUS: Record<string, string> = { new: 'Mới', processing: 'Đang thực hiện', paused: 'Tạm dừng', maintenance: 'Bảo trì', completed: 'Hoàn thành', cancelled: 'Đã hủy' };
 const PROJECT_TYPE: Record<string, string> = { construction: 'Xây dựng', furniture: 'Nội thất', mechanical: 'Cơ khí', general: 'Chung' };
@@ -45,7 +46,7 @@ export function buildProjectLogSheets(c: ProjectLogExportCtx) {
     ['THÔNG TIN DỰ ÁN (lưu trữ)', ''],
     ['Mã dự án', p.code],
     ['Tên dự án', p.name],
-    ['Loại dự án', PROJECT_TYPE[p.type] || p.type],
+    ['Loại dự án', PROJECT_TYPE[p.type] || customSectorName(p.type) || p.type],
     ['Trạng thái', PROJECT_STATUS[p.status] || p.status],
     ['Giai đoạn (cột Kanban)', c.stageName || ''],
     ['Tiến độ (%)', c.progress ?? p.progress ?? 0],

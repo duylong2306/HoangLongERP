@@ -134,3 +134,30 @@ describe('yêu cầu từ menu', () => {
     expect(screen.getByRole('status').textContent).toContain('chưa lưu');
   });
 });
+
+describe('bảng dự án của lĩnh vực', () => {
+  const board = (s: CustomSector) => <div data-testid="board">{s.key}</div>;
+  const seeded = async () => {
+    const fake = fakeStore();
+    await saveDraft(fake.store, { ...valid(), key: 'lv_a' });
+    return fake.store;
+  };
+
+  it('bấm tên lĩnh vực mở bảng; "Sửa lĩnh vực" rồi Hủy thì quay lại bảng', async () => {
+    render(<DemoOffice store={await seeded()} request={{ kind: 'open', key: 'lv_a' }} renderBoard={board} />);
+    expect((await screen.findByTestId('board')).textContent).toBe('lv_a');
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa lĩnh vực' }));
+    expect(await screen.findByLabelText('Tên lĩnh vực')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }));
+    expect(screen.getByTestId('board')).toBeTruthy();
+  });
+
+  it('không cho xóa cột đang có dự án', async () => {
+    const store = await seeded();
+    const [first] = (await store.getColumns('lv_a'))!;
+    render(<DemoOffice store={store} request={{ kind: 'edit', key: 'lv_a' }} isColumnInUse={(key, id) => key === 'lv_a' && id === first.id} />);
+    fireEvent.click(await screen.findByRole('button', { name: /2\. Cột Kanban/ }));
+    expect((screen.getByRole('button', { name: 'Xóa cột 1' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Xóa cột 2' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});

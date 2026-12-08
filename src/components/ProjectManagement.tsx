@@ -6,6 +6,7 @@ import { can, loadProjectPermissions, syncProjectPermissionsFromDb } from './hr/
 import { generateProjectId } from '../lib/projectId';
 import { computeProjectProgress, columnsForProject, progressTone, type ProjectProgress } from '../lib/projectProgress';
 import { useKanbanColumnsBySector } from '../hooks/useKanbanColumnsBySector';
+import { customSectorName } from '../features/sectors/customSectors';
 
 interface ProjectManagementProps {
   projects: Project[];
@@ -827,7 +828,7 @@ export default function ProjectManagement({
               <div className="flex justify-between items-start border-b border-slate-100 pb-3">
                 <div>
                   <span className="teal-card px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded">
-                    Phân loại: {typeLabels[selectedProject.type]}
+                    Phân loại: {typeLabels[selectedProject.type] ?? customSectorName(selectedProject.type)}
                   </span>
                   <h3 className="font-extrabold text-slate-900 text-sm mt-1">{selectedProject.name}</h3>
                   <div className="text-slate-500 mt-1">PM phụ trách: <span className="font-semibold text-slate-700">{pmName}</span></div>

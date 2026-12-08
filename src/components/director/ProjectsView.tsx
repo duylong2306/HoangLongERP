@@ -12,6 +12,7 @@ import ProjectCostDetail from './ProjectCostDetail';
 import { dbService } from '../../lib/dbService';
 import { computeProjectProgress, columnsForProject, stageIdOf, buildPipeline, progressTone } from '../../lib/projectProgress';
 import { projectTabOfType } from '../../features/sectors/registry';
+import { customSectorName, getCustomSectors } from '../../features/sectors/customSectors';
 import { useKanbanColumnsBySector } from '../../hooks/useKanbanColumnsBySector';
 import { useStageEntries } from '../../hooks/useStageEntries';
 import { isNoDeadlineProject } from '../../lib/projectDeadline';
@@ -24,6 +25,8 @@ interface Props {
 }
 
 const TYPE_LABEL: Record<string, string> = { construction: 'Xây dựng', furniture: 'Nội thất', mechanical: 'Cơ khí', general: 'Khác' };
+// Tên loại dự án, gồm cả lĩnh vực công ty tự tạo
+const typeLabel = (t: string) => TYPE_LABEL[t] ?? customSectorName(t) ?? 'Khác';
 const STATUS_LABEL: Record<string, string> = { new: 'Mới', processing: 'Đang thi công', paused: 'Tạm dừng', maintenance: 'Bảo hành', completed: 'Hoàn thành', cancelled: 'Đã hủy',
   col_bid: 'Đấu thầu' /* trạng thái của dự án đang ở cột Đấu thầu; trước đây không có nhãn nên hiện nguyên mã col_bid */ };
 const STATUS_TONE: Record<string, Tone> = { new: 'sky', processing: 'emerald', paused: 'amber', maintenance: 'indigo', completed: 'slate', cancelled: 'rose' };
@@ -111,7 +114,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
   const lateProjects = [...fin.values()].filter(r => r.flags.includes('late')).length;
   const budgetRisk = projects.filter(p => p.status !== 'cancelled' && costRisk(p.id, false)).length;
   const avgProgress = active.length ? Math.round(active.reduce((s, p) => s + progOf(p.id), 0) / active.length) : 0;
-  const byType = (['construction', 'furniture', 'mechanical', 'general'] as const).map(t => {
+  const byType = (['construction', 'furniture', 'mechanical', 'general', ...getCustomSectors().map(s => s.key)] as string[]).map(t => {
     const list = projects.filter(p => (p.type || 'general') === t && p.status !== 'cancelled');
     return { t, count: list.length, running: list.filter(p => p.status === 'processing' || p.status === 'new').length, value: list.reduce((s, p) => s + (p.contractValue || 0), 0) };
   });
@@ -178,7 +181,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
 
   const exportCsv = () => {
     const head = ['Mã', 'Công trình', 'Loại', 'Trạng thái', 'Trưởng dự án', 'Khách hàng', 'Tiến độ (%)', 'Kết thúc dự kiến', 'Giá trị hợp đồng', 'Đã thu', 'Tổng chi phí', 'Việc đang mở', 'Việc quá hạn'];
-    const body = filteredProjects.map(p => { const f = fin.get(p.id); const ts = taskStats.get(p.id); return [p.code, p.name, TYPE_LABEL[p.type || 'general'], STATUS_LABEL[p.status] || p.status, empName(p.pmId), custName(p.customerId), progOf(p.id), toDay(p.endDate), f?.contractValue || 0, f?.collected || 0, costs.get(p.id)?.total || 0, ts?.open || 0, ts?.overdue || 0]; });
+    const body = filteredProjects.map(p => { const f = fin.get(p.id); const ts = taskStats.get(p.id); return [p.code, p.name, typeLabel(p.type || 'general'), STATUS_LABEL[p.status] || p.status, empName(p.pmId), custName(p.customerId), progOf(p.id), toDay(p.endDate), f?.contractValue || 0, f?.collected || 0, costs.get(p.id)?.total || 0, ts?.open || 0, ts?.overdue || 0]; });
     const csv = [head, ...body].map(l => l.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = `cong-trinh-${today}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
@@ -204,7 +207,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
           {byType.map(x => (
             <button key={x.t} type="button" onClick={() => { resetProjects(); setType(x.t); }} aria-pressed={type === x.t}
               className={`text-left border rounded-xl px-3 py-2 cursor-pointer transition-colors ${type === x.t ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200 hover:bg-amber-50/40'}`}>
-              <span className="block text-[11px] font-black text-slate-700">{TYPE_LABEL[x.t]}</span>
+              <span className="block text-[11px] font-black text-slate-700">{typeLabel(x.t)}</span>
               <span className="block text-[11px] text-slate-500">{x.count} công trình · {x.running} đang chạy</span>
               <span className="block text-[11px] font-mono font-bold text-indigo-600">{fmtFull(x.value)}</span>
             </button>
@@ -218,7 +221,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
           <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Lĩnh vực">
             {funnelTypes.map(x => (
               <button key={x.t} type="button" role="tab" aria-selected={funnelType === x.t} onClick={() => setFunnelPick(x.t)} data-testid="funnel-tab"
-                className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${funnelType === x.t ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{TYPE_LABEL[x.t]} ({x.count})</button>))}
+                className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${funnelType === x.t ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{typeLabel(x.t)} ({x.count})</button>))}
           </div>
           {/* Cảnh báo giai đoạn: bấm để lọc danh sách công trình bên dưới */}
           <div className="flex flex-wrap gap-1.5 mb-3" data-testid="stage-alerts">
@@ -253,7 +256,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
         right={<button type="button" onClick={exportCsv} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-[10.5px] font-bold text-slate-700 cursor-pointer"><FileDown className="w-3.5 h-3.5" />Xuất Excel (CSV)</button>}>
         <FilterBar onReset={resetProjects} active={projectFilterActive}>
           <SearchBox value={q} onChange={setQ} placeholder="Tên, mã, trưởng dự án, khách hàng, địa chỉ…" />
-          <SelectBox label="Loại" value={type} onChange={v => { setType(v); setStage('all'); }} options={[{ value: 'all', label: 'Tất cả' }, ...Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))]} />
+          <SelectBox label="Loại" value={type} onChange={v => { setType(v); setStage('all'); }} options={[{ value: 'all', label: 'Tất cả' }, ...Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label })), ...getCustomSectors().map(s => ({ value: s.key, label: s.name }))]} />
           <SelectBox label="Trạng thái" value={status} onChange={setStatus} options={[{ value: 'all', label: 'Tất cả' }, { value: 'active', label: 'Đang chạy (đang thi công + mới)' }, ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }))]} />
           {stageOptions.length > 0 && <SelectBox label="Giai đoạn" value={stage} onChange={setStage} options={stageOptions} />}
           <SelectBox label="Trưởng dự án" value={pm} onChange={setPm} options={pmOptions} />
@@ -270,7 +273,7 @@ export default function ProjectsView({ projects, tasks, receipts, payments, empl
                   const f = fin.get(p.id) as ProjectFinanceRow | undefined; const ts = taskStats.get(p.id);
                   return (
                     <tr key={p.id} onClick={() => onNavigateTab(projectTab(p))} className="border-b border-slate-100 hover:bg-amber-50/40 cursor-pointer transition-colors">
-                      <td className="px-3 py-2.5"><div className="font-bold text-slate-800">{p.name}</div><div className="text-[10px] text-slate-400 font-mono">{p.code} · {TYPE_LABEL[p.type || 'general']} · {custName(p.customerId)}</div></td>
+                      <td className="px-3 py-2.5"><div className="font-bold text-slate-800">{p.name}</div><div className="text-[10px] text-slate-400 font-mono">{p.code} · {typeLabel(p.type || 'general')} · {custName(p.customerId)}</div></td>
                       <td className="px-3 py-2.5 text-slate-700">{empName(p.pmId)}</td>
                       <td className="px-3 py-2.5"><div className="flex items-center gap-2"><Bar pct={progOf(p.id)} tone={TONE_OF_LEVEL[progressTone(progOf(p.id))]} /><b className="text-[10.5px] w-9 text-right">{progOf(p.id)}%</b></div>{prog.get(p.id)?.stage && <div className="text-[10px] text-slate-500 truncate" data-testid="row-stage">{prog.get(p.id)!.source === 'completed' ? 'Hoàn thành' : prog.get(p.id)!.stage.name}{prog.get(p.id)!.source === 'manual' ? ' · PM nhập tay' : ''}</div>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{dmy(toDay(p.endDate))}{f?.flags.includes('late') && <span className="block"><Badge tone="rose">Trễ tiến độ</Badge></span>}</td>

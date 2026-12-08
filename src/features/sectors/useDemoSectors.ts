@@ -1,6 +1,10 @@
-/** Danh sách lĩnh vực tự tạo để hiện trên menu. Chỉ tải khi người dùng được vào Phòng Dự Án Demo. */
+/**
+ * Danh sách lĩnh vực tự tạo của công ty đang mở tính năng. Tải cho MỌI người dùng của công ty đó vì các màn khác
+ * cần tên lĩnh vực; riêng menu Phòng Dự Án Demo chỉ quản trị thấy.
+ */
 import { useEffect, useState } from 'react';
 import { defaultStore, type SectorStore } from './store';
+import { setCustomSectors } from './customSectors';
 import type { CustomSector } from './model';
 
 export function useDemoSectors(enabled: boolean, store: SectorStore = defaultStore) {
@@ -12,5 +16,6 @@ export function useDemoSectors(enabled: boolean, store: SectorStore = defaultSto
     store.list().then(list => { if (alive) setSectors(list); }).catch(() => {});
     return () => { alive = false; };
   }, [enabled, store]);
+  useEffect(() => { setCustomSectors(sectors); }, [sectors]);
   return [sectors, setSectors] as const;
 }

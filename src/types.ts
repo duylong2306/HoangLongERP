@@ -96,7 +96,8 @@ export interface Customer {
   balanceBasis?: 'opening' | 'contract'; // Căn cứ tính Còn phải thu ở mức Chủ đầu tư: 'opening' = Công Nợ Đầu Kỳ, 'contract' = Giá Trị HĐ
 }
 
-export type ProjectType = 'construction' | 'furniture' | 'mechanical' | 'general';
+// `lv_...` = lĩnh vực công ty tự tạo (src/features/sectors)
+export type ProjectType = 'construction' | 'furniture' | 'mechanical' | 'general' | `lv_${string}`;
 export type ProjectStatus = 'new' | 'processing' | 'paused' | 'maintenance' | 'completed' | 'cancelled';
 
 export interface ProjectDocCustomField {

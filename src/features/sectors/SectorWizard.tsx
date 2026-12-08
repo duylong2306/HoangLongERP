@@ -25,11 +25,12 @@ interface Props {
   store: SectorStore;
   initial: SectorDraft;
   existing: CustomSector[];
-  onDone: (saved: boolean) => void;
+  onDone: (savedKey?: string) => void;   // không có mã = đã hủy
+  isColumnInUse?: (columnId: string) => boolean;
   onDirty?: () => void;   // người dùng vừa sửa gì đó
 }
 
-export default function SectorWizard({ store, initial, existing, onDone, onDirty }: Props) {
+export default function SectorWizard({ store, initial, existing, onDone, onDirty, isColumnInUse }: Props) {
   const [draft, setDraft] = useState<SectorDraft>(initial);
   const [step, setStep] = useState(0);
   const [copyFrom, setCopyFrom] = useState('');
@@ -69,8 +70,8 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
     setBusy(true);
     setErrors([]);
     try {
-      await saveDraft(store, draft);
-      onDone(true);
+      const saved = await saveDraft(store, draft);
+      onDone(saved.key);
     } catch (e: any) {
       setErrors([e?.message || 'Không lưu được lĩnh vực.']);
     } finally { setBusy(false); }
@@ -126,7 +127,9 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
                   onChange={e => patch({ columns: draft.columns.map(o => (o.id === c.id ? { ...o, name: e.target.value } : o)) })} />
                 <button type="button" className={BTN} title="Đưa lên" aria-label={`Đưa cột ${i + 1} lên`} disabled={i === 0} onClick={() => moveColumn(i, -1)}><ArrowUp className="w-3.5 h-3.5" /></button>
                 <button type="button" className={BTN} title="Đưa xuống" aria-label={`Đưa cột ${i + 1} xuống`} disabled={i === draft.columns.length - 1} onClick={() => moveColumn(i, 1)}><ArrowDown className="w-3.5 h-3.5" /></button>
-                <button type="button" className={BTN} title="Xóa cột" aria-label={`Xóa cột ${i + 1}`} disabled={draft.columns.length === 1}
+                {/* Xóa cột đang có dự án sẽ làm thẻ rơi về cột đầu nên chặn */}
+                <button type="button" className={BTN} title={isColumnInUse?.(c.id) ? 'Cột đang có dự án, chuyển dự án sang cột khác trước' : 'Xóa cột'} aria-label={`Xóa cột ${i + 1}`}
+                  disabled={draft.columns.length === 1 || !!isColumnInUse?.(c.id)}
                   onClick={() => patch({ columns: draft.columns.filter(o => o.id !== c.id) })}><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             ))}
@@ -194,7 +197,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <button type="button" className={BTN} disabled={busy} onClick={() => onDone(false)}>Hủy</button>
+        <button type="button" className={BTN} disabled={busy} onClick={() => onDone()}>Hủy</button>
         <div className="flex items-center gap-2">
           {busy && <MiniLoader label="Đang xử lý" />}
           {step > 0 && <button type="button" className={BTN} onClick={() => setStep(step - 1)}>Quay lại</button>}

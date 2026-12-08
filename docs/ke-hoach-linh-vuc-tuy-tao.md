@@ -15,8 +15,7 @@ Bản xem trước (số liệu giả): `docs/preview-bao-gia-da-nganh/`.
 - Menu riêng, **tắt sẵn**, bật theo công ty và theo quyền.
 - Lĩnh vực mới có mã riêng `lv_...`, khai trong bảng mới `sectors` (kèm `company_id`).
 - Dự án demo nằm chung bảng `projects` (`type = lv_...`) để sau này không phải chép dữ liệu.
-- Dự án demo **không được lọt vào** màn và báo cáo cũ: lọc tại một chỗ duy nhất, gồm cả công
-  việc, phiếu thu/chi, tin nhắn, thông báo gắn với dự án demo.
+- ~~Lọc dự án demo khỏi màn cũ~~ → **bỏ (08/12/2026):** hiện chung; demo chỉ mở ở công ty `test`.
 - Demo dùng cơ sở dữ liệu thật của môi trường đang chạy. Thử trên `lolo-dev` hoặc công ty `test`
   trước (xem `docs/moi-truong-thu-rieng.md`).
 
@@ -97,7 +96,7 @@ không bị tính lại.
 ```
 src/features/sectors/
   registry.ts        Kiểu dữ liệu, 3 lĩnh vực cũ khai sẵn, hàm tra cứu (không tự mặc định)
-  visibility.ts      Một chỗ lọc dự án demo khỏi màn cũ
+  customSectors.ts   Tên lĩnh vực tự tạo cho mọi màn
   DemoOffice.tsx     Menu Phòng Dự Án Demo (tải khi cần)
   wizard/            Mỗi bước khởi tạo một file
   engines/           unitPrice.ts, composition.ts, takeoff.ts (dùng lại src/lib/takeoffCalc.ts)
@@ -114,7 +113,7 @@ src/features/sectors/
 
 - ~~Ai được thấy Phòng Dự Án Demo~~ → **đã chốt 08/12/2026: chỉ quản trị.**
 - Câu SQL kiểm kê (bước C1): `scripts/kiem-ke-du-lieu-linh-vuc.sql`, chờ kết quả chạy thật.
-- Dự án demo có tính vào báo cáo không (đề xuất: không, đến khi chuyển chính thức).
+- ~~Dự án demo có tính vào báo cáo không~~ → **đã chốt 08/12/2026: có, hiện chung.**
 - Ẩn Nghiệm thu/Thanh lý: tùy chọn theo công ty, mặc định giữ nguyên.
 - ~~Bật/tắt theo công ty~~ → **đã chốt 08/12/2026:** phát triển ở công ty `test` trước, dùng ổn thì mở cho mọi công ty
   (đổi `DEMO_COMPANIES` trong `src/features/sectors/rollout.ts`).
@@ -131,5 +130,7 @@ src/features/sectors/
 - **C4a** (08/12/2026): menu Phòng Dự Án Demo (chỉ quản trị), tạo/sửa lĩnh vực và cột Kanban.
   Cần chạy `supabase/migrations/20261208_sectors.sql`. Chặn "chỉ quản trị" mới ở giao diện.
   Chưa có: xóa/ẩn lĩnh vực, sửa quy trình tự động từng cột, tỷ lệ sao chép từ lĩnh vực cũ.
-- **C4b**: dự án demo và bảng Kanban, kèm bộ lọc cách ly khỏi Tổng quan, Công việc, Kế toán,
-  thông báo (App truyền `projects` vào gần như mọi màn nên phải lọc và có test trước khi tạo dự án).
+- **C4b** (08/12/2026): bảng dự án cho lĩnh vực tự tạo, dùng lại `ProjectKanbanBoard`. **Chủ dự án chốt:**
+  dự án lĩnh vực mới **hiện chung** với 3 lĩnh vực cũ (không làm bộ lọc cách ly ở mục 2).
+  Chưa có: báo giá/hợp đồng cho lĩnh vực mới; nhân viên không phải quản trị chưa mở được bảng;
+  Tổng quan và ô chọn lĩnh vực ở Quản lý dự án chưa liệt kê riêng lĩnh vực mới; xóa/ẩn lĩnh vực.

@@ -48,7 +48,7 @@ describe('App — nhớ menu & bố cục Tin nhắn trên điện thoại', () 
     const kanban = fs.readFileSync('src/components/ProjectKanbanBoard.tsx', 'utf8');
     expect(app2).toMatch(/canOpenProject = \(id: string\) => \{ const pr = projects\.find\(x => x\.id === id\); return !!pr && isAccessible\(projectTabOf\(pr\)\); \}/);
     expect(app2).toMatch(/if \(!isAccessible\(projectTabOf\(pr\)\)\) \{ addToast\(\{ title: '⛔ Không có quyền'/);
-    expect((app2.match(/initialProjectId=\{pendingProjectId \?\? undefined\}/g) || []).length).toBe(3);   // cả 3 phân hệ: Xây dựng, Nội thất, Cơ khí
+    expect((app2.match(/initialProjectId=\{pendingProjectId \?\? undefined\}/g) || []).length).toBe(4);   // Xây dựng, Nội thất, Cơ khí và bảng của lĩnh vực tự tạo
     expect(kanban).toMatch(/setSelectedProjectId\(initialProjectId\)/);
   });
 });
