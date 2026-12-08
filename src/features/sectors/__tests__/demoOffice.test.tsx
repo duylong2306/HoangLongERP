@@ -1,0 +1,96 @@
+import React from 'react';
+import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import DemoOffice from '../DemoOffice';
+import { copyColumns, emptyDraft, suggestAbbr, validateDraft, type CustomSector } from '../model';
+import { saveDraft, type SectorStore } from '../store';
+import type { KanbanColumn } from '../../../lib/kanbanLogic';
+
+/** Kho giả trong bộ nhớ, thay cho Supabase */
+function fakeStore(over: Partial<SectorStore> = {}) {
+  const sectors: CustomSector[] = [];
+  const columns: Record<string, KanbanColumn[]> = {
+    furniture: [{ id: 'col_design', name: 'HÌNH THÀNH', color: 'a', iconColor: 'b', automation: { type: 'none', stuckDays: 5 } }],
+  };
+  const store: SectorStore = {
+    list: async () => [...sectors],
+    save: async s => { const i = sectors.findIndex(x => x.key === s.key); if (i < 0) sectors.push(s); else sectors[i] = s; },
+    getColumns: async k => columns[k] ?? null,
+    saveColumns: async (k, c) => { columns[k] = c; },
+    ...over,
+  };
+  return { store, sectors, columns };
+}
+
+const valid = () => ({ ...emptyDraft(), name: 'Rèm cửa', abbr: 'RC' });
+
+describe('kiểm tra bản nháp lĩnh vực', () => {
+  it('bản hợp lệ không có lỗi', () => expect(validateDraft(valid(), [])).toEqual([]));
+  it('chặn trùng tên / ký hiệu với lĩnh vực cũ', () => {
+    expect(validateDraft({ ...valid(), name: ' nội thất ', abbr: 'NT' }, [])).toEqual(['Tên lĩnh vực đã có.', 'Ký hiệu đã được dùng.']);
+  });
+  it('sửa chính nó thì không bị coi là trùng', () => {
+    const { columns, ...rest } = valid();
+    expect(validateDraft({ ...valid(), key: 'lv_a' }, [{ ...rest, key: 'lv_a' }])).toEqual([]);
+    expect(validateDraft(valid(), [{ ...rest, key: 'lv_a' }])).toHaveLength(2);
+  });
+  it('chặn cột trống, cột trùng tên, thiếu cách tính, tỷ lệ sai', () => {
+    const d = valid();
+    expect(validateDraft({ ...d, columns: [] }, [])).toContain('Cần ít nhất một cột Kanban.');
+    expect(validateDraft({ ...d, columns: [d.columns[0], { ...d.columns[0], id: 'x' }] }, [])).toContain('Có hai cột Kanban trùng tên.');
+    expect(validateDraft({ ...d, methods: [], rates: { ...d.rates, vat: 120 } }, [])).toHaveLength(2);
+  });
+  it('gợi ý ký hiệu bỏ dấu', () => expect(suggestAbbr('Điện lạnh dân dụng')).toBe('DLDD'));
+});
+
+describe('lưu lĩnh vực', () => {
+  it('mã mới luôn bắt đầu lv_ và cột sao chép giữ nguyên mã + tự động hóa', async () => {
+    const { store, columns } = fakeStore();
+    const saved = await saveDraft(store, { ...valid(), columns: copyColumns(columns.furniture) });
+    expect(saved.key).toMatch(/^lv_/);
+    expect(columns[saved.key]).toEqual(columns.furniture);
+    expect(columns[saved.key]).not.toBe(columns.furniture);
+  });
+  it('cột không vào được CSDL → báo lỗi, lần lưu sau không tạo trùng', async () => {
+    const { store, sectors } = fakeStore({ saveColumns: async () => {} });
+    const draft = valid();
+    await expect(saveDraft(store, draft)).rejects.toThrow('CHƯA lưu được cột');
+    await expect(saveDraft(store, draft)).rejects.toThrow();
+    expect(sectors).toHaveLength(1);
+  });
+});
+
+describe('màn Phòng Dự Án Demo', () => {
+  it('tạo lĩnh vực mới qua 5 bước rồi hiện trong danh sách', async () => {
+    const { store, sectors, columns } = fakeStore();
+    render(<DemoOffice store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
+    fireEvent.change(screen.getByLabelText('Tên lĩnh vực'), { target: { value: 'Rèm cửa' } });
+    expect(screen.getByLabelText('Ký hiệu viết tắt')).toHaveValue('RC');
+    fireEvent.change(screen.getByLabelText('Bắt đầu từ'), { target: { value: 'furniture' } });
+    // Chờ sao chép cột xong (ô chọn mở lại) rồi mới sang bước cuối
+    await waitFor(() => expect(screen.getByLabelText('Bắt đầu từ')).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: '5. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
+    expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Rèm cửa' })).toBeInTheDocument();
+    expect(sectors[0]).toMatchObject({ abbr: 'RC', legacyKey: 'furniture' });
+    expect(columns[sectors[0].key][0].id).toBe('col_design');
+  });
+
+  it('chưa chạy SQL → hiện lỗi, không cho tạo', async () => {
+    const { store } = fakeStore({ list: async () => { throw new Error('đã chạy SQL chưa?'); } });
+    render(<DemoOffice store={store} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('đã chạy SQL chưa?');
+    expect(screen.queryByRole('button', { name: /Tạo lĩnh vực/ })).not.toBeInTheDocument();
+  });
+
+  it('không tải được cột thì không mở màn sửa', async () => {
+    const { columns, ...rest } = valid();
+    const { store } = fakeStore({ list: async () => [{ ...rest, key: 'lv_a' }], getColumns: async () => null });
+    render(<DemoOffice store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Chưa tải được cột');
+    expect(screen.queryByRole('button', { name: 'Tiếp tục' })).not.toBeInTheDocument();
+  });
+});

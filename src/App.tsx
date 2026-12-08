@@ -1,7 +1,8 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId } from './lib/kanbanLogic';
-import { projectTabOfType, quoteTabOfType } from './features/sectors/registry';
+import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB } from './features/sectors/registry';
+import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
 import * as MT from './lib/messageTemplates';
 import { postProjectNotice, type ProjectNoticeParams } from './lib/projectNotice';
@@ -217,6 +218,7 @@ const getEmployeePermissionGroupName = (emp: any): string => {
 // ─── Phòng Tổng Hợp: ánh xạ tab con ↔ tab App ↔ mã phân quyền (RolesTab) ───
 type DirectorSub = 'projects' | 'hr' | 'accounting' | 'warehouse' | 'subcontractor' | 'summary';
 const DIRECTOR_SUBS: DirectorSub[] = ['summary', 'projects', 'hr', 'accounting', 'warehouse', 'subcontractor'];
+const DemoOffice = React.lazy(() => import('./features/sectors/DemoOffice'));
 const DIRECTOR_TAB_OF: Record<DirectorSub, string> = { summary: 'director-summary', projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor' };
 // Mã quyền của từng tab ("Tổng Hợp" dùng lại mã director_dashboard có sẵn nên nhóm đã tick từ trước vẫn xem được)
 const DIRECTOR_CODE_OF_TAB: Record<string, string> = { 'director-summary': 'director_dashboard', 'director-projects': 'director_projects', 'director-hr': 'director_hr', 'director-finance': 'director_finance', 'director-warehouse': 'director_warehouse', 'director-subcontractor': 'director_subcontractor' };
@@ -3425,6 +3427,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   const isAccessible = (tab: string): boolean => {
     if (!currentUser) return false;
+    // Phòng Dự Án Demo: CHỈ quản trị, không cấp theo nhóm quyền thường
+    if (tab === CUSTOM_PROJECT_TAB) return currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id);
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
@@ -3646,6 +3650,9 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         isAccessible('projects-mechanical') && leaf('projects-mechanical', 'Cơ khí', activeTab === 'projects-mechanical', () => setActiveTab('projects-mechanical')),
       ]);
     }
+    add('projects-demo', 'Phòng Dự Án Demo', <FlaskConical className="lx-i" />, [
+      isAccessible(CUSTOM_PROJECT_TAB) && leaf(CUSTOM_PROJECT_TAB, 'Lĩnh vực thử', activeTab === CUSTOM_PROJECT_TAB, () => setActiveTab(CUSTOM_PROJECT_TAB)),
+    ]);
     if (isAccessible('hr-office')) {
       add('hr', 'Phòng Nhân Sự', <Users className="lx-i" />, [
         isAccessible('employees') && leaf('hr-profiles', 'Hệ thống Nhân sự', activeTab === 'employees' && hrSubTab !== 'hr_data', () => { setActiveTab('employees'); setHrSubTab('profiles'); }),
@@ -3772,6 +3779,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-construction' && 'Dự Án Xây Dựng'}
               {activeTab === 'projects-furniture' && 'Dự Án Nội Thất'}
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
+              {activeTab === CUSTOM_PROJECT_TAB && 'Phòng Dự Án Demo'}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -3954,6 +3962,13 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               onRedirectToQuote={handleRedirectToQuote}
               onRedirectToSubcontractor={handleRedirectToSubcontractor}
             />
+          )}
+
+          {/* Phòng Dự Án Demo — tải mã khi cần; quyền đã chặn bởi isAccessible ở trên */}
+          {activeTab === CUSTOM_PROJECT_TAB && (
+            <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
+              <DemoOffice />
+            </React.Suspense>
           )}
 
           {/* TAB 3: CÔNG VIỆC — giữ mounted sau lần đầu vào tab (ẩn qua CSS

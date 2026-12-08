@@ -1,5 +1,6 @@
 import { compressImageFile, type CompressOptions } from './imageCompress';
 import { getSupabase, getCurrentCompanyId } from './supabase';
+import type { CustomSector } from '../features/sectors/model';
 import { ensureProjectChatGroup } from './chatStore';
 import { parsePunchMeta, mergePunchMeta, hasAnyPunchMeta } from './attendanceMeta';
 import {
@@ -985,6 +986,30 @@ export const dbService = {
         if (error) console.warn('kanbanColumns saveWidth error:', error.message);
       } catch (e) { console.warn('kanbanColumns saveWidth exception:', e); }
     }
+  },
+
+  // 1.75. LĨNH VỰC TỰ TẠO (Phòng Dự Án Demo) — bảng `sectors`, migration 20261208_sectors.sql
+  // Khác các hàm khác: NÉM LỖI thay vì trả mảng rỗng, để màn hình không tưởng nhầm "chưa có lĩnh vực nào".
+  sectors: {
+    async list(): Promise<CustomSector[]> {
+      const sb = getSupabase();
+      const companyId = getCurrentCompanyId();
+      if (!sb || !companyId) throw new Error('Chưa kết nối được dữ liệu công ty.');
+      const { data, error } = await sb.from('sectors').select('*').eq('company_id', companyId).order('created_at');
+      if (error) throw new Error(`Không tải được lĩnh vực (đã chạy SQL 20261208_sectors.sql chưa?): ${error.message}`);
+      return (data || []).map((row: any) => ({ ...(row.definition || {}), key: row.key, name: row.name, abbr: row.abbr, active: row.active }));
+    },
+    async save(sector: CustomSector): Promise<void> {
+      const sb = getSupabase();
+      const companyId = getCurrentCompanyId();
+      if (!sb || !companyId) throw new Error('Chưa kết nối được dữ liệu công ty.');
+      const { key, name, abbr, active, ...definition } = sector;
+      const { error } = await sb.from('sectors').upsert(
+        { company_id: companyId, key, name, abbr, active, definition, updated_at: new Date().toISOString() },
+        { onConflict: 'company_id,key' }
+      );
+      if (error) throw new Error(`Không lưu được lĩnh vực: ${error.message}`);
+    },
   },
 
   // 1.8. HRM EMPLOYEE ERRORS (Lỗi / Khen thưởng nhân viên)

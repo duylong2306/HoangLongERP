@@ -127,3 +127,8 @@ src/features/sectors/
   ô chọn và nhãn lĩnh vực ở Quản lý dự án và Phòng Giám đốc, `QuoteArchive`.
   Không đổi: mẫu in và màn dự toán (đọc theo lĩnh vực của báo giá cũ).
 - **C3** test khóa số tiền: chưa làm.
+- **C4a** (08/12/2026): menu Phòng Dự Án Demo (chỉ quản trị), tạo/sửa lĩnh vực và cột Kanban.
+  Cần chạy `supabase/migrations/20261208_sectors.sql`. Chặn "chỉ quản trị" mới ở giao diện.
+  Chưa có: xóa/ẩn lĩnh vực, sửa quy trình tự động từng cột, tỷ lệ sao chép từ lĩnh vực cũ.
+- **C4b**: dự án demo và bảng Kanban, kèm bộ lọc cách ly khỏi Tổng quan, Công việc, Kế toán,
+  thông báo (App truyền `projects` vào gần như mọi màn nên phải lọc và có test trước khi tạo dự án).
