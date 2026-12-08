@@ -74,7 +74,7 @@ export function buildQuoteRecord(
       qty: toNumber(l.qty), width: toNumber(l.length) || undefined, height: toNumber(l.width) || undefined,
       unitPrice: toNumber(l.unitPrice), totalPrice: lineTotal(l),
     })),
-    config: { discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: 0, generalPercent: 0, profitPercent: 0, wastagePercent: 0 },
+    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: 0, generalPercent: 0, profitPercent: 0, wastagePercent: 0 },
     totalAmount: quoteTotals(d.lines, discount, vat, vatIncluded).total,
     notes: d.notes.trim(),
     status: old?.status ?? 'draft',

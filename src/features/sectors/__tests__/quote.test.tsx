@@ -1,7 +1,10 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import QuoteOffice, { type QuoteStore } from '../QuoteOffice';
+import QuoteOffice from '../QuoteOffice';
+import type { QuoteStore } from '../quoteStore';
+import { buildContractHtml, contractBasis } from '../contractTemplate';
+import { approvedContractByProject } from '../../../lib/projectContract';
 import { lineTotal, quoteTotals, type UnitLine } from '../engines/unitPrice';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, validateQuote } from '../quoteModel';
 import { emptyDraft, type CustomSector } from '../model';
@@ -65,6 +68,8 @@ describe('màn báo giá', () => {
   const memory = () => {
     const rows: ArchivedQuote[] = [];
     const store: QuoteStore = {
+      getBusiness: async () => ({ companyName: 'Công ty Thử' }),
+      ensureReceivable: vi.fn(async () => {}),
       list: async key => rows.filter(r => r.sector === key),
       save: vi.fn(async q => { const i = rows.findIndex(r => r.id === q.id); if (i < 0) rows.push(q); else rows[i] = q; }),
     };
@@ -118,8 +123,95 @@ describe('màn báo giá', () => {
   });
 
   it('lỗi tải thì báo lỗi, không cho lập đè', async () => {
-    show({ list: async () => { throw new Error('Mất mạng'); }, save: async () => {} });
+    show({ ...memory().store, list: async () => { throw new Error('Mất mạng'); } });
     expect((await screen.findByRole('alert')).textContent).toBe('Mất mạng');
     expect(screen.queryByRole('button', { name: /Lập báo giá/ })).toBeNull();
+  });
+});
+
+describe('duyệt báo giá và hợp đồng', () => {
+  const saved = (over: Partial<ArchivedQuote> = {}) => ({
+    ...buildQuoteRecord({ ...emptyQuote(sector), vat: '8', lines: [line({ unitPrice: '1000000' })] }, { sector, project, customer }),
+    ...over,
+  }) as ArchivedQuote;
+
+  const setup = (rows: ArchivedQuote[], perms = { canApproveQuote: true, canApproveContract: true }) => {
+    const store: QuoteStore = {
+      list: async () => rows.map(r => ({ ...r })),
+      save: vi.fn(async q => { rows[rows.findIndex(r => r.id === q.id)] = q; }),
+      getBusiness: async () => ({ companyName: 'Công ty Thử' }),
+      ensureReceivable: vi.fn(async () => {}),
+    };
+    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" currentUser={{ id: 'u1', name: 'Sếp' }} store={store} {...perms} />);
+    return store;
+  };
+  const click = async (name: string) => fireEvent.click(await screen.findByRole('button', { name }));
+  const enabled = async (name: string) => {
+    const button = await screen.findByRole('button', { name });
+    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    return button;
+  };
+
+  it('duyệt báo giá → duyệt hợp đồng → tính vào giá trị hợp đồng; hủy thì trừ lại', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const rows = [saved()];
+    const store = setup(rows);
+    expect(approvedContractByProject(rows).size).toBe(0);
+
+    await click('Mở');
+    await click('Duyệt báo giá');
+    await screen.findByText('Đã duyệt báo giá.');
+    expect(rows[0]).toMatchObject({ isApproved: true, approvedBy: 'Sếp' });
+
+    await click('Hợp đồng');
+    fireEvent.click(await enabled('Duyệt hợp đồng'));
+    await screen.findByRole('button', { name: 'Hủy duyệt hợp đồng' });
+    expect(rows[0].contractApproved).toBe(true);
+    expect(rows[0].contractHtml).toContain('Công ty Thử');
+    expect(store.ensureReceivable).toHaveBeenCalledTimes(1);
+    expect(approvedContractByProject(rows).get('p1')).toBe(1_080_000);
+    expect(screen.queryByRole('button', { name: 'Sửa nội dung' })).toBeNull();
+
+    fireEvent.click(await enabled('Hủy duyệt hợp đồng'));
+    await screen.findByRole('button', { name: 'Duyệt hợp đồng' });
+    expect(approvedContractByProject(rows).size).toBe(0);
+  });
+
+  it('không có quyền thì không có nút duyệt; chưa duyệt báo giá thì không có hợp đồng', async () => {
+    setup([saved()], { canApproveQuote: false, canApproveContract: false });
+    expect(screen.queryByRole('button', { name: 'Hợp đồng' })).toBeNull();
+    await click('Mở');
+    expect(screen.queryByRole('button', { name: 'Duyệt báo giá' })).toBeNull();
+  });
+
+  it('người khác vừa sửa báo giá thì không duyệt được bản cũ', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const rows = [saved()];
+    const store = setup(rows);
+    await click('Mở');
+    rows[0] = { ...rows[0], totalAmount: 9, updatedAt: 'khác' };
+    await click('Duyệt báo giá');
+    expect((await screen.findByRole('alert')).textContent).toContain('người khác thay đổi');
+    expect(store.save).not.toHaveBeenCalled();
+  });
+
+  it('báo giá đổi sau khi soạn hợp đồng thì phải tạo lại, chưa cho duyệt', async () => {
+    setup([saved({ isApproved: true, contractHtml: '<p>bản cũ</p>' })]);
+    await click('Hợp đồng');
+    expect((await screen.findByRole('button', { name: 'Duyệt hợp đồng' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Tạo lại từ mẫu' })).toBeTruthy();
+  });
+
+  it('hợp đồng ghi đúng tổng tiền, dòng VAT và câu "đã bao gồm VAT"', () => {
+    const q = saved();
+    const html = buildContractHtml(q, null, 'Rèm cửa');
+    expect(html).toContain('Thuế VAT 8%');
+    expect(html).toContain('1.080.000');
+    const inc = buildQuoteRecord({ ...emptyQuote(sector), vatIncluded: true, lines: [line({ unitPrice: '1000000', name: '<b>x</b>' })] }, { sector, project });
+    const html2 = buildContractHtml(inc, null, 'Rèm cửa');
+    expect(html2).toContain('đã bao gồm thuế giá trị gia tăng');
+    expect(html2).not.toContain('Thuế VAT');
+    expect(html2).toContain('&lt;b&gt;x');
+    expect(contractBasis(inc)).not.toBe(contractBasis(q));
   });
 });

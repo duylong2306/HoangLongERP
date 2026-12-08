@@ -52,7 +52,7 @@ import {
 import { DisplaySettingsProvider, useDisplaySettings } from './context/DisplaySettingsContext';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
-import { isUserInRoleGroup, setRoleGroupsCache, loadHrmRoleGroups, setApprovalConfigCache, getConfiguredApprover, isRoleAdmin, isRoleAccounting, isAccountingGroupMember, isAdminFallbackApprover, isAdminFallbackForPayment, isAdminFallbackForProposal, canSeeTravelExpenseApproval, isRoleOffice, isRoleTechnical, hasModulePermission, canApproveTravelExpense as canApproveTravelExpenseCfg, isLeaveApproverFor, getMaterialApprovers, getMaterialCoordinators, isConfiguredApproverForPayment, isConfiguredApproverForProposal } from './context';
+import { isUserInRoleGroup, setRoleGroupsCache, loadHrmRoleGroups, setApprovalConfigCache, getConfiguredApprover, isRoleAdmin, isRoleAccounting, isAccountingGroupMember, isAdminFallbackApprover, isAdminFallbackForPayment, isAdminFallbackForProposal, canSeeTravelExpenseApproval, isRoleOffice, isRoleTechnical, hasModulePermission, canApproveTravelExpense as canApproveTravelExpenseCfg, isLeaveApproverFor, getMaterialApprovers, getMaterialCoordinators, isConfiguredApproverForPayment, isConfiguredApproverForProposal, canApproveProjectDoc } from './context';
 import { Toast } from './context/NotificationContext';
 import { migrateLegacyData } from './lib/migrateLocalStorage';
 
@@ -4001,6 +4001,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 customers={customers}
                 currentUser={currentUser ?? undefined}
                 preselectedProjectId={preselectedProjectId}
+                canApproveQuote={canApproveProjectDoc(currentUser?.id, 'quotation')}
+                canApproveContract={canApproveProjectDoc(currentUser?.id, 'contract')}
               />
             </React.Suspense>
           )}

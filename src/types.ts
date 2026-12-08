@@ -465,6 +465,10 @@ export interface QuoteConfig {
   wastagePercent: number;   // Hao hụt %
   vatPercent: number;       // % Thuế VAT
   vatIncluded?: boolean;    // đơn giá đã gồm VAT, không cộng thêm
+  // Hợp đồng của lĩnh vực tự tạo (xem features/sectors/contractTemplate.ts)
+  contractBasis?: string;       // dấu vân tay báo giá lúc soạn hợp đồng
+  contractApprovedBy?: string;
+  contractApprovedAt?: string;
   // Người đại diện khách hàng (Bên A) trong Hợp đồng/Nghiệm thu/Thanh lý — đọc bởi
   // ContractDocument.tsx/AcceptanceDocument.tsx/LiquidationDocument.tsx cho cả placeholder
   // {{DAI_DIEN_KHACH_HANG}} lẫn khối chữ ký; mặc định lấy theo Tên khách hàng nếu bỏ trống.

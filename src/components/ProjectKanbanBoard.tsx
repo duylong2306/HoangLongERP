@@ -6676,9 +6676,15 @@ export default function ProjectKanbanBoard({
             onOpenConnectedTool={(tool) => {
               const task = tasks.find(t => t.id === overlayTaskId);
               if (task && task.projectId) {
-                // Lĩnh vực tự tạo mới có báo giá (mở màn riêng ở dưới); hợp đồng... chưa có → báo rõ, không mở nhầm công cụ cũ
-                if (['contract', 'acceptance', 'liquidation'].includes(tool) && isCustomSector(projects.find(p => p.id === task.projectId)?.type)) {
-                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Hợp đồng, nghiệm thu, thanh lý của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
+                // Lĩnh vực tự tạo: báo giá và hợp đồng nằm chung một màn riêng; nghiệm thu, thanh lý chưa có
+                const customProject = isCustomSector(projects.find(p => p.id === task.projectId)?.type);
+                if (['acceptance', 'liquidation'].includes(tool) && customProject) {
+                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Nghiệm thu và thanh lý của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
+                  return;
+                }
+                if (tool === 'contract' && customProject && onRedirectToQuote) {
+                  setOverlayTaskId(null);
+                  onRedirectToQuote(task.projectId);
                   return;
                 }
                 if (tool === 'quotation' && onRedirectToQuote) {

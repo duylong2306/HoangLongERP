@@ -143,3 +143,7 @@ src/features/sectors/
   Chiết khấu, VAT mặc định 0%; có ô "Giá đã bao gồm VAT" (`config.vatIncluded`), **hợp đồng làm sau phải đọc cờ này**.
   Quyền xem/lập báo giá cấp riêng theo nhóm (`quotes_lv_...`).
   Chưa có: duyệt, hợp đồng, nghiệm thu, thanh lý, bản in, cách tính "Bóc khối lượng" và "Cấu thành".
+- **Duyệt và hợp đồng** (08/12/2026): duyệt báo giá → hợp đồng (`ContractView.tsx`, mẫu chung `contractTemplate.ts`),
+  người duyệt theo Quyền Phê Duyệt như 3 lĩnh vực cũ. Hợp đồng đã duyệt tự tính vào Công Nợ Thu.
+  Báo giá đổi sau khi soạn hợp đồng → bắt tạo lại. Chưa có: mẫu riêng cho từng lĩnh vực, bản in báo giá, nghiệm thu, thanh lý.
+
