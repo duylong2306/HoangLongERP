@@ -126,7 +126,9 @@ src/features/sectors/
   Còn lại, làm cùng C4: bảng Kanban theo prop `sector` (tên phân hệ, phòng ban, loại khi tạo dự án),
   ô chọn và nhãn lĩnh vực ở Quản lý dự án và Phòng Giám đốc, `QuoteArchive`.
   Không đổi: mẫu in và màn dự toán (đọc theo lĩnh vực của báo giá cũ).
-- **C3** test khóa số tiền: chưa làm.
+- **C3** (08/12/2026): `src/components/__tests__/estimatorMoneyLock.test.ts` chạy đúng mã trong 3 màn, không sửa màn.
+  Phát hiện: `calculateItemPrice` ở Xây dựng và Nội thất cùng `handleConfigChange` ở cả 3 màn **không được giao
+  diện gọi tới** (mã chết). Chỉ Cơ khí "bóc tách thép" còn dùng tỷ lệ %. Chưa xóa mã chết.
 - **C4a** (08/12/2026): menu Phòng Dự Án Demo (chỉ quản trị), tạo/sửa lĩnh vực và cột Kanban.
   Cần chạy `supabase/migrations/20261208_sectors.sql`. Chặn "chỉ quản trị" mới ở giao diện.
   Chưa có: xóa/ẩn lĩnh vực, sửa quy trình tự động từng cột, tỷ lệ sao chép từ lĩnh vực cũ.
