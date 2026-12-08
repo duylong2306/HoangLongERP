@@ -116,7 +116,8 @@ src/features/sectors/
 - Câu SQL kiểm kê (bước C1): `scripts/kiem-ke-du-lieu-linh-vuc.sql`, chờ kết quả chạy thật.
 - Dự án demo có tính vào báo cáo không (đề xuất: không, đến khi chuyển chính thức).
 - Ẩn Nghiệm thu/Thanh lý: tùy chọn theo công ty, mặc định giữ nguyên.
-- Chưa thấy cơ chế bật/tắt tính năng theo công ty trong mã; xác nhận ở bước C4.
+- ~~Bật/tắt theo công ty~~ → **đã chốt 08/12/2026:** phát triển ở công ty `test` trước, dùng ổn thì mở cho mọi công ty
+  (đổi `DEMO_COMPANIES` trong `src/features/sectors/rollout.ts`).
 
 ## 9. Tiến độ
 

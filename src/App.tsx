@@ -2,6 +2,7 @@ import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB } from './features/sectors/registry';
+import { isDemoEnabled } from './features/sectors/rollout';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
 import * as MT from './lib/messageTemplates';
@@ -3427,8 +3428,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   const isAccessible = (tab: string): boolean => {
     if (!currentUser) return false;
-    // Phòng Dự Án Demo: CHỈ quản trị, không cấp theo nhóm quyền thường
-    if (tab === CUSTOM_PROJECT_TAB) return currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id);
+    // Phòng Dự Án Demo: CHỈ quản trị của công ty đang được mở (features/sectors/rollout.ts), không cấp theo nhóm quyền thường
+    if (tab === CUSTOM_PROJECT_TAB) return isDemoEnabled() && (currentUser.username === 'admin' || isSuperAdmin || isRoleAdmin(currentUser.id));
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
