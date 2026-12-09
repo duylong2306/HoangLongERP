@@ -148,4 +148,8 @@ src/features/sectors/
   Báo giá đổi sau khi soạn hợp đồng → bắt tạo lại. Chưa có: mẫu riêng cho từng lĩnh vực, bản in báo giá, nghiệm thu, thanh lý.
 - **Bản in báo giá** (08/12/2026): `quoteTemplate.ts` + `QuotePrintView.tsx` (in / lưu PDF, xuất Word), dựng từ bản đã lưu;
   ô "Ghi chú" được in. Chưa có: logo, mẫu riêng cho từng lĩnh vực.
+- **Hồ sơ pháp lý + Thư viện biểu mẫu** (08/12/2026, `features/sectors/files/`): **chủ dự án chốt lĩnh vực mới KHÔNG có
+  Nghiệm thu, Thanh lý.** Tải lên / xem nhanh (ảnh, PDF) / tải về theo "Hồ sơ cần lưu" của lĩnh vực; thay bản mới giữ bản cũ;
+  thư viện chung của công ty, chỉ quản trị sửa. Cần SQL `20261209_sector_files.sql` (kho tệp RIÊNG TƯ, 20 MB/tệp).
+  Chưa có: thư viện mẫu do LoLo cấp cho mọi công ty; xóa dự án không xóa tệp đã tải.
 

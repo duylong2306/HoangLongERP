@@ -1078,7 +1078,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   // Reset sub-tab/preselect khi rời khỏi module báo giá để tránh stale "archive"
   useEffect(() => {
-    if (!['quotes', 'quotes-construction', 'quotes-mechanical', 'quotes-subcontractor'].includes(activeTab)) {
+    if (!['quotes', 'quotes-construction', 'quotes-mechanical', 'quotes-subcontractor', CUSTOM_QUOTE_TAB].includes(activeTab)) {
       setPreselectedQuotesSubTab(null);
       setPreselectedDocType(null);
     }
@@ -3282,6 +3282,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     setPreselectedProjectId(proj.id);
     setPreselectedCustomerId(proj.customerId || '');
     
+    // Lĩnh vực tự tạo: xóa loại hồ sơ đã chọn lần trước để mở đúng tab Báo giá
+    if (isCustomSector(proj.type)) setPreselectedDocType(null);
     // Choose active tab corresponding to the project type
     setActiveTab(quoteTabOfType(proj.type));
   };
@@ -3807,7 +3809,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-furniture' && 'Dự Án Nội Thất'}
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
               {activeTab === CUSTOM_PROJECT_TAB && (demoSectors.find(s => s.key === openSectorKey)?.name || 'Phòng Dự Án Demo')}
-              {activeTab === CUSTOM_QUOTE_TAB && 'Báo Giá Lĩnh Vực Mới'}
+              {activeTab === CUSTOM_QUOTE_TAB && 'Hồ Sơ Lĩnh Vực Mới'}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -4003,6 +4005,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 preselectedProjectId={preselectedProjectId}
                 canApproveQuote={canApproveProjectDoc(currentUser?.id, 'quotation')}
                 canApproveContract={canApproveProjectDoc(currentUser?.id, 'contract')}
+                initialTab={preselectedDocType === 'legal' ? 'legal' : 'quote'}
+                canManageFiles={canManageDemo}
               />
             </React.Suspense>
           )}
@@ -4011,7 +4015,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
               <DemoOffice canManage={canManageDemo} canView={canSeeSector} request={demoRequest}
-                onOpenQuotes={isAccessible(CUSTOM_QUOTE_TAB) ? () => { setPreselectedProjectId(''); setActiveTab(CUSTOM_QUOTE_TAB); } : undefined} onRequestHandled={() => setDemoRequest(null)}
+                onOpenQuotes={isAccessible(CUSTOM_QUOTE_TAB) ? () => { setPreselectedProjectId(''); setPreselectedDocType(null); setActiveTab(CUSTOM_QUOTE_TAB); } : undefined} onRequestHandled={() => setDemoRequest(null)}
                 onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} initialBoardKey={openSectorKey}
                 isColumnInUse={(key, columnId) => projects.some(p => p.type === key && ((p as any).kanbanColumnId === columnId || tasks.some(t => t.projectId === p.id && t.columnId === columnId)))}
                 renderBoard={sector => (

@@ -847,8 +847,8 @@ export default function RolesTab(props: RolesTabProps) {
               },
               {
                 code: quotePermissionCode(s.key),
-                name: `Báo giá Demo: ${s.name}`,
-                desc: 'Tick "Xem" để nhóm này xem, lập và sửa báo giá của lĩnh vực.',
+                name: `Hồ sơ Demo: ${s.name}`,
+                desc: 'Tick "Xem" để nhóm này lập báo giá, xem hợp đồng, tải hồ sơ pháp lý và biểu mẫu của lĩnh vực.',
               },
             ]),
           });

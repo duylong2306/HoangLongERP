@@ -90,7 +90,7 @@ export default function DemoOffice({ store = defaultStore, request = null, onReq
           <div className={`${CARD} flex flex-wrap items-center justify-between gap-2`}>
             <h2 className="text-base font-black break-words">{board.name}</h2>
             <div className="flex flex-wrap gap-2">
-              {onOpenQuotes && <button type="button" className={BTN} onClick={onOpenQuotes}>Báo giá</button>}
+              {onOpenQuotes && <button type="button" className={BTN} onClick={onOpenQuotes}>Báo giá &amp; hồ sơ</button>}
               <button type="button" className={BTN} onClick={() => { setMessage(''); setBoardKey(null); }}>Danh sách lĩnh vực</button>
               {canManage && <button type="button" className={BTN} onClick={() => edit(board)}>Sửa lĩnh vực</button>}
             </div>

@@ -5002,6 +5002,7 @@ export default function ProjectKanbanBoard({
                                                     <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border border-slate-200 ${contractStatusColor}`}>{contractStatusText}</span>
                                                   </button>
 
+                                                  {!isCustomSector(selectedProject.type) && (<>
                                                   <button
                                                     type="button"
                                                     onClick={goArchive}
@@ -5027,18 +5028,20 @@ export default function ProjectKanbanBoard({
                                                     </div>
                                                     <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border border-slate-200 ${liquidationStatusColor}`}>{liquidationStatusText}</span>
                                                   </button>
+                                                  </>)}
 
                                                   <button
                                                     type="button"
                                                     onClick={goLegalArchive}
-                                                    disabled={quoteLocked}
-                                                    className={`w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-[#0d47c9] hover:bg-[#d6e2ff] ${quoteLocked ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
+                                                    disabled={quoteLocked && !isCustomSector(selectedProject.type)}
+                                                    className={`w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-[#0d47c9] hover:bg-[#d6e2ff] ${quoteLocked && !isCustomSector(selectedProject.type) ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                                                   >
                                                     <div className="flex items-center gap-1.5">
                                                       <Scale className="w-3.5 h-3.5 text-[#0d47c9]" />
                                                       <span>Hồ Sơ Pháp Lý</span>
                                                     </div>
-                                                    <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border border-slate-200 ${legalStatusColor}`}>{legalStatusText}</span>
+                                                    {/* Lĩnh vực mới: hồ sơ pháp lý là kho tệp, không có trạng thái duyệt */}
+                                                    {!isCustomSector(selectedProject.type) && <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded border border-slate-200 ${legalStatusColor}`}>{legalStatusText}</span>}
                                                   </button>
                                                 </>
                                               );
@@ -6676,10 +6679,10 @@ export default function ProjectKanbanBoard({
             onOpenConnectedTool={(tool) => {
               const task = tasks.find(t => t.id === overlayTaskId);
               if (task && task.projectId) {
-                // Lĩnh vực tự tạo: báo giá và hợp đồng nằm chung một màn riêng; nghiệm thu, thanh lý chưa có
+                // Lĩnh vực tự tạo: báo giá và hợp đồng nằm chung một màn riêng; không dùng nghiệm thu, thanh lý
                 const customProject = isCustomSector(projects.find(p => p.id === task.projectId)?.type);
                 if (['acceptance', 'liquidation'].includes(tool) && customProject) {
-                  addToast({ title: 'Chưa có cho lĩnh vực mới', message: 'Nghiệm thu và thanh lý của lĩnh vực tự tạo sẽ làm ở bước sau.', type: 'info' });
+                  addToast({ title: 'Dùng Hồ sơ pháp lý', message: 'Lĩnh vực này không dùng nghiệm thu, thanh lý. Tải biên bản đã ký lên mục Hồ sơ pháp lý.', type: 'info' });
                   return;
                 }
                 if (tool === 'contract' && customProject && onRedirectToQuote) {

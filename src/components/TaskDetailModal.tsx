@@ -7,7 +7,7 @@ import { findUniqueEmployeeByName } from '../lib/employeeLookup';
 import { paymentBelongsToSubcontractor } from '../lib/liabilityPayments';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Task, TaskUpdatePayload, Project, Employee, TaskPriority, TaskStatus, TaskComment, SubTaskMission, Customer, SubcontractorAdvanceProposal, Payment, ArchivedQuote, SupplierPartner, ChatMessage, ChatAttachment } from '../types';
-import { quoteTabOfType, quoteSectorOfType } from '../features/sectors/registry';
+import { quoteTabOfType, quoteSectorOfType, isCustomSector } from '../features/sectors/registry';
 import {
   X, Check, Clock, AlertCircle, FileUp, Users, Trash2,
   UserPlus, MessageSquare, Paperclip, Send, Calendar,
@@ -3648,6 +3648,7 @@ export default function TaskDetailModal({
                             </span>
                           </button>
 
+                          {!isCustomSector(project?.type) && (<>
                           <button
                             type="button"
                             onClick={() => goArchive('acceptance')}
@@ -3677,20 +3678,23 @@ export default function TaskDetailModal({
                               {liquidationStatusText}
                             </span>
                           </button>
+                          </>)}
 
                           <button
                             type="button"
                             onClick={() => goArchive('legal')}
-                            disabled={quoteLocked}
-                            className={`w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-[#0d47c9] hover:text-[#0d47c9] p-2.5 rounded-xl flex items-center justify-between font-bold transition-colors text-left font-sans ${quoteLocked ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
+                            disabled={quoteLocked && !isCustomSector(project?.type)}
+                            className={`w-full bg-slate-900 hover:bg-slate-850 border border-slate-800 text-[#0d47c9] hover:text-[#0d47c9] p-2.5 rounded-xl flex items-center justify-between font-bold transition-colors text-left font-sans ${quoteLocked && !isCustomSector(project?.type) ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                           >
                             <div className="flex items-center gap-2">
                               <Scale className="w-4 h-4 text-[#0d47c9]" />
                               Hồ Sơ Pháp Lý
                             </div>
-                            <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded border uppercase tracking-wider ${legalStatusColor}`}>
-                              {legalStatusText}
-                            </span>
+                            {!isCustomSector(project?.type) && (
+                              <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded border uppercase tracking-wider ${legalStatusColor}`}>
+                                {legalStatusText}
+                              </span>
+                            )}
                           </button>
                         </div>
                       );

@@ -1,12 +1,16 @@
 /**
- * BÁO GIÁ của lĩnh vực tự tạo: chọn dự án → lập / sửa / lưu (cách tính Đơn giá) → duyệt → hợp đồng.
+ * HỒ SƠ DỰ ÁN của lĩnh vực tự tạo, 3 tab: Báo giá & hợp đồng · Hồ sơ pháp lý · Thư viện biểu mẫu.
+ * Tab báo giá: chọn dự án → lập / sửa / lưu (cách tính Đơn giá) → duyệt → hợp đồng.
  * Người duyệt theo Phân Quyền → Quyền Phê Duyệt (Báo Giá, Hợp Đồng), giống 3 lĩnh vực cũ.
- * Bản in báo giá xem ở QuotePrintView. Chưa có: nghiệm thu, thanh lý.
+ * Bản in báo giá xem ở QuotePrintView. Lĩnh vực mới KHÔNG dùng nghiệm thu, thanh lý (lưu tệp ở Hồ sơ pháp lý).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import ContractView from './ContractView';
+import ProjectFiles from './files/ProjectFiles';
+import TemplateLibrary from './files/TemplateLibrary';
+import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
@@ -19,6 +23,9 @@ const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 te
 const NUM = `${INPUT} text-right`;
 const money = (n: number) => `${n.toLocaleString('vi-VN')} đ`;
 
+export type OfficeTab = 'quote' | 'legal' | 'library';
+const TABS: [OfficeTab, string][] = [['quote', 'Báo giá & hợp đồng'], ['legal', 'Hồ sơ pháp lý'], ['library', 'Thư viện biểu mẫu']];
+
 interface Props {
   projects: Project[];        // chỉ dự án thuộc lĩnh vực người dùng được xem báo giá
   sectors: CustomSector[];
@@ -28,10 +35,16 @@ interface Props {
   canApproveQuote?: boolean;
   canApproveContract?: boolean;
   store?: QuoteStore;
+  initialTab?: OfficeTab;
+  canManageFiles?: boolean;   // quản trị: sửa thư viện, xóa tệp của người khác
+  fileStore?: FileStore;
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
+  const [tab, setTab] = useState<OfficeTab>(initialTab);
+  const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
+  useEffect(() => { setTab(initialTab); }, [initialTab, preselectedProjectId]);
   const [quotes, setQuotes] = useState<ArchivedQuote[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [draft, setDraft] = useState<QuoteDraft | null>(null);
@@ -123,8 +136,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         <div className="flex items-center gap-3">
           <FileText className="w-5 h-5 text-[#0d47c9]" />
           <div>
-            <h2 className="text-base font-black">Báo giá lĩnh vực mới</h2>
-            <p className="text-xs text-slate-500">Lập báo giá → in gửi khách → duyệt → hợp đồng. Nghiệm thu, thanh lý sẽ làm ở bước sau.</p>
+            <h2 className="text-base font-black">Hồ sơ dự án lĩnh vực mới</h2>
+            <p className="text-xs text-slate-500">Báo giá → hợp đồng, hồ sơ pháp lý của dự án và biểu mẫu dùng chung.</p>
           </div>
         </div>
         <div className="w-full sm:w-96">
@@ -136,13 +149,26 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         </div>
       </div>
 
+      <div role="tablist" className="flex flex-wrap gap-2">
+        {TABS.map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? BTN_PRIMARY : BTN}
+            onClick={() => { if (key === 'library') setTemplateQuery(''); setTab(key); }}>{label}</button>
+        ))}
+      </div>
+
+      {tab === 'library' ? (
+        <TemplateLibrary sectors={sectors} store={fileStore} currentUser={currentUser} canManage={canManageFiles} initialQuery={templateQuery} />
+      ) : tab === 'legal' && project && sector ? (
+        <ProjectFiles key={project.id} projectId={project.id} requiredDocs={sector.docs} store={fileStore} currentUser={currentUser} canManage={canManageFiles}
+          onFindTemplate={name => { setTemplateQuery(name); setTab('library'); }} />
+      ) : (<>
       {message && <p role="status" className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">{message}</p>}
 
       {!project || !sector ? (
         <div className={`${CARD} text-center text-sm text-slate-500`}>
-          {!projects.length ? 'Chưa có dự án nào thuộc lĩnh vực mới mà bạn được báo giá.'
-            : projectId && !project ? 'Bạn chưa được cấp quyền báo giá cho lĩnh vực của dự án này.'
-            : 'Chọn dự án để xem và lập báo giá.'}
+          {!projects.length ? 'Chưa có dự án nào thuộc lĩnh vực mới mà bạn được xem hồ sơ.'
+            : projectId && !project ? 'Bạn chưa được cấp quyền xem hồ sơ của lĩnh vực này.'
+            : tab === 'legal' ? 'Chọn dự án để xem hồ sơ pháp lý.' : 'Chọn dự án để xem và lập báo giá.'}
         </div>
       ) : printQuote ? (
         <QuotePrintView quote={printQuote} sectorName={sector.name} store={store} onBack={() => setPrintId('')} />
@@ -275,6 +301,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           ))}
         </div>
       )}
+      </>)}
     </div>
   );
 }
