@@ -35,4 +35,15 @@ describe('thanh trạng thái iOS 26 (index.html)', () => {
     const css = fs.readFileSync('src/components/shell/shell.css', 'utf8');
     expect(css.slice(css.indexOf('.lx-header {'), css.indexOf('.lx-title'))).not.toContain('backdrop');
   });
+
+  it('thanh tiêu đề trên điện thoại cùng MỘT màu với dải (không gradient)', () => {
+    const css = fs.readFileSync('src/components/shell/shell.css', 'utf8');
+    const strip = /background-color:(#[0-9a-f]{6})/i.exec(html.slice(html.indexOf('@media (display-mode: standalone)')))![1].toLowerCase();
+    expect(/--lx-2: (#[0-9a-f]{6})/i.exec(css)![1].toLowerCase()).toBe(strip);
+    for (const selector of ['.lx-header {', '.lx-sh {', '.lx-drawer-head {']) {
+      const rule = css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector)));
+      expect(rule, selector).toContain('background: var(--lx-2)');
+      expect(rule, selector).not.toContain('gradient');
+    }
+  });
 });

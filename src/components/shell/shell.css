@@ -76,7 +76,7 @@
 
 /* ─── THANH TIÊU ĐỀ ─── */
 .lx-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; padding: calc(var(--lx-safe-top) + 6px) 12px 8px; min-height: calc(var(--lx-hdr) + var(--lx-safe-top));
-  background: linear-gradient(135deg, var(--lx-2), var(--lx-1)); color: #fff; }
+  background: var(--lx-2); color: #fff; }   /* XANH PHẲNG, cùng màu dải #status-strip ở index.html (dải chỉ khai báo được 1 màu; gradient sẽ lệch dần sang phải) */
 .lx-title { font-size: 17px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: #fff; }
 .lx-hbtn { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; flex: none; }
 .lx-hbtn:disabled { opacity: .4; cursor: default; }
@@ -106,7 +106,7 @@
 /* ─── TRANG DANH MỤC / TÔI (điện thoại) ─── */
 .lx-sheet { position: fixed; inset: 0; z-index: 45; background: #f3f6fb; display: flex; flex-direction: column; animation: lxIn .18s ease-out; }
 @keyframes lxIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.lx-sh { display: flex; align-items: center; gap: 12px; flex: none; padding: calc(var(--lx-safe-top) + 6px) 14px 12px; background: linear-gradient(135deg, var(--lx-2), var(--lx-1)); color: #fff; }
+.lx-sh { display: flex; align-items: center; gap: 12px; flex: none; padding: calc(var(--lx-safe-top) + 6px) 14px 12px; background: var(--lx-2); color: #fff; }
 .lx-sh b { font-size: 19px; letter-spacing: -.01em; }
 .lx-sh button { border: 0; background: rgba(255,255,255,.16); color: #fff; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
 .lx-sb { flex: 1; overflow-y: auto; padding: 14px 14px calc(var(--lx-bnav) + var(--lx-bsafe) + 14px); }
@@ -132,7 +132,7 @@ html, body { touch-action: pan-x pan-y; }
 
 /* ─── NGĂN KÉO / HỘP THOẠI CHI TIẾT (Dự án, Công việc…) đồng bộ ngôn ngữ mới ─── */
 /* Tiêu đề: nền xanh LoLo, chữ trắng; ở điện thoại chừa vùng tai thỏ phía trên. Chữ trong tiêu đề phải ép màu vì index.css ép lớp text-white thành chữ tối. */
-.lx-drawer-head { background: linear-gradient(135deg, var(--lx-2), var(--lx-1)) !important; color: #fff !important; border-bottom: 0 !important;
+.lx-drawer-head { background: var(--lx-2) !important; color: #fff !important; border-bottom: 0 !important;
   padding-top: max(var(--lx-safe-top), 14px) !important; padding-left: max(env(safe-area-inset-left, 0px), 16px) !important; padding-right: max(env(safe-area-inset-right, 0px), 16px) !important; }
 .lx-drawer-head .lx-dh-title { color: #fff !important; }
 .lx-drawer-head .lx-dh-sub { color: rgba(255,255,255,.82) !important; }
