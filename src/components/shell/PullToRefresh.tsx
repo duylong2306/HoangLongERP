@@ -8,8 +8,8 @@
  */
 import React, { useEffect, useRef } from 'react';
 
-const TRIGGER = 64;   // quãng kéo (đã giảm lực) đủ để tải lại
-const MAX = 110;
+const TRIGGER = 88;   // quãng kéo (đã giảm một nửa lực) đủ để tải lại: ngón tay phải kéo khoảng 176px
+const MAX = 130;
 const HOLD = 52;      // vị trí giữ nội dung khi đang tải lại
 
 /** true = KHÔNG được bắt đầu kéo từ điểm chạm này */
