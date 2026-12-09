@@ -760,7 +760,7 @@ export default function ConnectedToolsModal(props: ConnectedToolsModalProps) {
     >
       <div
         className={`bg-white border border-slate-200 rounded-2xl w-full max-w-4xl p-6 shadow-2xl flex flex-col m-auto ${
-          activeConnectedTool === 'material' ? 'h-[100vh]' : 'max-h-[96vh]'
+          activeConnectedTool === 'material' ? 'h-[100dvh]' : 'max-h-[96vh]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >

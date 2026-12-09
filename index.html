@@ -13,7 +13,8 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- KHÔNG có apple-mobile-web-app-status-bar-style (đặc biệt không dùng black-translucent): iOS 26 vẽ một dải mờ ở thanh trạng thái (giờ, pin).
+         Màu thanh trạng thái lấy từ dải #status-strip ở đầu <body>, KHÔNG lấy từ theme-color hay nền html/body. -->
     <meta name="apple-mobile-web-app-title" content="LoLo" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -28,6 +29,19 @@
         #top_header_bar {
           padding-top: 8px !important;
           padding-bottom: 8px !important;
+        }
+      }
+    </style>
+    <!-- DẢI MÀU THANH TRẠNG THÁI iOS 26 (xem ghi chú ở body). Điều kiện hiện: ứng dụng cài ở Màn hình chính + máy cảm ứng, để không phủ 11px xanh lên
+         bản chạy trên máy tính / trình duyệt thường. Cao PHẢI lớn hơn 10px; nền đặc, không backdrop-filter; không vẽ gì, chỉ khai báo màu. -->
+    <style>
+      #status-strip{display:none}
+      @media (display-mode: standalone) and (hover: none) and (pointer: coarse){
+        #status-strip{
+          display:block; position:fixed; top:0; left:0; right:0;
+          height:11px; z-index:2147483647; pointer-events:none;
+          background-color:#0a4fd8;           /* xanh LoLo = màu đầu thanh tiêu đề (--lx-2) và màn chờ */
+          -webkit-background-clip:text; background-clip:text; color:transparent;
         }
       }
     </style>
@@ -51,6 +65,8 @@
     </style>
   </head>
   <body>
+    <!-- Phải nằm ngay đầu body, viết sẵn trong HTML (không tạo bằng JavaScript). Đừng đặt phần tử fixed hẹp nào khác ở giữa mép trên; thanh tiêu đề cố định dùng nền đặc, không backdrop-filter. -->
+    <div id="status-strip" aria-hidden="true"></div>
     <div id="root"><div class="lolo-splash" role="status" aria-label="Đang tải" id="boot-splash">
       <div class="lolo-splash-box">
         <img class="lolo-splash-logo" src="/lolo-icon-192.png" alt="LoLo" width="96" height="96">

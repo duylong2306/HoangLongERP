@@ -7,7 +7,7 @@ export default function UpdateBanner() {
   if (!updateAvailable) return null;
   return (
     <div role="status" data-testid="update-banner"
-      className="fixed top-0 inset-x-0 z-[9999] flex items-center justify-center gap-3 px-3 py-2 text-[13px] font-semibold shadow-md"
+      className="fixed top-0 inset-x-0 z-[9999] flex items-center justify-center gap-3 px-3 pt-[14px] pb-2 text-[13px] font-semibold shadow-md"
       style={{ background: '#0d47c9', color: '#ffffff' }}>
       <RefreshCw className="w-4 h-4 shrink-0" />
       <span>Có bản mới của LoLo. Bấm Cập nhật để dùng bản mới nhất.</span>
