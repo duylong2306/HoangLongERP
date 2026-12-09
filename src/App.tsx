@@ -222,6 +222,7 @@ const getEmployeePermissionGroupName = (emp: any): string => {
 // ─── Phòng Tổng Hợp: ánh xạ tab con ↔ tab App ↔ mã phân quyền (RolesTab) ───
 type DirectorSub = 'projects' | 'hr' | 'accounting' | 'warehouse' | 'subcontractor' | 'summary';
 const DIRECTOR_SUBS: DirectorSub[] = ['summary', 'projects', 'hr', 'accounting', 'warehouse', 'subcontractor'];
+import PullToRefresh from './components/shell/PullToRefresh';
 const DemoOffice = React.lazy(() => import('./features/sectors/DemoOffice'));
 const QuoteOffice = React.lazy(() => import('./features/sectors/QuoteOffice'));
 const DIRECTOR_TAB_OF: Record<DirectorSub, string> = { summary: 'director-summary', projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor' };
@@ -3844,6 +3845,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
             </button>
           </div>
         </header>
+        {/* Kéo xuống để tải lại: thanh tiêu đề đứng yên, chỉ nội dung trượt (điện thoại) */}
+        <PullToRefresh />
 
         {/* THANH HẠN DÙNG (gói/dùng thử): ngày hết hạn + nút mua/gia hạn. Chỉ khi đã đăng nhập vào 1 doanh nghiệp (có company_id);
             doanh nghiệp không giới hạn thì thanh tự ẩn. Xem src/components/subscription/SubscriptionBanner.tsx */}
