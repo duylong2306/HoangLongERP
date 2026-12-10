@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FileText, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
+import { contractFinalValue } from '../../lib/projectContract';
 import ContractView from './ContractView';
 import ProjectFiles from './files/ProjectFiles';
 import TemplateLibrary from './files/TemplateLibrary';
@@ -15,6 +16,7 @@ import QuotePrintView from './QuotePrintView';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
 import type { CustomSector } from './model';
+import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, newLine, validateQuote, type QuoteDraft } from './quoteModel';
@@ -38,15 +40,17 @@ interface Props {
   initialTab?: OfficeTab;
   canManageFiles?: boolean;   // quản trị: sửa thư viện, xóa tệp của người khác
   fileStore?: FileStore;
+  canOpenLegacy?: (key: BuiltinSectorKey) => boolean;   // người dùng có được xem màn hồ sơ cũ không
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [tab, setTab] = useState<OfficeTab>(initialTab);
   const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
   useEffect(() => { setTab(initialTab); }, [initialTab, preselectedProjectId]);
   const [quotes, setQuotes] = useState<ArchivedQuote[] | null>(null);
   const [loadError, setLoadError] = useState('');
+  const [legacyQuotes, setLegacyQuotes] = useState<ArchivedQuote[]>([]);   // lập ở lĩnh vực cũ, chỉ xem
   const [draft, setDraft] = useState<QuoteDraft | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState('');
@@ -58,6 +62,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const project = projects.find(p => p.id === projectId);
   const sector = sectors.find(s => s.key === project?.type);
   const sectorKey = sector?.key;
+  const legacyKey = sector?.legacyKey;
 
   // Đi từ một dự án khác sang (bấm "Báo giá" trên thẻ): đổi theo, trừ khi đang soạn dở
   useEffect(() => {
@@ -68,13 +73,16 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
     if (!sectorKey || !projectId) { setQuotes(null); return; }
     setLoadError('');
     setQuotes(null);
+    setLegacyQuotes([]);
     try {
-      const all = await store.list(sectorKey);
-      setQuotes(all.filter(q => q.projectId === projectId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
+      const mine = (list: ArchivedQuote[]) => list.filter(q => q.projectId === projectId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const [all, old] = await Promise.all([store.list(sectorKey), legacyKey ? store.list(legacyKey) : Promise.resolve([] as ArchivedQuote[])]);
+      setLegacyQuotes(mine(old));
+      setQuotes(mine(all));
     } catch (e: any) {
       setLoadError(e?.message || 'Không tải được báo giá.');
     }
-  }, [store, sectorKey, projectId]);
+  }, [store, sectorKey, legacyKey, projectId]);
 
   useEffect(() => { reload(); }, [reload]);
 
@@ -177,7 +185,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           key={contractQuote.id}
           quote={contractQuote}
           sectorName={sector.name}
-          otherApproved={quotes!.filter(x => x.id !== contractQuote.id && x.contractApproved).length}
+          // Kế toán cộng cả hợp đồng cũ, nên cảnh báo cũng phải đếm
+          otherApproved={[...quotes!, ...legacyQuotes].filter(x => x.id !== contractQuote.id && x.contractApproved).length}
           canApprove={canApproveContract}
           approverName={currentUser?.name}
           store={store}
@@ -280,7 +289,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             {!methodMissing && <button type="button" className={BTN_PRIMARY} onClick={() => open(emptyQuote(sector))}><Plus className="w-3.5 h-3.5" /> Lập báo giá</button>}
           </div>
           {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính "Đơn giá". Các cách tính khác sẽ làm sau; vào "Sửa lĩnh vực" để chọn thêm.</p>}
-          {quotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
+          {quotes.length === 0 && legacyQuotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
           {quotes.map(q => (
             <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">
               <div>
@@ -299,6 +308,27 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
               </div>
             </div>
           ))}
+          {legacyKey && legacyQuotes.length > 0 && (
+            <section aria-label="Hồ sơ lập ở lĩnh vực cũ" className="space-y-2 border-t border-slate-200 pt-3">
+              <p className="text-sm font-bold">Hồ sơ lập ở lĩnh vực cũ ({BUILTIN_SECTORS[legacyKey].name})</p>
+              <p className="text-xs text-slate-500">Giữ nguyên số liệu. Xem, in báo giá và hợp đồng ở màn hồ sơ cũ.</p>
+              {legacyQuotes.map(q => (
+                <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                  <div>
+                    <p className="text-sm font-bold">{q.code}</p>
+                    <p className="text-xs text-slate-500">{q.date}{q.creatorName ? ` · ${q.creatorName}` : ''}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-black">{money(contractFinalValue(q))}</span>
+                    <span className="text-xs text-slate-500">{q.contractApproved ? 'Đã duyệt hợp đồng' : q.isApproved ? 'Đã duyệt báo giá' : 'Chờ duyệt'}</span>
+                    <button type="button" className={BTN} disabled={!canOpenLegacy(legacyKey)} title={canOpenLegacy(legacyKey) ? undefined : 'Bạn chưa được cấp quyền xem hồ sơ lĩnh vực cũ'}
+                      onClick={() => window.dispatchEvent(new CustomEvent('hl-switch-tab', { detail: { tab: BUILTIN_SECTORS[legacyKey].quoteTab, quotesSubTab: 'archive', projectId, docType: q.contractApproved ? 'contract' : 'quote' } }))}>
+                      Mở ở màn cũ</button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
         </div>
       )}
       </>)}

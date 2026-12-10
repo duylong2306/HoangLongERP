@@ -3,6 +3,7 @@
  * App nạp vào (xem useDemoSectors); công ty chưa mở tính năng thì danh sách luôn rỗng.
  */
 import type { CustomSector } from './model';
+import { quoteSectorOfType } from './registry';
 
 export const SECTORS_UPDATED_EVENT = 'hl-sectors-updated';
 
@@ -18,3 +19,14 @@ export function setCustomSectors(list: CustomSector[]): void {
 }
 
 export const customSectorName = (type?: string | null): string | undefined => current.find(s => s.key === type)?.name;
+
+/**
+ * Các mã `sector` của hồ sơ báo giá thuộc về dự án loại `type`. Lĩnh vực tự tạo sao chép từ lĩnh vực cũ
+ * (legacyKey) gồm cả mã cũ: dự án chuyển sang lĩnh vực mới vẫn phải thấy báo giá / hợp đồng đã lập trước đó.
+ * Hồ sơ cũ giữ nguyên mã `sector`, không bị sửa hay tính lại.
+ */
+export function quoteSectorsOfType(type?: string | null): string[] {
+  const own = quoteSectorOfType(type);
+  const legacy = current.find(s => s.key === type)?.legacyKey;
+  return legacy ? [own, legacy] : [own];
+}

@@ -1,7 +1,7 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId } from './lib/kanbanLogic';
-import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector } from './features/sectors/registry';
+import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
 import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors } from './features/sectors/access';
@@ -4008,6 +4008,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 preselectedProjectId={preselectedProjectId}
                 canApproveQuote={canApproveProjectDoc(currentUser?.id, 'quotation')}
                 canApproveContract={canApproveProjectDoc(currentUser?.id, 'contract')}
+                canOpenLegacy={key => isAccessible(BUILTIN_SECTORS[key].quoteTab)}
                 initialTab={preselectedDocType === 'legal' ? 'legal' : 'quote'}
                 canManageFiles={canManageDemo}
               />

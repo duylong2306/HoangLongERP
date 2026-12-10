@@ -10,6 +10,7 @@ import ProjectProgressCard from './kanban/ProjectProgressCard';
 import { getProjectDaysLeft, compareByDaysLeft } from '../lib/projectDeadline';
 import { computeProjectProgress } from '../lib/projectProgress';
 import { quoteTabOfType, builtinSectorKey, isCustomSector } from '../features/sectors/registry';
+import { quoteSectorsOfType } from '../features/sectors/customSectors';
 import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS } from '../lib/kanbanLogic';
 import { useNotification } from '../context';
 import {
@@ -1185,7 +1186,8 @@ export default function ProjectKanbanBoard({
   const latestArchivedQuote = selectedProject
     ? (archivedQuotesList.find(q =>
         q.projectId === selectedProject.id &&
-        (q._sectorType === selectedProject.type || (!q._sectorType && selectedProject.type === 'general'))
+        // quoteSectorsOfType: dự án đã chuyển sang lĩnh vực mới vẫn thấy hồ sơ lập ở lĩnh vực cũ
+        ((!!q._sectorType && (q._sectorType === selectedProject.type || quoteSectorsOfType(selectedProject.type).includes(q._sectorType))) || (!q._sectorType && selectedProject.type === 'general'))
       ) || null)
     : null;
 
@@ -1206,7 +1208,7 @@ export default function ProjectKanbanBoard({
     ? archivedQuotesList.filter((q: any) =>
         q.projectId === selectedProject.id &&
         q.sector !== 'subcontractor' &&
-        (q.sector === selectedProject.type || selectedProject.type === 'general')
+        (q.sector === selectedProject.type || quoteSectorsOfType(selectedProject.type).includes(q.sector) || selectedProject.type === 'general')
       )
     : [];
   const approvedProjectContracts = projectContractsAll.filter((q: any) => q.contractApproved === true);
@@ -4855,7 +4857,7 @@ export default function ProjectKanbanBoard({
                                           {(() => {
                                             const projectArchivedQuotes = archivedQuotesList.filter(q => 
                                               q.projectId === selectedProject.id && 
-                                              (q._sectorType === selectedProject.type || (!q._sectorType && selectedProject.type === 'general'))
+                                              ((!!q._sectorType && (q._sectorType === selectedProject.type || quoteSectorsOfType(selectedProject.type).includes(q._sectorType))) || (!q._sectorType && selectedProject.type === 'general'))
                                             );
                                             const latestArchivedQuote = projectArchivedQuotes.length > 0 ? projectArchivedQuotes[projectArchivedQuotes.length - 1] : null;
                                             const hasQuoteFile = latestArchivedQuote;

@@ -8,6 +8,7 @@ import { paymentBelongsToSubcontractor } from '../lib/liabilityPayments';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Task, TaskUpdatePayload, Project, Employee, TaskPriority, TaskStatus, TaskComment, SubTaskMission, Customer, SubcontractorAdvanceProposal, Payment, ArchivedQuote, SupplierPartner, ChatMessage, ChatAttachment } from '../types';
 import { quoteTabOfType, quoteSectorOfType, isCustomSector } from '../features/sectors/registry';
+import { quoteSectorsOfType } from '../features/sectors/customSectors';
 import {
   X, Check, Clock, AlertCircle, FileUp, Users, Trash2,
   UserPlus, MessageSquare, Paperclip, Send, Calendar,
@@ -3517,7 +3518,9 @@ export default function TaskDetailModal({
                       // projectId — không được để hồ sơ đó "che" hồ sơ Xây dựng/Nội thất/Cơ khí), rồi lấy bản
                       // MỚI NHẤT theo ngày tạo — cùng cách chọn với màn Lưu trữ khi mở hồ sơ (pickLatestQuote).
                       const projectSector = quoteSectorOfType(project?.type);
-                      const sameSectorQuotes = projectArchivedQuotes.filter(q => ((q as any).sector || q._sectorType) === projectSector);
+                      // Lĩnh vực mới sao chép từ lĩnh vực cũ: tính cả hồ sơ lập trước khi chuyển
+                      const projectSectors = quoteSectorsOfType(project?.type);
+                      const sameSectorQuotes = projectArchivedQuotes.filter(q => { const s = (q as any).sector || q._sectorType; return s === projectSector || projectSectors.includes(s); });
                       const quotePool = sameSectorQuotes.length > 0 ? sameSectorQuotes : projectArchivedQuotes;
                       const latestArchivedQuote = quotePool.length > 0
                         ? [...quotePool].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())[0]
