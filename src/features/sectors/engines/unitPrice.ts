@@ -7,6 +7,7 @@
  *  - "Giá đã bao gồm VAT": đơn giá đã có thuế nên KHÔNG cộng thêm VAT.
  */
 import type { CompPart } from './composition';
+import type { TakeoffData } from './takeoff';
 import { exact } from './money';
 
 export interface UnitLine {
@@ -19,6 +20,8 @@ export interface UnitLine {
   unitPrice: string;
   /** Có `parts` = hạng mục tính theo CẤU THÀNH: `unitPrice` do máy tính từ các dòng này, không gõ tay */
   parts?: CompPart[];
+  /** Có `takeoff` = hạng mục BÓC KHỐI LƯỢNG: `qty` và `unitPrice` do máy tính */
+  takeoff?: TakeoffData;
 }
 
 /** Đọc số người dùng gõ: nhận dấu phẩy thập phân; trống hoặc sai thì 0 */

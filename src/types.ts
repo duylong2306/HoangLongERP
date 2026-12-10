@@ -524,6 +524,8 @@ export interface QuoteItem {
   images?: string[];   // Mảng URL hình ảnh minh họa cho sản phẩm này
   // Lĩnh vực tự tạo, cách tính Cấu thành (pricingMethod 'detail'): vật tư / công thợ của một đơn vị hạng mục
   parts?: { id: string; name: string; unit: string; qty: string; price: string; wastage: string }[];
+  // Cách tính Bóc khối lượng: phần, đơn giá vật tư / nhân công / hệ số và các dòng đo (số giữ dạng chữ đã gõ)
+  takeoff?: { section: string; vatTu: string; nhanCong: string; heSo: string; measures: { id: string; name: string; soBP: string; dai: string; rong: string; cao: string; phu: string }[] };
 }
 
 export interface Quote {

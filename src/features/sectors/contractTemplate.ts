@@ -31,7 +31,7 @@ export function amountInWords(n: number): string {
  * thì dấu này lệch → bản hợp đồng đã soạn bị coi là cũ, không cho duyệt.
  */
 export const contractBasis = (q: ArchivedQuote): string => JSON.stringify([
-  (q.items || []).map((it: QuoteItem) => [it.productName, it.unit || '', it.qty, it.width || 0, it.height || 0, it.unitPrice || 0]),
+  (q.items || []).map((it: QuoteItem) => [it.productName, it.unit || '', it.qty, it.width || 0, it.height || 0, it.unitPrice || 0, ...(it.takeoff?.section ? [it.takeoff.section] : [])]),
   q.totalAmount || 0,
   q.config?.discountPercent || 0,
   q.config?.vatPercent || 0,
@@ -52,10 +52,20 @@ export function priceTable(q: ArchivedQuote): string {
   const row = (label: string, value: string, bold = false) =>
     `<tr><td colspan="6" style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${label}</td><td style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${value}</td></tr>`;
 
+  // Bóc khối lượng: các hạng mục liền nhau cùng một phần có dòng tên phần kèm cộng phần (không in dòng đo)
+  const sectionOf = (it?: QuoteItem) => it?.takeoff?.section || '';
+  const sectionRow = (i: number) => {
+    const name = sectionOf(items[i]);
+    if (!name || name === sectionOf(items[i - 1])) return '';
+    let sum = 0;
+    for (let j = i; j < items.length && sectionOf(items[j]) === name; j++) sum += items[j].totalPrice || 0;
+    return `<tr><td colspan="6" style="${CELL};font-weight:bold">${esc(name)}</td><td style="${CELL};text-align:right;font-weight:bold">${vnd(exact(sum))}</td></tr>`;
+  };
+
   return `<table style="width:100%;border-collapse:collapse">
 <thead><tr>${['STT', 'Hạng mục', 'ĐVT', 'Số lượng', 'Kích thước', 'Đơn giá (đ)', 'Thành tiền (đ)'].map(h => `<th style="${CELL}">${h}</th>`).join('')}</tr></thead>
 <tbody>
-${items.map((it, i) => `<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty == null ? '' : formatNumber(it.qty))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
+${items.map((it, i) => `${sectionRow(i)}<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty == null ? '' : formatNumber(it.qty))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
 ${discount || vat ? row('Cộng hạng mục', vnd(subtotal)) : ''}
 ${discount ? row(`Chiết khấu ${q.config?.discountPercent}%`, `- ${vnd(discount)}`) : ''}
 ${vat ? row(`Thuế VAT ${q.config?.vatPercent}%`, vnd(vat)) : ''}

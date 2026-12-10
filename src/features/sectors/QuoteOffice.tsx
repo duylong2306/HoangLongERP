@@ -14,6 +14,7 @@ import TemplateLibrary from './files/TemplateLibrary';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
 import CompositionParts from './CompositionParts';
+import TakeoffMeasures from './TakeoffMeasures';
 import MoneyInput from './MoneyInput';
 import { formatNumber } from './engines/money';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
@@ -22,7 +23,7 @@ import type { CustomSector } from './model';
 import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
-import { buildQuoteRecord, draftFromQuote, emptyQuote, newCompositionLine, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
+import { buildQuoteRecord, draftFromQuote, defaultHeSo, emptyQuote, newCompositionLine, newTakeoffLine, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
 
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] disabled:bg-slate-50';
 const NUM = `${INPUT} text-right`;
@@ -139,11 +140,13 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const totals = draft && quoteTotals(draft.lines, toNumber(draft.discount), toNumber(draft.vat), draft.vatIncluded);
   const byUnit = !!sector?.methods.includes('unit');
   const byParts = !!sector?.methods.includes('composition');
-  const methodMissing = sector && !byUnit && !byParts;
+  const byTakeoff = !!sector?.methods.includes('takeoff');
+  const methodMissing = sector && !byUnit && !byParts && !byTakeoff;
   const hasParts = !!draft?.lines.some(l => l.parts);
   /* Nhân bản hạng mục: chép cả cấu thành, cấp mã mới */
   const duplicate = (l: UnitLine) => {
-    const copy: UnitLine = { ...l, id: newLine(draft!.lines.length).id, parts: l.parts?.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })) };
+    const copy: UnitLine = { ...l, id: newLine(draft!.lines.length).id, parts: l.parts?.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })),
+      takeoff: l.takeoff && { ...l.takeoff, measures: l.takeoff.measures.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })) } };
     patch({ lines: draft!.lines.flatMap(x => (x.id === l.id ? [x, copy] : [x])) });
   };
   const contractQuote = quotes?.find(x => x.id === contractId);
@@ -225,9 +228,11 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                     <tr>
                       <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
                       <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
-                      <td className="p-1"><input className={NUM} inputMode="decimal" aria-label={`Số lượng dòng ${i + 1}`} value={l.qty} disabled={locked} onChange={e => patchLine(l.id, { qty: e.target.value })} /></td>
-                      {l.parts ? (<>
-                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>Theo cấu thành</td>
+                      {l.takeoff
+                        ? <td className="p-1 text-right whitespace-nowrap" data-testid={`qty-${i + 1}`}>{formatNumber(toNumber(l.qty))}</td>
+                        : <td className="p-1"><input className={NUM} inputMode="decimal" aria-label={`Số lượng dòng ${i + 1}`} value={l.qty} disabled={locked} onChange={e => patchLine(l.id, { qty: e.target.value })} /></td>}
+                      {l.parts || l.takeoff ? (<>
+                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>{l.parts ? 'Theo cấu thành' : 'Theo bóc khối lượng'}</td>
                         <td className="p-1 text-right whitespace-nowrap" data-testid={`unit-price-${i + 1}`}>{money(toNumber(l.unitPrice))}</td>
                       </>) : (<>
                         {([['length', 'Dài'], ['width', 'Rộng']] as const).map(([key, label]) => (
@@ -249,6 +254,11 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                         <CompositionParts row={i + 1} parts={l.parts} defaultWastage={sector.rates.wastage} disabled={locked} onChange={parts => patchLine(l.id, { parts })} />
                       </td></tr>
                     )}
+                    {l.takeoff && (
+                      <tr><td colSpan={8} className="p-1 pb-3">
+                        <TakeoffMeasures row={i + 1} value={l.takeoff} disabled={locked} onChange={takeoff => patchLine(l.id, { takeoff })} />
+                      </td></tr>
+                    )}
                   </React.Fragment>
                 ))}
               </tbody>
@@ -257,8 +267,9 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>
           {!locked && (
             <div className="flex flex-wrap gap-2">
-              {(byUnit || !byParts) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
+              {(byUnit || (!byParts && !byTakeoff)) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
               {byParts && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newCompositionLine(sector.rates.wastage, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục cấu thành</button>}
+              {byTakeoff && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newTakeoffLine([...draft.lines].reverse().find(x => x.takeoff)?.takeoff?.section, defaultHeSo(sector), draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục bóc khối lượng</button>}
             </div>
           )}
           {hasParts && (
@@ -333,7 +344,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             <p className="text-sm font-bold">Báo giá của dự án</p>
             {!methodMissing && <button type="button" className={BTN_PRIMARY} onClick={() => open(emptyQuote(sector))}><Plus className="w-3.5 h-3.5" /> Lập báo giá</button>}
           </div>
-          {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính "Đơn giá" hoặc "Cấu thành". "Bóc khối lượng" sẽ làm sau; vào "Sửa lĩnh vực" để chọn thêm.</p>}
+          {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính nào; vào "Sửa lĩnh vực" để chọn.</p>}
           {quotes.length === 0 && legacyQuotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
           {quotes.map(q => (
             <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">

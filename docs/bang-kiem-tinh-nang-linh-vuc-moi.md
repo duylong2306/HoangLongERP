@@ -3,7 +3,7 @@
 Lập ngày 09/12/2026 bằng cách **đọc mã** (không chạy trên dữ liệu thật). Kế hoạch gốc: `ke-hoach-linh-vuc-tuy-tao.md`.
 Mục đích: quyết định lúc nào được chuyển một công ty từ lĩnh vực cũ (Xây dựng, Nội thất, Cơ khí) sang lĩnh vực tự tạo.
 
-**Kết luận: chưa đủ điều kiện chuyển công ty nào.** Còn thiếu công cụ chuyển (F3–F5) và cách tính "Bóc khối lượng" (C3).
+**Kết luận: chưa đủ điều kiện chuyển công ty nào.** Còn thiếu công cụ chuyển (F3–F5).
 
 Ký hiệu: ✅ đã có · 🟡 có một phần · ❌ chưa có · ➖ bỏ có chủ ý.
 Cột "Chặn chuyển": **Chặn** = phải xong trước khi chuyển; **Nên** = nên xong, công ty chấp nhận thì chuyển trước; **Sau** = làm lúc nào cũng được.
@@ -34,7 +34,7 @@ Cột "Chặn chuyển": **Chặn** = phải xong trước khi chuyển; **Nên*
 |---|---|---|---|---|
 | C1 | Lập, lưu, sửa báo giá gắn dự án | ✅ | | Cách tính "Đơn giá": số lượng × kích thước × đơn giá; chiết khấu, VAT, "đã gồm VAT" |
 | C2 | Cách tính **Cấu thành** (vật tư + hao hụt + tỷ lệ chi phí) | ✅ | | Mỗi dòng có hao hụt riêng; nhân công, chi phí chung, lợi nhuận theo báo giá; bản in không hiện giá vốn. Chưa có bộ cấu thành mẫu. Chưa thử trên app thật |
-| C3 | Cách tính **Bóc khối lượng**, khái toán theo m², chốt báo giá cuối: Xây dựng | ❌ | **Chặn** (Xây dựng) | `ConstructionEstimator`, `ConstructionTakeoff`, `ConstructionFinalQuote` |
+| C3 | Cách tính **Bóc khối lượng** (Xây dựng) | 🟡 | Nên | Đã có Phần → Hạng mục → Dòng đo, vật tư / nhân công / hệ số, không làm tròn (màn cũ làm tròn). **Chưa có**: lấy khối lượng của hạng mục khác, mẫu bóc tách, chọn đơn giá từ danh mục, nhập/xuất Excel, khái toán theo m², chốt báo giá cuối. Chưa thử trên app thật |
 | C4 | Danh mục sản phẩm / vật tư và đơn giá (Nội thất), định mức (Xây dựng) | ❌ | Nên | Hiện gõ tay từng dòng |
 | C5 | Tạo nhanh khách hàng ngay khi lập báo giá | ➖ | | Khách lấy từ dự án |
 | C6 | Sửa logo, địa chỉ công ty riêng cho từng báo giá | ❌ | Sau | Lấy từ Cài Đặt Hệ Thống |
@@ -88,7 +88,7 @@ Cột "Chặn chuyển": **Chặn** = phải xong trước khi chuyển; **Nên*
 |---|---|---|---|
 | Cơ khí | 11 dự án, 10 báo giá | F3–F5 | **Chuyển đầu tiên** khi xong các mục chặn; ít dữ liệu nhất |
 | Nội thất | 27 dự án, 29 báo giá | F3–F5, (C4) | Sau Cơ khí |
-| Xây dựng | 22 dự án, 17 báo giá | F3–F5, C3 | Cuối cùng: cần "Bóc khối lượng" |
+| Xây dựng | 22 dự án, 17 báo giá | F3–F5, (C3 phần còn thiếu) | Cuối cùng: cần "Bóc khối lượng" |
 
 ## Thứ tự làm đề xuất
 
@@ -96,7 +96,7 @@ Cột "Chặn chuyển": **Chặn** = phải xong trước khi chuyển; **Nên*
 2. ~~C2 Cấu thành~~ (xong 10/12/2026).
 3. **F3 màn ghép (C6)**, rồi **F4 nhật ký và hoàn tác (C7)**.
 4. **F5 script chuyển**, thử trước trên công ty `test`.
-5. **C3 Bóc khối lượng** (cho Xây dựng), C4, C11, E1, E3, G2.
+5. Phần còn thiếu của C3 (cho Xây dựng), C4, C11, E1, E3, G2.
 
 ## Chưa kiểm bằng mắt trên app thật
 
