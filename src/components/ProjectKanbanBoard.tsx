@@ -4202,7 +4202,7 @@ export default function ProjectKanbanBoard({
                                 value={subTaskAssigneeId}
                                 onChange={(val) => setSubTaskAssigneeId(val)}
                                 employees={employees}
-                                placeholder="-- Chọn thợ mộc/cơ khí --"
+                                placeholder="-- Chọn người phụ trách --"
                                 required
                               />
                             </div>
@@ -4244,11 +4244,12 @@ export default function ProjectKanbanBoard({
                                   {subTaskIsApprovalEnabled && (
                                     <div className="mt-2.5 pt-2.5 border-t border-slate-800 space-y-1">
                                       <label className="block text-[9px] font-black text-rose-400 uppercase tracking-wider">Người phê duyệt mặc định <span className="text-rose-400">*</span>:</label>
+                                      {/* Bật phê duyệt thì bắt buộc chọn người cụ thể, nên không ghi "Mặc định" gây hiểu nhầm là bỏ trống được. */}
                                       <SearchableEmployeeSelect
                                         value={subTaskDefaultApproverId || ''}
                                         onChange={(val) => setSubTaskDefaultApproverId(val || '')}
                                         employees={employees}
-                                        placeholder="-- Mặc định (PM chuyên trách hoặc Giám đốc) --"
+                                        placeholder="-- Chọn người phê duyệt --"
                                         required
                                       />
                                     </div>
@@ -5856,7 +5857,7 @@ export default function ProjectKanbanBoard({
                                     value={subtaskAuto.defaultApproverId || ''}
                                     onChange={(val) => updateSubtaskAutomation(index, { defaultApproverId: val || undefined })}
                                     employees={employees}
-                                    placeholder="-- Mặc định (PM chuyên trách hoặc Giám đốc) --"
+                                    placeholder="-- Chọn người phê duyệt --"
                                     required
                                   />
                                 </div>
@@ -6841,7 +6842,7 @@ export default function ProjectKanbanBoard({
                     onChange={(e) => setEditSubAssigneeId(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 outline-none text-[11.5px] focus:border-emerald-500 font-medium"
                   >
-                    <option value="">-- Chọn thợ mộc/cơ khí --</option>
+                    <option value="">-- Chọn người phụ trách --</option>
                     {employees.map(emp => (
                       <option key={emp.id} value={emp.id}>{emp.name} ({emp.department})</option>
                     ))}
@@ -6890,7 +6891,7 @@ export default function ProjectKanbanBoard({
                             value={editSubDefaultApproverId || ''}
                             onChange={(val) => setEditSubDefaultApproverId(val || '')}
                             employees={employees}
-                            placeholder="-- Mặc định (PM chuyên trách hoặc Giám đốc) --"
+                            placeholder="-- Chọn người phê duyệt --"
                             required
                           />
                         </div>

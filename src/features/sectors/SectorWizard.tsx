@@ -159,7 +159,8 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
                 </div>
               ))}
             </div>
-            <p className="text-xs text-slate-500">Màn lập báo giá cho lĩnh vực mới sẽ làm ở bước sau; ở đây chỉ lưu cài đặt.</p>
+            {/* Tỷ lệ ở đây chỉ là giá trị điền sẵn, từng báo giá vẫn sửa được. */}
+            <p className="text-xs text-slate-500">Các tỷ lệ này được điền sẵn khi lập báo giá; trên từng báo giá vẫn sửa được.</p>
           </div>
         )}
 
