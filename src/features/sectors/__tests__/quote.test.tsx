@@ -23,14 +23,14 @@ describe('cách tính Đơn giá', () => {
   it('số lượng × dài × rộng × đơn giá; trống kích thước thì không nhân', () => {
     expect(lineTotal(line({ qty: '2', length: '2,5', width: '1.6', unitPrice: '300000' }))).toBe(2_400_000);
     expect(lineTotal(line({ qty: '3', unitPrice: '450000' }))).toBe(1_350_000);
-    expect(lineTotal(line({ length: '1.235', width: '1.235', unitPrice: '1000000' }))).toBe(1_525_000);
-    expect(lineTotal(line({ qty: '0.3335', unitPrice: '1000' }))).toBe(334);
+    expect(lineTotal(line({ length: '1.235', width: '1.235', unitPrice: '1000000' }))).toBe(1_525_225);
+    expect(lineTotal(line({ qty: '0.3335', unitPrice: '1000' }))).toBe(333.5);
   });
 
-  it('chiết khấu trước, VAT trên số còn lại, làm tròn đến đồng', () => {
+  it('chiết khấu trước, VAT trên số còn lại, KHÔNG làm tròn', () => {
     const lines = [line({ unitPrice: '1000000' }), line({ unitPrice: '333333' })];
     expect(quoteTotals(lines, 0, 0)).toEqual({ subtotal: 1_333_333, discount: 0, vat: 0, total: 1_333_333 });
-    expect(quoteTotals(lines, 5, 8)).toEqual({ subtotal: 1_333_333, discount: 66_667, vat: 101_333, total: 1_367_999 });
+    expect(quoteTotals(lines, 5, 8)).toEqual({ subtotal: 1_333_333, discount: 66_666.65, vat: 101_333.308, total: 1_367_999.658 });
   });
 });
 

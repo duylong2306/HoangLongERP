@@ -4,6 +4,7 @@
  */
 import { docSoTiengViet } from '../../components/QuotationTableSheet';
 import type { ArchivedQuote, QuoteItem } from '../../types';
+import { exact, formatNumber } from './engines/money';
 
 export interface BusinessParty {
   companyName?: string; address?: string; phone?: string; email?: string; taxCode?: string; bankInfo?: string; representative?: string;
@@ -13,7 +14,17 @@ const BLANK = '……………………';
 /** Dữ liệu người dùng nhập được chèn vào HTML nên phải thoát ký tự đặc biệt */
 export const esc = (value?: string | number) => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const or = (value?: string) => (value?.trim() ? esc(value) : BLANK);
-const vnd = (n: number) => n.toLocaleString('vi-VN');
+const vnd = formatNumber;
+
+/** Đọc số tiền bằng chữ, KỂ CẢ phần lẻ (hàm dùng chung docSoTiengViet bỏ phần lẻ) */
+export function amountInWords(n: number): string {
+  const [int, dec] = exact(n).toString().split('.');
+  const words = docSoTiengViet(Number(int));
+  if (!dec) return words;
+  const digits = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const base = Number(int) === 0 ? 'Không đồng' : words;
+  return `${base.replace(/ đồng$/, '')} phẩy ${[...dec].map(d => digits[Number(d)]).join(' ')} đồng`;
+}
 
 /**
  * "Dấu vân tay" của những gì hợp đồng lấy từ báo giá. Lưu cùng bản hợp đồng; báo giá đổi sau đó
@@ -33,18 +44,18 @@ const CELL = 'padding:6px;border:1px solid #000';
 /** Bảng khối lượng + các dòng tiền; tổng phải bằng đúng `totalAmount` của báo giá (Kế toán cộng số này) */
 export function priceTable(q: ArchivedQuote): string {
   const items: QuoteItem[] = q.items || [];
-  const subtotal = items.reduce((sum, it) => sum + (it.totalPrice || 0), 0);
-  const discount = Math.round(subtotal * (q.config?.discountPercent || 0) / 100);
+  const subtotal = exact(items.reduce((sum, it) => sum + (it.totalPrice || 0), 0));
+  const discount = exact(subtotal * (q.config?.discountPercent || 0) / 100);
   const total = q.totalAmount || 0;
-  const vat = total - (subtotal - discount);
-  const size = (it: QuoteItem) => [it.width, it.height].filter(Boolean).map(n => n!.toLocaleString('vi-VN')).join(' × ');
+  const vat = exact(total - (subtotal - discount));
+  const size = (it: QuoteItem) => [it.width, it.height].filter(Boolean).map(n => formatNumber(n!)).join(' × ');
   const row = (label: string, value: string, bold = false) =>
     `<tr><td colspan="6" style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${label}</td><td style="${CELL};text-align:right${bold ? ';font-weight:bold' : ''}">${value}</td></tr>`;
 
   return `<table style="width:100%;border-collapse:collapse">
 <thead><tr>${['STT', 'Hạng mục', 'ĐVT', 'Số lượng', 'Kích thước', 'Đơn giá (đ)', 'Thành tiền (đ)'].map(h => `<th style="${CELL}">${h}</th>`).join('')}</tr></thead>
 <tbody>
-${items.map((it, i) => `<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty?.toLocaleString('vi-VN'))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
+${items.map((it, i) => `<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty == null ? '' : formatNumber(it.qty))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
 ${discount || vat ? row('Cộng hạng mục', vnd(subtotal)) : ''}
 ${discount ? row(`Chiết khấu ${q.config?.discountPercent}%`, `- ${vnd(discount)}`) : ''}
 ${vat ? row(`Thuế VAT ${q.config?.vatPercent}%`, vnd(vat)) : ''}
@@ -70,7 +81,7 @@ ${party('BÊN B (Đơn vị thực hiện)', business?.companyName, [['Địa ch
 <p>Hai bên thống nhất ký hợp đồng với các điều khoản sau:</p>
 <p><strong>ĐIỀU 1: NỘI DUNG VÀ KHỐI LƯỢNG</strong></p>
 ${priceTable(q)}
-<p><strong>ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG</strong><br />Tổng giá trị: <strong>${vnd(total)}</strong> đồng (bằng chữ: <em>${docSoTiengViet(total)}</em>).${vatNote}</p>
+<p><strong>ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG</strong><br />Tổng giá trị: <strong>${vnd(total)}</strong> đồng (bằng chữ: <em>${amountInWords(total)}</em>).${vatNote}</p>
 <p><strong>ĐIỀU 3: THANH TOÁN</strong><br />Tạm ứng ……% sau khi ký hợp đồng; phần còn lại thanh toán sau khi nghiệm thu, bàn giao.</p>
 <p><strong>ĐIỀU 4: THỜI GIAN THỰC HIỆN</strong><br />Từ ngày …/…/…… đến ngày …/…/…….</p>
 <p><strong>ĐIỀU 5: BẢO HÀNH</strong><br />Thời gian bảo hành …… tháng kể từ ngày nghiệm thu.</p>

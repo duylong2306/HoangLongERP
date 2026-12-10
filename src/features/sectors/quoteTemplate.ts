@@ -2,9 +2,8 @@
  * BẢN IN BÁO GIÁ của lĩnh vực tự tạo, dựng thẳng từ báo giá đã lưu (không sửa tay, nên luôn khớp số liệu).
  * Điều khoản thanh toán, hiệu lực... không tự đặt ra: người lập ghi ở ô "Ghi chú".
  */
-import { docSoTiengViet } from '../../components/QuotationTableSheet';
 import type { ArchivedQuote } from '../../types';
-import { esc, priceTable, type BusinessParty } from './contractTemplate';
+import { amountInWords, esc, priceTable, type BusinessParty } from './contractTemplate';
 
 /** "2026-12-08" → "08/12/2026" */
 const viDate = (value?: string) => {
@@ -25,7 +24,7 @@ export function buildQuoteHtml(q: ArchivedQuote, business: BusinessParty | null,
 <p style="text-align:center;margin-top:0"><em>Số: ${esc(q.code)} · Ngày ${esc(viDate(q.date))}</em></p>
 <p>${lines([['Khách hàng', q.customerName], ['Địa chỉ', q.customerAddress], ['Điện thoại', q.customerPhone], ['Công trình', q.projectName], ['Lĩnh vực', sectorName]])}</p>
 ${priceTable(q)}
-<p>Bằng chữ: <em>${docSoTiengViet(total)}</em>.</p>
+<p>Bằng chữ: <em>${amountInWords(total)}</em>.</p>
 ${q.config?.vatIncluded ? '<p><strong>Giá trên đã bao gồm thuế giá trị gia tăng (VAT).</strong></p>' : ''}
 ${q.notes?.trim() ? `<p><strong>Ghi chú:</strong><br />${esc(q.notes).replace(/\r?\n/g, '<br />')}</p>` : ''}
 <table style="width:100%;border:0;margin-top:24px"><tbody><tr><td style="vertical-align:top;text-align:center;border:0;width:50%"><strong>KHÁCH HÀNG</strong><br /><br /><br /><br /></td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐƠN VỊ BÁO GIÁ</strong><br /><br /><br /><br />${esc(q.creatorName)}</td></tr></tbody></table>`;

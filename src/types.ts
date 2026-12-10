@@ -522,6 +522,8 @@ export interface QuoteItem {
   totalPrice: number;
   // Hình ảnh minh họa sản phẩm - thêm vào theo yêu cầu
   images?: string[];   // Mảng URL hình ảnh minh họa cho sản phẩm này
+  // Lĩnh vực tự tạo, cách tính Cấu thành (pricingMethod 'detail'): vật tư / công thợ của một đơn vị hạng mục
+  parts?: { id: string; name: string; unit: string; qty: string; price: string; wastage: string }[];
 }
 
 export interface Quote {

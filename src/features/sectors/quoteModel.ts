@@ -1,6 +1,7 @@
 /** Chuyển đổi giữa báo giá đang soạn và bản ghi `archived_quotes` (sector = mã lĩnh vực tự tạo). */
 import type { ArchivedQuote, Customer, Project, QuoteItem } from '../../types';
 import type { CustomSector } from './model';
+import { compositionUnitPrice, newPart, type CompRates } from './engines/composition';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
 
 export interface QuoteDraft {
@@ -9,13 +10,25 @@ export interface QuoteDraft {
   vat: string;        // %
   vatIncluded?: boolean; // đơn giá đã gồm VAT → không cộng thêm (hợp đồng làm sau cũng đọc cờ này)
   notes: string;
+  rates?: CompRates;   // tỷ lệ cho các hạng mục Cấu thành
   existing?: ArchivedQuote;   // đang sửa bản đã lưu: giữ nguyên các trường khác của nó
 }
 
 export const newLine = (n = 0): UnitLine => ({ id: `ql_${Date.now()}_${n}_${Math.floor(Math.random() * 1000)}`, name: '', unit: '', qty: '1', length: '', width: '', unitPrice: '' });
 
+export const newCompositionLine = (wastage = 0, n = 0): UnitLine => ({ ...newLine(n), unitPrice: '0', parts: [newPart(wastage)] });
+
+const NO_RATES: CompRates = { labor: '0', general: '0', profit: '0' };
+
+/** Tính lại đơn giá của mọi hạng mục Cấu thành (gọi sau mỗi lần sửa) */
+export function reprice(d: QuoteDraft): QuoteDraft {
+  return { ...d, lines: d.lines.map(l => (l.parts ? { ...l, length: '', width: '', unitPrice: String(compositionUnitPrice(l.parts, d.rates ?? NO_RATES)) } : l)) };
+}
+
+/** Lĩnh vực chỉ chọn Cấu thành thì mở sẵn hạng mục cấu thành */
 export const emptyQuote = (sector: CustomSector): QuoteDraft => ({
-  lines: [newLine()],
+  lines: [!sector.methods.includes('unit') && sector.methods.includes('composition') ? newCompositionLine(sector.rates.wastage) : newLine()],
+  rates: { labor: String(sector.rates.labor || 0), general: String(sector.rates.general || 0), profit: String(sector.rates.profit || 0) },
   discount: String(sector.rates.discount || 0),
   vat: String(sector.rates.vat || 0),
   notes: '',
@@ -27,7 +40,9 @@ export const draftFromQuote = (q: ArchivedQuote): QuoteDraft => ({
   lines: (q.items || []).map((it: QuoteItem) => ({
     id: it.id, name: it.productName, unit: it.unit || '', qty: String(it.qty ?? ''),
     length: show(it.width), width: show(it.height), unitPrice: String(it.unitPrice ?? ''),
+    ...(it.parts?.length ? { parts: it.parts.map(x => ({ ...x })) } : {}),
   })),
+  rates: { labor: String(q.config?.laborPercent ?? 0), general: String(q.config?.generalPercent ?? 0), profit: String(q.config?.profitPercent ?? 0) },
   discount: String(q.config?.discountPercent ?? 0),
   vat: String(q.config?.vatPercent ?? 0),
   vatIncluded: !!q.config?.vatIncluded,
@@ -44,7 +59,15 @@ export function validateQuote(d: QuoteDraft): string[] {
     if (!l.name.trim()) errors.push(`${row}: chưa có tên hạng mục.`);
     if (toNumber(l.qty) <= 0) errors.push(`${row}: số lượng phải lớn hơn 0.`);
     if ([l.length, l.width, l.unitPrice].some(v => toNumber(v) < 0)) errors.push(`${row}: kích thước và đơn giá không được âm.`);
+    l.parts?.forEach((x, j) => {
+      const sub = `${row}, cấu thành ${j + 1}`;
+      if (!x.name.trim()) errors.push(`${sub}: chưa có tên.`);
+      if (toNumber(x.qty) <= 0) errors.push(`${sub}: số lượng phải lớn hơn 0.`);
+      if (toNumber(x.price) < 0) errors.push(`${sub}: đơn giá không được âm.`);
+      if (toNumber(x.wastage) < 0 || toNumber(x.wastage) > 100) errors.push(`${sub}: hao hụt phải từ 0 đến 100%.`);
+    });
   });
+  if (d.lines.some(l => l.parts) && Object.values(d.rates ?? {}).some(v => toNumber(v) < 0 || toNumber(v) > 100)) errors.push('Nhân công, chi phí chung, lợi nhuận phải từ 0 đến 100%.');
   if ([d.discount, d.vatIncluded ? '0' : d.vat].some(v => toNumber(v) < 0 || toNumber(v) > 100)) errors.push('Chiết khấu và VAT phải từ 0 đến 100%.');
   return errors;
 }
@@ -58,6 +81,8 @@ export function buildQuoteRecord(
   const discount = toNumber(d.discount);
   const vatIncluded = !!d.vatIncluded;
   const vat = vatIncluded ? 0 : toNumber(d.vat);   // đã gồm VAT thì lưu 0% để nơi khác không cộng lần nữa
+  // Tỷ lệ chỉ lưu khi có hạng mục Cấu thành (để mở lại tính đúng như lúc lập)
+  const rate = (v?: string) => (d.lines.some(l => l.parts) ? toNumber(v) : 0);
   return {
     ...old,
     id: old?.id ?? `aq_${sector.key}_${now.getTime()}`,
@@ -70,11 +95,11 @@ export function buildQuoteRecord(
     customerPhone: customer?.phone,
     customerAddress: customer?.address,
     items: d.lines.map(l => ({
-      id: l.id, productGroup: 'custom', pricingMethod: 'quick', productName: l.name.trim(), unit: l.unit.trim(),
+      id: l.id, productGroup: 'custom', pricingMethod: l.parts ? 'detail' : 'quick', parts: l.parts?.map(x => ({ ...x, name: x.name.trim(), unit: x.unit.trim() })), productName: l.name.trim(), unit: l.unit.trim(),
       qty: toNumber(l.qty), width: toNumber(l.length) || undefined, height: toNumber(l.width) || undefined,
       unitPrice: toNumber(l.unitPrice), totalPrice: lineTotal(l),
     })),
-    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: 0, generalPercent: 0, profitPercent: 0, wastagePercent: 0 },
+    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: rate(d.rates?.labor), generalPercent: rate(d.rates?.general), profitPercent: rate(d.rates?.profit), wastagePercent: 0 },
     totalAmount: quoteTotals(d.lines, discount, vat, vatIncluded).total,
     notes: d.notes.trim(),
     status: old?.status ?? 'draft',

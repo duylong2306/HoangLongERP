@@ -5,7 +5,7 @@
  * Bản in báo giá xem ở QuotePrintView. Lĩnh vực mới KHÔNG dùng nghiệm thu, thanh lý (lưu tệp ở Hồ sơ pháp lý).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { Copy, FileText, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import { contractFinalValue } from '../../lib/projectContract';
 import ContractView from './ContractView';
@@ -13,17 +13,20 @@ import ProjectFiles from './files/ProjectFiles';
 import TemplateLibrary from './files/TemplateLibrary';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
+import CompositionParts from './CompositionParts';
+import MoneyInput from './MoneyInput';
+import { formatNumber } from './engines/money';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
 import type { CustomSector } from './model';
 import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
-import { buildQuoteRecord, draftFromQuote, emptyQuote, newLine, validateQuote, type QuoteDraft } from './quoteModel';
+import { buildQuoteRecord, draftFromQuote, emptyQuote, newCompositionLine, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
 
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] disabled:bg-slate-50';
 const NUM = `${INPUT} text-right`;
-const money = (n: number) => `${n.toLocaleString('vi-VN')} đ`;
+const money = (n: number) => `${formatNumber(n)} đ`;
 
 export type OfficeTab = 'quote' | 'legal' | 'library';
 const TABS: [OfficeTab, string][] = [['quote', 'Báo giá & hợp đồng'], ['legal', 'Hồ sơ pháp lý'], ['library', 'Thư viện biểu mẫu']];
@@ -91,7 +94,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
     if (dirty.current && !window.confirm('Bỏ các thay đổi chưa lưu?')) return;
     open(null);
   };
-  const patch = (changes: Partial<QuoteDraft>) => { dirty.current = true; setErrors([]); setDraft(d => (d ? { ...d, ...changes } : d)); };
+  const patch = (changes: Partial<QuoteDraft>) => { dirty.current = true; setErrors([]); setDraft(d => (d ? reprice({ ...d, ...changes }) : d)); };
   const patchLine = (id: string, changes: Partial<UnitLine>) => patch({ lines: draft!.lines.map(l => (l.id === id ? { ...l, ...changes } : l)) });
 
   const save = async () => {
@@ -134,7 +137,15 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   // Báo giá đã duyệt thì chỉ xem
   const locked = !!(draft?.existing?.isApproved || draft?.existing?.contractApproved);
   const totals = draft && quoteTotals(draft.lines, toNumber(draft.discount), toNumber(draft.vat), draft.vatIncluded);
-  const methodMissing = sector && !sector.methods.includes('unit');
+  const byUnit = !!sector?.methods.includes('unit');
+  const byParts = !!sector?.methods.includes('composition');
+  const methodMissing = sector && !byUnit && !byParts;
+  const hasParts = !!draft?.lines.some(l => l.parts);
+  /* Nhân bản hạng mục: chép cả cấu thành, cấp mã mới */
+  const duplicate = (l: UnitLine) => {
+    const copy: UnitLine = { ...l, id: newLine(draft!.lines.length).id, parts: l.parts?.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })) };
+    patch({ lines: draft!.lines.flatMap(x => (x.id === l.id ? [x, copy] : [x])) });
+  };
   const contractQuote = quotes?.find(x => x.id === contractId);
   const printQuote = quotes?.find(x => x.id === printId);
 
@@ -205,29 +216,63 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 <tr className="text-left text-xs text-slate-500">
                   <th className="p-1">Hạng mục</th><th className="p-1 w-24">Đơn vị</th><th className="p-1 w-24">Số lượng</th>
                   <th className="p-1 w-24">Dài</th><th className="p-1 w-24">Rộng/Cao</th><th className="p-1 w-36">Đơn giá</th>
-                  <th className="p-1 w-36 text-right">Thành tiền</th><th className="p-1 w-10" />
+                  <th className="p-1 w-36 text-right">Thành tiền</th><th className="p-1 w-24" />
                 </tr>
               </thead>
               <tbody>
                 {draft.lines.map((l, i) => (
-                  <tr key={l.id}>
-                    <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
-                    <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
-                    {([['qty', 'Số lượng'], ['length', 'Dài'], ['width', 'Rộng'], ['unitPrice', 'Đơn giá']] as const).map(([key, label]) => (
-                      <td key={key} className="p-1"><input className={NUM} inputMode="decimal" aria-label={`${label} dòng ${i + 1}`} value={l[key]} disabled={locked} onChange={e => patchLine(l.id, { [key]: e.target.value })} /></td>
-                    ))}
-                    <td className="p-1 text-right font-bold whitespace-nowrap">{money(lineTotal(l))}</td>
-                    <td className="p-1">
-                      {!locked && <button type="button" className={BTN} aria-label={`Xóa dòng ${i + 1}`} disabled={draft.lines.length === 1}
-                        onClick={() => patch({ lines: draft.lines.filter(x => x.id !== l.id) })}><Trash2 className="w-3.5 h-3.5" /></button>}
-                    </td>
-                  </tr>
+                  <React.Fragment key={l.id}>
+                    <tr>
+                      <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
+                      <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
+                      <td className="p-1"><input className={NUM} inputMode="decimal" aria-label={`Số lượng dòng ${i + 1}`} value={l.qty} disabled={locked} onChange={e => patchLine(l.id, { qty: e.target.value })} /></td>
+                      {l.parts ? (<>
+                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>Theo cấu thành</td>
+                        <td className="p-1 text-right whitespace-nowrap" data-testid={`unit-price-${i + 1}`}>{money(toNumber(l.unitPrice))}</td>
+                      </>) : (<>
+                        {([['length', 'Dài'], ['width', 'Rộng']] as const).map(([key, label]) => (
+                          <td key={key} className="p-1"><input className={NUM} inputMode="decimal" aria-label={`${label} dòng ${i + 1}`} value={l[key]} disabled={locked} onChange={e => patchLine(l.id, { [key]: e.target.value })} /></td>
+                        ))}
+                        <td className="p-1"><MoneyInput className={NUM} aria-label={`Đơn giá dòng ${i + 1}`} value={l.unitPrice} disabled={locked} onChange={unitPrice => patchLine(l.id, { unitPrice })} /></td>
+                      </>)}
+                      <td className="p-1 text-right font-bold whitespace-nowrap">{money(lineTotal(l))}</td>
+                      <td className="p-1">
+                        {!locked && <div className="flex gap-1">
+                          <button type="button" className={BTN} aria-label={`Nhân bản dòng ${i + 1}`} title="Nhân bản hạng mục" onClick={() => duplicate(l)}><Copy className="w-3.5 h-3.5" /></button>
+                          <button type="button" className={BTN} aria-label={`Xóa dòng ${i + 1}`} disabled={draft.lines.length === 1}
+                            onClick={() => patch({ lines: draft.lines.filter(x => x.id !== l.id) })}><Trash2 className="w-3.5 h-3.5" /></button>
+                        </div>}
+                      </td>
+                    </tr>
+                    {l.parts && (
+                      <tr><td colSpan={8} className="p-1 pb-3">
+                        <CompositionParts row={i + 1} parts={l.parts} defaultWastage={sector.rates.wastage} disabled={locked} onChange={parts => patchLine(l.id, { parts })} />
+                      </td></tr>
+                    )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>
-          {!locked && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
+          {!locked && (
+            <div className="flex flex-wrap gap-2">
+              {(byUnit || !byParts) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
+              {byParts && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newCompositionLine(sector.rates.wastage, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục cấu thành</button>}
+            </div>
+          )}
+          {hasParts && (
+            <div className="rounded-xl border border-slate-200 p-3">
+              <div className="grid grid-cols-3 gap-2 sm:max-w-md">
+                {([['labor', 'Nhân công %'], ['general', 'Chi phí chung %'], ['profit', 'Lợi nhuận %']] as const).map(([key, label]) => (
+                  <div key={key}><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor={`quote_${key}`}>{label}</label>
+                    <input id={`quote_${key}`} className={NUM} inputMode="decimal" disabled={locked} value={draft.rates?.[key] ?? '0'}
+                      onChange={e => patch({ rates: { labor: '0', general: '0', profit: '0', ...draft.rates, [key]: e.target.value } })} /></div>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-500">Đơn giá = giá gốc cộng ba tỷ lệ trên. Bản in gửi khách không hiện cấu thành và các tỷ lệ này.</p>
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
@@ -288,7 +333,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             <p className="text-sm font-bold">Báo giá của dự án</p>
             {!methodMissing && <button type="button" className={BTN_PRIMARY} onClick={() => open(emptyQuote(sector))}><Plus className="w-3.5 h-3.5" /> Lập báo giá</button>}
           </div>
-          {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính "Đơn giá". Các cách tính khác sẽ làm sau; vào "Sửa lĩnh vực" để chọn thêm.</p>}
+          {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính "Đơn giá" hoặc "Cấu thành". "Bóc khối lượng" sẽ làm sau; vào "Sửa lĩnh vực" để chọn thêm.</p>}
           {quotes.length === 0 && legacyQuotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
           {quotes.map(q => (
             <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">

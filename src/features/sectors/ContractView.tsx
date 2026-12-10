@@ -8,6 +8,7 @@ import RichTextEditor from '../../components/RichTextEditor';
 import { sanitizeHTML } from '../../lib/sanitize';
 import { exportHtmlToWord } from '../../lib/wordExport';
 import type { ArchivedQuote } from '../../types';
+import { formatNumber } from './engines/money';
 import { buildContractHtml, contractBasis, type BusinessParty } from './contractTemplate';
 import { printHtml } from './printHtml';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
@@ -67,7 +68,7 @@ export default function ContractView({ quote, sectorName, otherApproved, canAppr
   const approve = () => {
     if ((quote.totalAmount || 0) <= 0) { setError('Tổng tiền phải lớn hơn 0 mới duyệt được hợp đồng.'); return; }
     const extraNote = otherApproved ? `\nDự án đã có ${otherApproved} hợp đồng được duyệt, giá trị này sẽ CỘNG THÊM.` : '';
-    if (!window.confirm(`Duyệt hợp đồng ${(quote.totalAmount || 0).toLocaleString('vi-VN')} đ? Số này sẽ tính vào Công Nợ Thu.${extraNote}`)) return;
+    if (!window.confirm(`Duyệt hợp đồng ${formatNumber(quote.totalAmount || 0)} đ? Số này sẽ tính vào Công Nợ Thu.${extraNote}`)) return;
     run(async () => {
       const next = await change({
         ...withHtml(html, { contractApprovedBy: approverName, contractApprovedAt: new Date().toLocaleString('vi-VN') }),
