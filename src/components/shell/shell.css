@@ -134,6 +134,9 @@ html, body { touch-action: pan-x pan-y; }
 /* Tiêu đề: nền xanh LoLo, chữ trắng; ở điện thoại chừa vùng tai thỏ phía trên. Chữ trong tiêu đề phải ép màu vì index.css ép lớp text-white thành chữ tối. */
 .lx-drawer-head { background: var(--lx-2) !important; color: #fff !important; border-bottom: 0 !important;
   padding-top: max(var(--lx-safe-top), 14px) !important; padding-left: max(env(safe-area-inset-left, 0px), 16px) !important; padding-right: max(env(safe-area-inset-right, 0px), 16px) !important; }
+/* index.css ép nền TRẮNG cho .bg-slate-950 với độ ưu tiên cao hơn một lớp đơn → tiêu đề thành trắng, chữ trắng và nút Đóng biến mất.
+   :not(#_) chỉ để tăng độ ưu tiên cho màu nền (không loại phần tử nào). */
+.lx-drawer-head:not(#_) { background-color: var(--lx-2) !important; }
 .lx-drawer-head .lx-dh-title { color: #fff !important; }
 .lx-drawer-head .lx-dh-sub { color: rgba(255,255,255,.82) !important; }
 .lx-drawer-head .lx-dh-sub b, .lx-drawer-head .lx-dh-sub span { color: inherit !important; }

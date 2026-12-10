@@ -47,3 +47,11 @@ describe('thanh trạng thái iOS 26 (index.html)', () => {
     }
   });
 });
+
+// Lỗi thật: tiêu đề ngăn kéo thành trắng (mất tên dự án và nút Đóng) vì index.css ép background-color trắng cho .bg-slate-950
+describe('tiêu đề ngăn kéo', () => {
+  it('màu xanh đủ độ ưu tiên để quy tắc nền trắng của index.css không đè được', async () => {
+    const css = (await import('node:fs')).readFileSync('src/components/shell/shell.css', 'utf8');
+    expect(css).toContain('.lx-drawer-head:not(#_) { background-color: var(--lx-2) !important; }');
+  });
+});
