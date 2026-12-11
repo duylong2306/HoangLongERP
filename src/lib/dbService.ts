@@ -409,7 +409,9 @@ async function insertSupabase(tableName: string, item: any): Promise<boolean> {
   console.log(`[DB] Inserting into ${tableName}:`, { id: item.id, keys: Object.keys(snakeItem) });
   // Queue giới hạn concurrency (xem phần Write Queue ở trên).
   return await enqueueWrite(async () => {
-    const { data, error } = await supabase.from(tableName).insert(snakeItem).select();
+    const insertQuery = supabase.from(tableName).insert(snakeItem);
+    // Bảng employees chỉ được đòi trả về cột id (xem saveSupabase)
+    const { data, error } = await (tableName === 'employees' ? insertQuery.select('id') : insertQuery.select());
     if (error) {
       if (error.code === '23505') {
         console.warn(`[DB] ⚠️ ${tableName}: id "${item.id}" đã tồn tại — không ghi đè.`);
@@ -811,6 +813,10 @@ export const dbService = {
     // Cho phép lưu bản ghi đầy đủ hoặc cập nhật một phần (upsert chỉ ghi đè các cột được truyền).
     async save(employee: Partial<Employee> & { id: string }): Promise<void> {
       await saveSupabase('employees', employee, 'company_id,id');
+    },
+    // Thêm hồ sơ MỚI: chỉ chèn, mã đã có thì trả false và KHÔNG ghi đè (save ở trên là upsert, sẽ đè người cũ).
+    async create(employee: Partial<Employee> & { id: string }): Promise<boolean> {
+      return insertSupabase('employees', employee);
     },
     async delete(id: string): Promise<void> {
       await deleteSupabase('employees', id);

@@ -3127,6 +3127,8 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
 
   // Simulation actions
   // ===================== BLOCK HỒ SƠ NHÂN VIÊN (profiles) =====================
+  // Chặn bấm "Lưu" 2 lần trong lúc đang chờ máy chủ
+  const creatingEmpRef = React.useRef(false);
   const handleCreateEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     // Kiểm tra quyền "Thêm" module Hệ Thống Nhân Sự (khớp checkbox ↳ Hệ thống Nhân sự trong
@@ -3145,14 +3147,23 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
       status: 'working',
       docsCount: 3
     };
-    setEmployees([...employees, profile]);
-    setShowEmpModal(false);
-    // Đồng bộ lên Supabase
+    // Lưu lên máy chủ TRƯỚC rồi mới thêm vào danh sách: trùng mã hay lỗi mạng thì giữ nguyên form để làm lại
+    if (creatingEmpRef.current) return;
+    creatingEmpRef.current = true;
     try {
-      await dbService.employees.save(profile);
+      if (!(await dbService.employees.create(profile))) {
+        addToast({ title: '⛔ Trùng mã nhân viên', message: `Mã ${id} đã có người dùng nên chưa thêm được. Hãy tải lại trang rồi thêm lại.`, type: 'error' });
+        return;
+      }
     } catch (err) {
       console.warn('Lưu hồ sơ nhân sự lên Supabase thất bại:', err);
+      addToast({ title: '⛔ Chưa thêm được', message: 'Không lưu được hồ sơ lên máy chủ. Hãy kiểm tra mạng rồi thử lại.', type: 'error' });
+      return;
+    } finally {
+      creatingEmpRef.current = false;
     }
+    setEmployees([...employees, profile]);
+    setShowEmpModal(false);
     addToast({ title: '✅ Thành công', message: `🎉 Đã thêm hồ sơ nhân sự mã ${id} cho anh/chị ${newEmp.name} thành công.`, type: 'success' });
   };
 
