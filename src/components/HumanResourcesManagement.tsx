@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { SalaryScale, Employee } from '../types';
 import { dbService } from '../lib/dbService';
+import { nextEmployeeId } from '../lib/employeeId';
 import { recordPermissionAudit, diffRoleGroups } from '../lib/permissionAudit';
 import { defaultPermissionsForNewGroup } from '../lib/roleGroupDefaults';
 import { companyScopedKey } from '../lib/supabase';
@@ -3135,7 +3136,7 @@ export default function HumanResourcesManagement({ currentUser, projects = [], c
       setShowEmpModal(false);
       return;
     }
-    const id = `NV${String(employees.length + 1).padStart(3, '0')}`;
+    const id = nextEmployeeId(employees);
     const profile: EmployeeProfile = {
       ...newEmp,
       id,

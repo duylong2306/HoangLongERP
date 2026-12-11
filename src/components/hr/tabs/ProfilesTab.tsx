@@ -269,24 +269,42 @@ export default function ProfilesTab({
     });
   };
 
-  const handleBulkDelete = () => {
+  // Xóa hồ sơ trên máy chủ, CHỈ với người chưa có dữ liệu nào. Người đã có chấm công, lương, công việc...
+  // phải giữ hồ sơ (chuyển trạng thái "Nghỉ việc"), nếu không dữ liệu cũ mất tên và không đối chiếu được.
+  // Trả về mã những hồ sơ đã xóa thật; hồ sơ bị chặn hoặc lỗi thì báo lý do.
+  const deleteIfUnused = async (list: EmployeeProfile[]): Promise<string[]> => {
+    const done: string[] = [];
+    const blocked: string[] = [];
+    for (const emp of list) {
+      try {
+        const linked = await dbService.employees.linkedData(emp.id);
+        if (linked.length) { blocked.push(`${emp.name} (còn ${linked.join(', ')})`); continue; }
+        await dbService.employees.delete(emp.id);
+        done.push(emp.id);
+      } catch (err) {
+        console.warn(`Xóa nhân viên ${emp.id} thất bại:`, err);
+        blocked.push(`${emp.name} (chưa kiểm tra hoặc chưa xóa được, thử lại sau)`);
+      }
+    }
+    if (blocked.length) {
+      addToast({ title: '⛔ Không xóa được', message: `${blocked.join('; ')}. Nếu người này đã nghỉ, hãy bấm Sửa và chuyển trạng thái sang "Nghỉ việc".`, type: 'warning' });
+    }
+    return done;
+  };
+
+  const handleBulkDelete = async () => {
     if (selectedRows.size === 0) return;
     if (window.confirm(`⚠️ Bạn có chắc chắn muốn xóa ${selectedRows.size} nhân viên được chọn không?\nHành động này không thể hoàn tác.`)) {
-      const idsToDelete = Array.from(selectedRows);
-      const deletedEmps = employees.filter(e => selectedRows.has(e.id));
-      setEmployees(employees.filter(e => !selectedRows.has(e.id)));
+      const done = await deleteIfUnused(employees.filter(e => selectedRows.has(e.id)));
       setSelectedRows(new Set());
       setSelectAll(false);
-      if (selectedEmpId && selectedRows.has(selectedEmpId)) {
+      if (!done.length) return;
+      setEmployees(employees.filter(e => !done.includes(e.id)));
+      if (selectedEmpId && done.includes(selectedEmpId)) {
         setSelectedEmpId(null);
         setIsEditingEmp(false);
       }
-      // Đồng bộ xóa lên Supabase
-      deletedEmps.forEach(emp => {
-        dbService.employees.delete(emp.id).catch(err =>
-          console.warn(`Xóa nhân viên ${emp.id} trên Supabase thất bại:`, err));
-      });
-      addToast({ title: '✅ Đã xóa', message: `Đã xóa ${idsToDelete.length} nhân viên.`, type: 'success' });
+      addToast({ title: '✅ Đã xóa', message: `Đã xóa ${done.length} nhân viên.`, type: 'success' });
     }
   };
 
@@ -664,17 +682,15 @@ export default function ProfilesTab({
                     className="h-9 px-3.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"><UserPlus className="w-4 h-4" /> Tạo tài khoản</button>
                   <span className="flex-1" />
                   <button type="button" aria-label="Xóa hồ sơ" title="Xóa hồ sơ" data-testid="profile-delete"
-                    onClick={() => {
+                    onClick={async () => {
                       if (emp.id === 'NV_ADMIN' || emp.id === 'emp_admin' || emp.name === 'Administrator') {
                         addToast({ title: '🔒 Bị khóa', message: 'Không thể xóa tài khoản quản trị viên hệ thống (admin). Tài khoản này được bảo vệ và không thể xóa.', type: 'warning' });
                         return;
                       }
                       if (window.confirm(`⚠️ Bạn có chắc chắn muốn xóa vĩnh viễn hồ sơ nhân sự của ${emp.name} (${emp.id}) không?\nHành động này không thể hoàn tác.`)) {
+                        if (!(await deleteIfUnused([emp])).length) return;
                         setEmployees(employees.filter(e => e.id !== emp.id));
                         setSelectedEmpId(null);
-                        // Đồng bộ xóa lên Supabase
-                        dbService.employees.delete(emp.id).catch(err =>
-                          console.warn(`Xóa nhân viên ${emp.id} trên Supabase thất bại:`, err));
                       }
                     }}
                     className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-4 h-4" /></button>

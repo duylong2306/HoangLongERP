@@ -1,6 +1,13 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ProfilesTab, { formatDisplayDate } from '../tabs/ProfilesTab';
+
+// Giả lớp dữ liệu: mặc định nhân viên chưa có dữ liệu gì nên xóa được
+const db = vi.hoisted(() => ({ linkedData: vi.fn(), delete: vi.fn(), save: vi.fn() }));
+vi.mock('../../../lib/dbService', async (orig) => {
+  const mod: any = await orig();
+  return { ...mod, dbService: { ...mod.dbService, employees: db } };
+});
 
 // Thẻ chi tiết nhân viên (thiết kế mới).
 const EMP: any = {
@@ -56,7 +63,9 @@ describe('Thẻ chi tiết nhân viên', () => {
     expect(p.setSelectedEmpId).toHaveBeenCalledWith(null);
   });
 
-  it('Xóa: hỏi xác nhận; bấm Hủy thì không xóa, đồng ý thì bỏ nhân viên khỏi danh sách', () => {
+  beforeEach(() => { db.linkedData.mockReset().mockResolvedValue([]); db.delete.mockReset().mockResolvedValue(undefined); });
+
+  it('Xóa: hỏi xác nhận; bấm Hủy thì không xóa, đồng ý thì bỏ nhân viên khỏi danh sách', async () => {
     const p = setup();
     const confirmSpy = vi.spyOn(window, 'confirm');
     confirmSpy.mockReturnValueOnce(false);
@@ -64,7 +73,22 @@ describe('Thẻ chi tiết nhân viên', () => {
     expect(p.setEmployees).not.toHaveBeenCalled();
     confirmSpy.mockReturnValueOnce(true);
     fireEvent.click(screen.getByTestId('profile-delete'));
-    expect(p.setEmployees).toHaveBeenCalledWith([]);
+    await waitFor(() => expect(p.setEmployees).toHaveBeenCalledWith([]));
+    expect(db.delete).toHaveBeenCalledWith('NV004');
+    confirmSpy.mockRestore();
+  });
+
+  it.each([
+    ['còn dữ liệu', () => db.linkedData.mockResolvedValue(['chấm công', 'bảng lương']), 'còn chấm công, bảng lương'],
+    ['không kiểm tra được', () => db.linkedData.mockRejectedValue(new Error('mất mạng')), 'thử lại sau'],
+  ])('Xóa: %s thì giữ hồ sơ và báo lý do', async (_name, arrange, reason) => {
+    arrange();
+    const p = setup();
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(screen.getByTestId('profile-delete'));
+    await waitFor(() => expect(p.addToast).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining(reason) })));
+    expect(db.delete).not.toHaveBeenCalled();
+    expect(p.setEmployees).not.toHaveBeenCalled();
     confirmSpy.mockRestore();
   });
 });

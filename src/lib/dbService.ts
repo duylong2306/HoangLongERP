@@ -814,6 +814,30 @@ export const dbService = {
     },
     async delete(id: string): Promise<void> {
       await deleteSupabase('employees', id);
+    },
+    /**
+     * Những loại dữ liệu còn gắn với nhân viên (rỗng = xóa hồ sơ được).
+     * Hỏi thẳng máy chủ vì trình duyệt có thể chưa tải đủ. Không kiểm tra được thì NÉM LỖI để không xóa nhầm.
+     */
+    async linkedData(id: string): Promise<string[]> {
+      const supabase = getSupabase();
+      if (!supabase) throw new Error('Supabase chưa được cấu hình');
+      const companyId = getCurrentCompanyId();
+      const checks = [
+        ['chấm công', 'attendance_records', 'emp_id'],
+        ['bảng lương', 'hrm_payroll_records', 'emp_id'],
+        ['đơn nghỉ phép', 'hrm_leaves', 'emp_id'],
+        ['công việc được giao', 'tasks', 'assignee_id'],
+        ['dự án phụ trách', 'projects', 'pm_id'],
+      ] as const;
+      const found = await Promise.all(checks.map(async ([label, table, column]) => {
+        let query = supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, id);
+        if (companyId) query = query.eq('company_id', companyId);
+        const { count, error } = await query;
+        if (error) throw new Error(`Không kiểm tra được ${label}: ${error.message}`);
+        return count ? label : '';
+      }));
+      return found.filter(Boolean);
     }
   },
 
