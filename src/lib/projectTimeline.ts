@@ -17,6 +17,10 @@ export interface TimelineItem {
   state: TimelineState;
   daysLeft: number | null;
   progress: number;
+  /** Ngày hoàn thành đã ghi (nếu có); khi đó thanh kết thúc tại ngày này */
+  completed: Date | null;
+  /** Hoàn thành trễ hạn bao nhiêu ngày (0 = đúng hạn hoặc không có hạn) */
+  lateBy: number;
 }
 
 /** Số ngày từ a đến b (cả hai đã ở 00:00; làm tròn để không lệch vì đổi giờ). */
@@ -66,7 +70,9 @@ export function toMissionBar(m: Pick<SubTaskMission, 'createdAt' | 'deadline' | 
 export function toTimelineItem(project: Project, tasks: Pick<Task, 'projectId' | 'status'>[], columns: KanbanColumn[], now = new Date()): TimelineItem {
   const colId = getProjectColumnId(project, columns);
   const noDeadline = !!columns.find(c => c.id === colId)?.automation?.noDeadline;
-  const done = isInDoneStage(project, columns);
+  const completed = localDay(project.completedAt || undefined);
+  const done = !!completed || isInDoneStage(project, columns);
+  const deadline = getProjectDeadline(project);
   const daysLeft = done || noDeadline ? null : getProjectDaysLeft(project, now);
   const state: TimelineState = done ? 'done'
     : daysLeft === null ? 'none'
@@ -75,7 +81,9 @@ export function toTimelineItem(project: Project, tasks: Pick<Task, 'projectId' |
   return {
     project,
     start: parseDay(project.startDate),
-    end: getProjectDeadline(project),
+    end: completed || deadline,
+    completed,
+    lateBy: completed && deadline ? Math.max(0, diffDays(deadline, completed)) : 0,
     state,
     daysLeft,
     progress: computeProjectProgress(project, tasks, columns).value,

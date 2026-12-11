@@ -38,6 +38,8 @@ export interface KanbanColumnAutomation {
   textStyleStyleColor?: string;
   /** Bật = thẻ dự án nằm ở cột này thì KHÔNG tính thời hạn (không hiện "Trễ n ngày"/"Còn n ngày", không đẩy lên đầu cột). VD cột HOÀN THÀNH. */
   noDeadline?: boolean;
+  /** Bật = kéo thẻ dự án vào cột này thì ghi ngày giờ đó làm "Ngày hoàn thành dự án". */
+  setCompletedDate?: boolean;
 }
 
 export interface KanbanColumn {
@@ -299,3 +301,29 @@ export const updateColumnAutomationReducer = (
     return { ...c, automation: curAuto };
   });
 };
+
+/**
+ * Ngày hoàn thành dự án khi thẻ đổi cột. Trả về phần cần cập nhật ({} = giữ nguyên).
+ * - Vào cột có bật "Ghi ngày hoàn thành": ghi ngày giờ lúc kéo. Đi giữa 2 cột cùng bật thì giữ ngày đầu tiên.
+ * - Kéo LÙI về trước cột đó (mở lại việc): xóa ngày. Đi tiếp sang cột sau (Bảo hành, Lưu trữ...): giữ nguyên.
+ */
+export function completionUpdate(
+  project: Pick<Project, 'completedAt'>, columns: KanbanColumn[], fromId: string | undefined, toId: string, now = new Date(),
+): { completedAt?: string | null } {
+  const to = columns.findIndex(c => c.id === toId);
+  if (to < 0 || fromId === toId) return {};
+  if (columns[to].automation?.setCompletedDate) {
+    const keep = !!project.completedAt && !!columns.find(c => c.id === fromId)?.automation?.setCompletedDate;
+    return keep ? {} : { completedAt: now.toISOString() };
+  }
+  const first = columns.findIndex(c => c.automation?.setCompletedDate);
+  return project.completedAt && first >= 0 && to < first ? { completedAt: null } : {};
+}
+
+/** "dd/mm/yyyy HH:mm" theo giờ máy. */
+export function formatDateTime(iso?: string | null): string {
+  const d = new Date(iso || '');
+  if (isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}

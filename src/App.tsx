@@ -1,6 +1,6 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
-import { findCompletedColumnId } from './lib/kanbanLogic';
+import { findCompletedColumnId, completionUpdate } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
@@ -2651,7 +2651,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           ...p,
           status,
           progress,
-          ...(doneColumnId ? { kanbanColumnId: doneColumnId } : {})
+          ...(doneColumnId ? { kanbanColumnId: doneColumnId, ...completionUpdate(p, kanbanColsBySector[p.type] || [], p.kanbanColumnId, doneColumnId) } : {})
         };
       }
       return p;

@@ -197,7 +197,7 @@ export default function ProjectTimeline({ projects, tasks, columns, employeesByI
 
           {rows.length === 0 && <div className="p-6 text-center text-xs text-slate-500 sticky left-0">{filtering ? 'Không có dự án nào khớp bộ lọc.' : 'Không có dự án nào.'}</div>}
 
-          {rows.map(({ project: p, start, end, state, daysLeft, progress, tasks: projectList, expand }) => {
+          {rows.map(({ project: p, start, end, state, daysLeft, progress, completed, lateBy, tasks: projectList, expand }) => {
             const open = expand !== flipped.has(p.id);
             const stage = columns.find(c => c.id === getProjectColumnId(p, columns))?.name || '';
             const pm = employeesById.get(p.pmId)?.name || 'Chưa gán';
@@ -206,7 +206,8 @@ export default function ProjectTimeline({ projects, tasks, columns, employeesByI
             const left = barStart ? x(barStart) : 0;
             const barW = barStart && end ? (diffDays(barStart, end) + 1) * px : 0;
             const overW = state === 'late' && daysLeft !== null ? -daysLeft * px : 0;
-            const label = state === 'done' ? 'Hoàn thành' : !end ? 'Chưa đặt hạn' : state === 'late' ? `Trễ ${-(daysLeft as number)} ngày` : `Hạn ${vn(end)}`;
+            const label = completed ? `Hoàn thành ${vn(completed)}${lateBy ? ` · trễ ${lateBy} ngày` : ''}`
+              : state === 'done' ? 'Hoàn thành' : !end ? 'Chưa đặt hạn' : state === 'late' ? `Trễ ${-(daysLeft as number)} ngày` : `Hạn ${vn(end)}`;
             const projectTasks = open ? projectList : [];
             return (
               <React.Fragment key={p.id}>

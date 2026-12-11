@@ -59,6 +59,7 @@ create table if not exists public.projects (
   status                text,                 -- new|processing|paused|completed|cancelled
   progress              numeric,
   progress_manual       numeric,              -- PM/Giám đốc ghi đè tiến độ (null = tự tính theo cột + việc con)
+  completed_at          timestamptz,          -- ngày giờ hoàn thành (ghi khi kéo thẻ vào cột có bật "Ghi ngày hoàn thành")
   notes                 text,
   image                 text,
   documents             jsonb,                -- ProjectDoc[]

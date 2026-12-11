@@ -158,6 +158,8 @@ export interface Project {
   progress: number;
   /** PM/Giám đốc ghi đè tiến độ (0–100). null/không có = tiến độ TỰ TÍNH theo cột + việc con (lib/projectProgress.ts). */
   progressManual?: number | null;
+  /** Ngày giờ hoàn thành dự án (ISO). Tự ghi khi thẻ được kéo vào cột có bật "Ghi ngày hoàn thành"; null = chưa hoàn thành. */
+  completedAt?: string | null;
   notes?: string;
   image?: string;
   documents?: ProjectDoc[]; // Bộ tài liệu hồ sơ dự án gồm: Báo giá, Hợp đồng, Nghiệm thu, Thanh lý

@@ -12,7 +12,7 @@ import { getProjectDaysLeft, compareByDaysLeft } from '../lib/projectDeadline';
 import { computeProjectProgress } from '../lib/projectProgress';
 import { quoteTabOfType, builtinSectorKey, isCustomSector } from '../features/sectors/registry';
 import { quoteSectorsOfType } from '../features/sectors/customSectors';
-import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS } from '../lib/kanbanLogic';
+import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS, completionUpdate, formatDateTime } from '../lib/kanbanLogic';
 import { useNotification } from '../context';
 import {
   Plus, Search, Edit2, Check, Settings, Play, ArrowRight, CheckSquare,
@@ -548,7 +548,7 @@ export default function ProjectKanbanBoard({
     return () => { window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close); };
   }, [openColMenuId]);
   const [selectedActionType, setSelectedActionType] = useState<
-    'assignee' | 'statusSet' | 'status' | 'approval' | 'subtask' | 'textStyle' | 'noDeadline'
+    'assignee' | 'statusSet' | 'status' | 'approval' | 'subtask' | 'textStyle' | 'noDeadline' | 'completedDate'
   >('assignee');
   const [activeSubtaskRuleIndex, setActiveSubtaskRuleIndex] = useState<number | null>(null);
 
@@ -1355,8 +1355,12 @@ export default function ProjectKanbanBoard({
         }
 
         updates.kanbanColumnId = finalTargetColId;
-        
+        // Ngày hoàn thành dự án theo cấu hình cột (ghi khi vào, xóa khi kéo lùi)
+        const completion = completionUpdate(proj, columns, originalColId, finalTargetColId);
+        Object.assign(updates, completion);
+
         let ruleLogs: string[] = [];
+        if (completion.completedAt) ruleLogs.push(`Ghi ngày hoàn thành dự án: ${formatDateTime(completion.completedAt)}`);
         if (targetCol.automation) {
           const rule = targetCol.automation;
 
@@ -2622,6 +2626,8 @@ export default function ProjectKanbanBoard({
               // 2. Run target column automation rules when initializing
               const targetCol = columns.find(c => c.id === newProjColumnId);
               let ruleLogs: string[] = [];
+              // Tạo thẳng vào cột hoàn thành thì ngày hoàn thành là lúc tạo
+              if (targetCol?.automation?.setCompletedDate) customProject.completedAt = new Date().toISOString();
               if (targetCol && targetCol.automation) {
                 const rule = targetCol.automation;
 
@@ -3205,6 +3211,7 @@ export default function ProjectKanbanBoard({
               col.automation?.statusSet,
               col.automation?.statusUpdate,
               col.automation?.noDeadline,
+              col.automation?.setCompletedDate,
               (col.automation?.textStyleStyleItalic || col.automation?.textStyleStyleBold || col.automation?.textStyleStyleStrike || col.automation?.textStyleStyleColor),
               col.automation?.approvalRole && col.automation.approvalRole !== 'none',
               col.automation?.subtaskTitle || (col.automation?.subtaskTitles && col.automation.subtaskTitles.some(t => !!t))
@@ -3378,7 +3385,13 @@ export default function ProjectKanbanBoard({
                                 <span className="text-slate-600 font-semibold truncate flex-1">PM: {pmName}</span>
                               </div>
                               {/* Số ngày còn lại (nhỏ): đỏ khi trễ hạn, cam khi ≤ 7 ngày, xám còn lại */}
-                              {daysLeft !== null && (
+                              {p.completedAt && (
+                                <div className="flex items-center gap-1 min-w-0" data-testid={`project-completed-at-${p.id}`}>
+                                  <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600" />
+                                  <span className="font-semibold truncate text-emerald-700">Hoàn thành {formatDateTime(p.completedAt)}</span>
+                                </div>
+                              )}
+                              {daysLeft !== null && !p.completedAt && (
                                 <div className="flex items-center gap-1 min-w-0" data-testid={`project-days-left-${p.id}`}>
                                   <Clock className={`w-3 h-3 shrink-0 select-none ${daysLeft < 0 ? 'text-rose-500' : daysLeft <= 7 ? 'text-amber-500' : 'text-slate-400'}`} />
                                   <span className={`font-semibold truncate ${daysLeft < 0 ? 'text-rose-600' : daysLeft <= 7 ? 'text-amber-600' : 'text-slate-500'}`}>
@@ -3744,11 +3757,18 @@ export default function ProjectKanbanBoard({
                           return <strong className="text-slate-900 font-extrabold">{d.toLocaleDateString('vi-VN')}</strong>;
                         })()}
                       </div>
+                      {selectedProject.completedAt && (
+                        <div className="flex justify-between items-center">
+                          <span>✅ Ngày hoàn thành dự án:</span>
+                          <strong className="text-emerald-700 font-extrabold">{formatDateTime(selectedProject.completedAt)}</strong>
+                        </div>
+                      )}
                       <div className="flex justify-between items-center">
                         <span>⏳ Số ngày còn lại:</span>
                         {(() => {
                           // Dự án đang ở cột đặt "Không tính thời hạn" (VD HOÀN THÀNH) → không đếm ngày, không báo trễ hạn
                           const curCol = columns.find(c => c.id === getProjectColumnId(selectedProject, columns));
+                          if (selectedProject.completedAt) return <span className="text-slate-500 italic">Đã hoàn thành</span>;
                           if (curCol?.automation?.noDeadline) return <span className="text-slate-500 italic">Không tính thời hạn (cột {curCol.name})</span>;
                           if (!editStartDate || !editDuration) {
                             return <span className="text-slate-650 italic">-</span>;
@@ -5342,6 +5362,7 @@ export default function ProjectKanbanBoard({
             : selectedActionType === 'assignee' ? !!activeCol.automation.assignId
             : selectedActionType === 'status' ? !!activeCol.automation.statusUpdate
             : selectedActionType === 'noDeadline' ? !!activeCol.automation.noDeadline
+            : selectedActionType === 'completedDate' ? !!activeCol.automation.setCompletedDate
             : selectedActionType === 'approval' ? (!!activeCol.automation.approvalRole && activeCol.automation.approvalRole !== 'none')
             : selectedActionType === 'subtask' ? (!!activeCol.automation.subtaskTitle || (activeCol.automation.subtaskTitles && activeCol.automation.subtaskTitles.some(t => !!t)))
             : false)
@@ -5383,6 +5404,15 @@ export default function ProjectKanbanBoard({
             iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
             iconColor: 'text-[#0d47c9]',
             isActive: (auto: any) => !!auto?.noDeadline,
+          },
+          completedDate: {
+            title: 'Ghi ngày hoàn thành dự án',
+            description: 'Kéo thẻ vào cột này là dự án được tính hoàn thành tại ngày giờ đó.',
+            helpText: 'Ngày giờ kéo thẻ vào cột được lưu làm "Ngày hoàn thành dự án". Kéo lùi thẻ về cột trước thì ngày này được xóa; chuyển tiếp sang cột sau (VD Bảo hành) thì giữ nguyên.',
+            icon: CheckCircle2,
+            iconBg: 'bg-[#e8efff] border border-[#bcd0ff]',
+            iconColor: 'text-[#0d47c9]',
+            isActive: (auto: any) => !!auto?.setCompletedDate,
           },
           textStyle: {
             title: 'Kiểu văn bản',
@@ -5441,6 +5471,7 @@ export default function ProjectKanbanBoard({
             // Deactivate
             if (selectedActionType === 'assignee') updates.assignId = undefined;
             else if (selectedActionType === 'noDeadline') updates.noDeadline = false;
+            else if (selectedActionType === 'completedDate') updates.setCompletedDate = false;
             else if (selectedActionType === 'status') updates.statusUpdate = undefined;
             else if (selectedActionType === 'approval') updates.approvalRole = 'none';
             else if (selectedActionType === 'subtask') {
@@ -5451,6 +5482,7 @@ export default function ProjectKanbanBoard({
             // Activate with default value
             if (selectedActionType === 'assignee') updates.assignId = employees[0]?.id || 'emp_3';
             else if (selectedActionType === 'noDeadline') updates.noDeadline = true;
+            else if (selectedActionType === 'completedDate') updates.setCompletedDate = true;
             else if (selectedActionType === 'status') updates.statusUpdate = findDoneColumnId() || columns[columns.length - 1]?.id || 'col_done';
             else if (selectedActionType === 'approval') updates.approvalRole = 'director';
             else if (selectedActionType === 'subtask') {
@@ -5561,6 +5593,18 @@ export default function ProjectKanbanBoard({
                       : 'Đang TẮT: thẻ dự án ở cột này vẫn hiện số ngày còn lại / trễ hẹn như bình thường.'}
                   </p>
                   <p className="text-[10px] text-slate-500">Bấm nút Bật/Tắt phía trên để đổi. Thời hạn của dự án vẫn được giữ nguyên, chỉ không hiển thị khi thẻ nằm ở cột này.</p>
+                </div>
+              );
+
+            case 'completedDate':
+              return (
+                <div className="space-y-2 text-left">
+                  <p className="text-[11px] text-slate-700">
+                    {auto.setCompletedDate
+                      ? 'Đang BẬT: thẻ được kéo vào cột này sẽ ghi ngày giờ hoàn thành dự án.'
+                      : 'Đang TẮT: cột này không ghi ngày hoàn thành.'}
+                  </p>
+                  <p className="text-[10px] text-slate-500">Bấm nút Bật/Tắt phía trên để đổi. Thẻ đã nằm sẵn trong cột chưa có ngày; kéo ra rồi kéo vào lại để ghi.</p>
                 </div>
               );
 
