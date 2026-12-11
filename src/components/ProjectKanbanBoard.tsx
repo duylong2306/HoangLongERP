@@ -13,6 +13,7 @@ import { computeProjectProgress } from '../lib/projectProgress';
 import { quoteTabOfType, builtinSectorKey, isCustomSector } from '../features/sectors/registry';
 import { quoteSectorsOfType } from '../features/sectors/customSectors';
 import { getDefaultColumns, getColumnStyleDetails, getProjectColumnId, getAbbrev, addColumnReducer, deleteColumnReducer, updateColumnReducer, updateColumnAutomationReducer, ensureColumnsHaveAutomationDefaults, KanbanColumn, AVAILABLE_CARD_COLORS, completionUpdate, formatDateTime } from '../lib/kanbanLogic';
+import { planColumnSync } from '../lib/columnSync';
 import { useNotification } from '../context';
 import {
   Plus, Search, Edit2, Check, Settings, Play, ArrowRight, CheckSquare,
@@ -21,7 +22,7 @@ import {
   HelpCircle, ChevronLeft, ChevronRight, CheckCircle2, Award, Zap, Briefcase, FileText, Save, Link,
   Users, Mail, Percent, ListTodo, RotateCcw, Calculator, Sliders, Type, MoreVertical,
   ZoomIn, ZoomOut, Lock
-, Scale, Clock} from 'lucide-react';
+, Scale, Clock, RefreshCw } from 'lucide-react';
 // MODULE NHẬP (Imports)
 // -----------------------
 // ./TaskDetailModal         → Modal chi tiết công việc (Task)
@@ -524,7 +525,7 @@ export default function ProjectKanbanBoard({
   // Vị trí menu "..." của cột (toạ độ màn hình, position: fixed) — tính lại mỗi lần mở để menu LUÔN nằm gọn trong màn hình:
   // sát mép phải thì xổ sang trái, sát mép dưới thì xổ lên trên. Dùng fixed để không bị khung cuộn ngang của bảng Kanban cắt mất.
   const [colMenuPos, setColMenuPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-  const COL_MENU_W = 208, COL_MENU_H = 140, COL_MENU_GAP = 6, COL_MENU_EDGE = 8;
+  const COL_MENU_W = 208, COL_MENU_H = 180, COL_MENU_GAP = 6, COL_MENU_EDGE = 8;
   const toggleColMenu = (colId: string, btn: HTMLElement) => {
     if (openColMenuId === colId) { setOpenColMenuId(null); return; }
     const r = btn.getBoundingClientRect();
@@ -538,6 +539,37 @@ export default function ProjectKanbanBoard({
     if (top + COL_MENU_H > vh - COL_MENU_EDGE) top = Math.max(COL_MENU_EDGE, r.top - COL_MENU_H - COL_MENU_GAP);
     setColMenuPos({ top, left });
     setOpenColMenuId(colId);
+  };
+  // Áp cấu hình mới cho các thẻ ĐANG nằm trong cột: tính trước, hỏi xác nhận rồi mới ghi (xem lib/columnSync.ts)
+  const syncColumnCards = (col: KanbanColumn) => {
+    const cards = projects.filter(p => (p.type === sector || (sector === 'construction' && p.type === 'general'))
+      && getProjectColumnId(p, columns) === col.id);
+    const plan = planColumnSync(cards, columns, col.id);
+    const missing = plan.noHistory ? `\n${plan.noHistory} thẻ không có nhật ký chuyển cột nên để trống ngày hoàn thành.` : '';
+    if (!plan.changes.length) {
+      addToast({ title: 'Không có gì cần đồng bộ', message: `Các thẻ ở cột "${col.name}" đã đúng cấu hình.${missing}`, type: 'info' });
+      return;
+    }
+    const statusName = STATUS_SET_OPTIONS.find(o => o.value === (col.automation?.statusSet || STATUS_SET_DEFAULT))?.label;
+    const lines = [
+      plan.status && `• ${plan.status} thẻ đổi trạng thái thành "${statusName}"`,
+      plan.completed && `• ${plan.completed} thẻ được ghi ngày hoàn thành (lấy theo lần kéo vào cột trước đây)`,
+      plan.style && `• ${plan.style} thẻ đổi kiểu chữ theo cột`,
+    ].filter(Boolean).join('\n');
+    setConfirmDialog({
+      title: `Đồng bộ cột "${col.name}"`,
+      message: `Sẽ cập nhật ${plan.changes.length}/${cards.length} thẻ:\n${lines}${missing}\n\nKhông tạo, không xóa công việc và không đổi trưởng dự án.`,
+      confirmText: 'Đồng bộ',
+      onConfirm: async () => {
+        let failed = 0;
+        for (const c of plan.changes) {
+          try { await onUpdateProject(c.id, c.updates); } catch { failed++; }
+        }
+        addToast(failed
+          ? { title: '⚠️ Đồng bộ chưa xong', message: `${failed} thẻ chưa lưu được. Hãy thử đồng bộ lại.`, type: 'warning' }
+          : { title: '✅ Đã đồng bộ', message: `Đã cập nhật ${plan.changes.length} thẻ ở cột "${col.name}".`, type: 'success' });
+      },
+    });
   };
   // Cuộn / đổi cỡ cửa sổ khi menu đang mở → đóng menu (vị trí fixed sẽ lệch khỏi nút)
   useEffect(() => {
@@ -3284,6 +3316,15 @@ export default function ProjectKanbanBoard({
                             <Settings className="w-3.5 h-3.5 text-[#0d47c9]" />
                             <span className="font-semibold">Cấu hình tự động</span>
                           </button>
+                          {canConfigureColumnAutomation && (
+                          <button
+                            onClick={() => { setOpenColMenuId(null); syncColumnCards(col); }}
+                            className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] text-slate-700 hover:bg-[#e8efff] hover:text-[#0d47c9] cursor-pointer transition-colors"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5 text-[#0d47c9]" />
+                            <span className="font-semibold">Đồng bộ theo cấu hình</span>
+                          </button>
+                          )}
                           <div className="my-1 border-t border-slate-200" />
                           <button
                             onClick={() => {
@@ -5604,7 +5645,7 @@ export default function ProjectKanbanBoard({
                       ? 'Đang BẬT: thẻ được kéo vào cột này sẽ ghi ngày giờ hoàn thành dự án.'
                       : 'Đang TẮT: cột này không ghi ngày hoàn thành.'}
                   </p>
-                  <p className="text-[10px] text-slate-500">Bấm nút Bật/Tắt phía trên để đổi. Thẻ đã nằm sẵn trong cột chưa có ngày; kéo ra rồi kéo vào lại để ghi.</p>
+                  <p className="text-[10px] text-slate-500">Bấm nút Bật/Tắt phía trên để đổi. Với thẻ đã nằm sẵn trong cột: mở menu ⋯ của cột, chọn "Đồng bộ theo cấu hình".</p>
                 </div>
               );
 
@@ -6816,7 +6857,7 @@ export default function ProjectKanbanBoard({
                 <h4 className="font-extrabold text-[14px] text-white">
                   {confirmDialog.title}
                 </h4>
-                <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">
+                <p className="text-[11px] text-slate-400 leading-relaxed font-semibold whitespace-pre-line">
                   {confirmDialog.message}
                 </p>
               </div>
