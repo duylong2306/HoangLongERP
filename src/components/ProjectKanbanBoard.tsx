@@ -7,6 +7,7 @@ import { exportProjectLogExcel } from '../lib/projectEventsExport';
 import ProjectActivityModal from './ProjectActivityModal';
 import { Project, ProjectStatus, Customer, Employee, Task, TaskUpdatePayload, TaskPriority, TaskStatus, ProjectDoc, Receipt, Payment, Quote, SubcontractorAdvanceProposal, ArchivedQuote, SubTaskMission, SubTaskMissionTemplate, Supplier, ChatMessage, ProjectType } from '../types';
 import ProjectProgressCard from './kanban/ProjectProgressCard';
+import ProjectTimeline from './kanban/ProjectTimeline';
 import { getProjectDaysLeft, compareByDaysLeft } from '../lib/projectDeadline';
 import { computeProjectProgress } from '../lib/projectProgress';
 import { quoteTabOfType, builtinSectorKey, isCustomSector } from '../features/sectors/registry';
@@ -1172,6 +1173,8 @@ export default function ProjectKanbanBoard({
 
   // 4. Searching & Filtering
   const [searchTerm, setSearchTerm] = useState('');
+  // Kiểu xem bảng dự án: thẻ Kanban (mặc định) hoặc lịch tiến độ (chỉ để xem)
+  const [boardView, setBoardView] = useState<'kanban' | 'timeline'>('kanban');
   const [selectedPmId, setSelectedPmId] = useState<string>('all');
 
   // Find selected project
@@ -2511,7 +2514,18 @@ export default function ProjectKanbanBoard({
           )}
 
           {/* Các nút Tạo Dự án / Tự động hóa / Thêm Cột / Khôi phục Mặc định chỉ hiện khi có quyền tương ứng (trước đây hiện mờ, bấm mới báo "Không có quyền") */}
+          {/* Chuyển kiểu xem: Kanban / Lịch tiến độ */}
+          <div className="flex gap-1 rounded-xl border border-[#bcd0ff] bg-[#e8efff] p-0.5" role="group" aria-label="Kiểu xem">
+            {([['kanban', 'Bảng Kanban'], ['timeline', 'Lịch tiến độ']] as const).map(([key, name]) => (
+              <button key={key} type="button" onClick={() => setBoardView(key)} aria-pressed={boardView === key}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold cursor-pointer ${boardView === key ? 'bg-white text-[#0d47c9] shadow-sm' : 'text-[#0a3aa8]'}`}>
+                {name}
+              </button>
+            ))}
+          </div>
+
           {/* Zoom Controls */}
+          {boardView === 'kanban' && (
           <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1 select-none text-[11px]">
             <span className="text-slate-400 font-bold text-[10px] uppercase mr-1">Thu phóng:</span>
             <button
@@ -2553,6 +2567,7 @@ export default function ProjectKanbanBoard({
             </button>
             <span className="text-[10px] text-emerald-400 font-mono font-bold w-9 text-right">{columnWidth}px</span>
           </div>
+          )}
         </div>
       </div>
 
@@ -3152,6 +3167,21 @@ export default function ProjectKanbanBoard({
           - Mỗi project card: kéo thả (onDrop/onDragOver), badge LT/HS/TP, nút mở drawer
           =========================================================================== */}
           {/* 3. MAIN KANBAN BOARD VIEWPORT */}
+      {boardView === 'timeline' ? (
+        <ProjectTimeline
+          projects={sectorProjects}
+          tasks={tasks}
+          columns={columns}
+          employeesById={employeesById}
+          visibleTasksOf={(project) => {
+            // Cùng quy tắc quyền xem công việc như trong ngăn chi tiết dự án
+            const matrix = loadTaskPermissionMatrix();
+            return (tasksByProjectId.get(project.id) || []).filter(t => canViewTask(currentUser, t, project, matrix));
+          }}
+          onOpen={setSelectedProjectId}
+          currentUserId={currentUser?.id}
+        />
+      ) : (
       <div className="overflow-x-auto pb-4" id="kanban_board_viewport">
         <div className="flex gap-4 min-w-[1280px] h-auto items-stretch" id="kanban_columns_row">
           {columns.map((col) => {
@@ -3378,6 +3408,7 @@ export default function ProjectKanbanBoard({
           })}
         </div>
       </div>
+      )}
 
       {/* ===========================================================================
             SECTION 2: DRAWER CHI TIẾT DỰ ÁN (Side Panel)
