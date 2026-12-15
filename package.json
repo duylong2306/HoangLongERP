@@ -22,6 +22,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "autoprefixer": "^10.4.21",
     "bcryptjs": "^3.0.3",
+    "docx-preview": "^0.4.1",
     "dompurify": "^3.4.11",
     "dotenv": "^17.2.3",
     "exceljs": "^4.4.0",

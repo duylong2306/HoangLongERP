@@ -18,7 +18,8 @@ import { loadTaskPermissionMatrix, syncTaskPermissionsFromCloud, saveTaskPermiss
 import { dbService } from '../../../lib/dbService';
 import SearchableMultiSelect from '../../SearchableMultiSelect';
 import { getCustomSectors } from '../../../features/sectors/customSectors';
-import { sectorPermissionCode, quotePermissionCode } from '../../../features/sectors/access';
+import { sectorPermissionCode, quotePermissionCode, FORM_TEMPLATE_CODE } from '../../../features/sectors/access';
+import { isDemoEnabled } from '../../../features/sectors/rollout';
 
 // Id các nhóm Admin luôn full quyền, không cho sửa checkbox. 'role_admin' là id quy ước cũ;
 // 'role_superadmin' là id THẬT của nhóm "Siêu Admin (Super Admin)" trong dữ liệu đang chạy — trước đây
@@ -854,6 +855,16 @@ export default function RolesTab(props: RolesTabProps) {
           });
         }
 
+        // Biểu Mẫu Hồ Sơ đứng cuối Thư Viện, chỉ ở công ty đã mở lĩnh vực tự tạo. Cố ý KHÔNG nằm trong parentChildrenMap:
+        // tick menu cha "Thư Viện" không được tự cấp quyền đăng/xóa biểu mẫu.
+        if (isDemoEnabled()) {
+          groupedModules.find(g => g.department === 'THƯ VIỆN & BÁO GIÁ')?.modules.push({
+            code: FORM_TEMPLATE_CODE,
+            name: '↳ Biểu Mẫu Hồ Sơ',
+            desc: 'Ai cũng xem và tải được. Tick Thêm / Sửa / Xóa để nhóm này quản lý biểu mẫu.',
+          });
+        }
+
         const modulesList = groupedModules.flatMap(g => g.modules);
 
         return (
@@ -1033,8 +1044,8 @@ export default function RolesTab(props: RolesTabProps) {
                               <td className="p-3 text-center">
                                 <input
                                   type="checkbox"
-                                  checked={isAdmin || perm.view}
-                                  disabled={isAdmin}
+                                  checked={isAdmin || perm.view || m.code === FORM_TEMPLATE_CODE}
+                                  disabled={isAdmin || m.code === FORM_TEMPLATE_CODE}
                                   onChange={() => togglePerm('view')}
                                   className="w-4 h-4 rounded border-slate-800 bg-slate-950 text-amber-500 focus:ring-amber-500 accent-amber-500 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                 />

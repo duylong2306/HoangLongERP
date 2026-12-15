@@ -1,10 +1,10 @@
 import { exportProjectLogExcel } from './lib/projectEventsExport';
 import { computeProjectProgress, columnsForProject } from './lib/projectProgress';
 import { findCompletedColumnId, completionUpdate } from './lib/kanbanLogic';
-import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
+import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, FORM_TEMPLATE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
-import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors } from './features/sectors/access';
+import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors, templateRights, FORM_TEMPLATE_CODE } from './features/sectors/access';
 import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
@@ -225,6 +225,7 @@ const DIRECTOR_SUBS: DirectorSub[] = ['summary', 'projects', 'hr', 'accounting',
 import PullToRefresh from './components/shell/PullToRefresh';
 const DemoOffice = React.lazy(() => import('./features/sectors/DemoOffice'));
 const QuoteOffice = React.lazy(() => import('./features/sectors/QuoteOffice'));
+const FormTemplates = React.lazy(() => import('./features/sectors/files/FormTemplates'));
 const DIRECTOR_TAB_OF: Record<DirectorSub, string> = { summary: 'director-summary', projects: 'director-projects', hr: 'director-hr', accounting: 'director-finance', warehouse: 'director-warehouse', subcontractor: 'director-subcontractor' };
 // Mã quyền của từng tab ("Tổng Hợp" dùng lại mã director_dashboard có sẵn nên nhóm đã tick từ trước vẫn xem được)
 const DIRECTOR_CODE_OF_TAB: Record<string, string> = { 'director-summary': 'director_dashboard', 'director-projects': 'director_projects', 'director-hr': 'director_hr', 'director-finance': 'director_finance', 'director-warehouse': 'director_warehouse', 'director-subcontractor': 'director_subcontractor' };
@@ -3455,6 +3456,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     // Phòng Dự Án Demo có quy tắc quyền riêng (xem canManageDemo ở trên)
     if (tab === CUSTOM_PROJECT_TAB) return canManageDemo || hasAnySectorPermission(demoAllowedTabs);
     if (tab === CUSTOM_QUOTE_TAB) return canManageDemo || hasAnyQuotePermission(demoAllowedTabs);
+    // Biểu mẫu hồ sơ: mọi người dùng của công ty đã mở tính năng đều xem và tải được
+    if (tab === FORM_TEMPLATE_TAB) return isDemoEnabled();
     if (currentUser.username === 'admin') return true;
     // Super admin bypass — query trực tiếp Supabase DB (không dùng localStorage)
     if (isSuperAdmin) return true;
@@ -3714,7 +3717,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
     // Lĩnh vực tự tạo nào được xem báo giá thì có mục "Hồ Sơ <tên>"; người không có quyền menu Thư Viện vẫn thấy các mục này
     const hasLibrary = isAccessible('library-office');
     const newSectorDocs = isAccessible(CUSTOM_QUOTE_TAB) ? docSectors : [];
-    if (hasLibrary || newSectorDocs.length > 0) {
+    const showForms = isAccessible(FORM_TEMPLATE_TAB);   // luôn nằm cuối Thư Viện
+    if (hasLibrary || newSectorDocs.length > 0 || showForms) {
       const q = (tab: string) => () => { setActiveTab(tab); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       const qSub = () => { localStorage.removeItem('hl_view_contract_id'); localStorage.removeItem('hl_preselected_task_id'); setActiveTab('quotes-subcontractor'); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       add('library', 'Thư Viện', <BookOpen className="lx-i" />, [
@@ -3724,6 +3728,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         hasLibrary && isAccessible('quotes-subcontractor') && leaf('quotes-subcontractor', 'Hồ Sơ Thầu Phụ', activeTab === 'quotes-subcontractor', qSub),
         ...newSectorDocs.map(sec => leaf(`docs-${sec.key}`, `Hồ Sơ ${sec.name}`, activeTab === CUSTOM_QUOTE_TAB && docsSector?.key === sec.key,
           () => { setDocsSectorKey(sec.key); setPreselectedDocType(null); q(CUSTOM_QUOTE_TAB)(); })),
+        showForms && leaf(FORM_TEMPLATE_TAB, 'Biểu Mẫu Hồ Sơ', activeTab === FORM_TEMPLATE_TAB, () => setActiveTab(FORM_TEMPLATE_TAB)),
       ]);
     }
     if (isAccessible('system-office')) {
@@ -3823,6 +3828,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
               {activeTab === CUSTOM_PROJECT_TAB && (demoSectors.find(s => s.key === openSectorKey)?.name || 'Phòng Dự Án Demo')}
               {activeTab === CUSTOM_QUOTE_TAB && (docsSector ? `Hồ Sơ ${docsSector.name}` : 'Hồ Sơ Lĩnh Vực Mới')}
+              {activeTab === FORM_TEMPLATE_TAB && 'Biểu Mẫu Hồ Sơ'}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -4025,7 +4031,15 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 canOpenLegacy={key => isAccessible(BUILTIN_SECTORS[key].quoteTab)}
                 initialTab={preselectedDocType === 'legal' ? 'legal' : 'quote'}
                 canManageFiles={canManageDemo}
+                templatePerms={templateRights(canManageDemo, a => hasModulePermission(currentUser?.id, FORM_TEMPLATE_CODE, a))}
               />
+            </React.Suspense>
+          )}
+
+          {activeTab === FORM_TEMPLATE_TAB && isAccessible(FORM_TEMPLATE_TAB) && (
+            <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
+              <FormTemplates sectors={demoSectors} currentUser={currentUser ?? undefined}
+                rights={templateRights(canManageDemo, a => hasModulePermission(currentUser?.id, FORM_TEMPLATE_CODE, a))} />
             </React.Suspense>
           )}
 

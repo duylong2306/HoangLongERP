@@ -1,8 +1,8 @@
 /** Đọc/ghi bảng `sector_files` và kho tệp riêng tư `project-files` (migration 20261209). */
 import { getSupabase, getCurrentCompanyId } from '../../../lib/supabase';
-import { MAX_FILE_BYTES, type SectorFile } from './model';
+import { MAX_FILE_BYTES, contentTypeOf, type SectorFile } from './model';
 
-export type NewFile = Pick<SectorFile, 'scope' | 'projectId' | 'sectorKey' | 'title' | 'note' | 'uploadedById' | 'uploadedByName'>;
+export type NewFile = Pick<SectorFile, 'scope' | 'projectId' | 'sectorKey' | 'title' | 'note' | 'docType' | 'uploadedById' | 'uploadedByName'>;
 
 export interface FileStore {
   list(filter: { scope: 'project'; projectId: string } | { scope: 'library' }): Promise<SectorFile[]>;
@@ -24,6 +24,9 @@ const client = () => {
 
 /** Lỗi "chưa chạy SQL" đổi thành câu dễ hiểu */
 const fail = (action: string, message: string): never => {
+  if (/doc_type/i.test(message)) {
+    throw new Error('Cột "Loại hồ sơ" chưa được bật trên máy chủ (chưa chạy SQL 20261216_sector_files_doc_type).');
+  }
   if (/sector_files|bucket not found/i.test(message) && /not find|does not exist|not found|schema cache/i.test(message)) {
     throw new Error('Chức năng hồ sơ chưa được bật trên máy chủ (chưa chạy SQL 20261209_sector_files).');
   }
@@ -39,7 +42,7 @@ export const defaultFileStore: FileStore = {
     if (error) fail('Tải danh sách', error.message);
     return (data || []).map((r: any) => ({
       id: r.id, scope: r.scope, projectId: r.project_id || undefined, sectorKey: r.sector_key || undefined,
-      title: r.title || '', note: r.note || undefined, fileName: r.file_name, path: r.path, size: Number(r.size) || 0,
+      title: r.title || '', note: r.note || undefined, docType: r.doc_type || undefined, fileName: r.file_name, path: r.path, size: Number(r.size) || 0,
       mime: r.mime || undefined, uploadedById: r.uploaded_by_id || undefined, uploadedByName: r.uploaded_by_name || undefined,
       createdAt: r.created_at,
     }));
@@ -52,12 +55,13 @@ export const defaultFileStore: FileStore = {
     const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
     // Tên trong kho chỉ gồm ký tự an toàn; tên gốc tiếng Việt lưu ở cột file_name
     const path = `${companyId}/${info.scope}/${(info.projectId || 'chung').replace(/[^a-zA-Z0-9_-]/g, '_')}/${id}.${ext}`;
-    const stored = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+    const stored = await supabase.storage.from(BUCKET).upload(path, file, { contentType: contentTypeOf(file.name) || file.type || 'application/octet-stream', upsert: false });
     if (stored.error) fail('Tải tệp lên', stored.error.message);
     const { error } = await supabase.from(TABLE).insert({
       company_id: companyId, id, scope: info.scope, project_id: info.projectId || null, sector_key: info.sectorKey || null,
       title: info.title, note: info.note || null, file_name: file.name, path, size: file.size, mime: file.type || null,
       uploaded_by_id: info.uploadedById || null, uploaded_by_name: info.uploadedByName || null,
+      ...(info.docType ? { doc_type: info.docType } : {}),   // chỉ gửi khi có, để hồ sơ dự án không phụ thuộc cột mới
     });
     if (error) {
       await supabase.storage.from(BUCKET).remove([path]);   // không để tệp mồ côi

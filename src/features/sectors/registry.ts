@@ -30,6 +30,7 @@ export const BUILTIN_SECTOR_KEYS = Object.keys(BUILTIN_SECTORS) as BuiltinSector
 /** Tab dành cho lĩnh vực tự tạo — màn hình sẽ làm ở bước "Phòng Dự Án Demo"; hiện chưa có dự án nào loại này. */
 export const CUSTOM_PROJECT_TAB = 'projects-demo';
 export const CUSTOM_QUOTE_TAB = 'quotes-demo';
+export const FORM_TEMPLATE_TAB = 'form-templates';   // Thư Viện → Biểu Mẫu Hồ Sơ
 
 export const isBuiltinSector = (type?: string | null): type is BuiltinSectorKey =>
   !!type && Object.prototype.hasOwnProperty.call(BUILTIN_SECTORS, type);

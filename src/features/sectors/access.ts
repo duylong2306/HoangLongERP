@@ -30,3 +30,15 @@ export const canQuoteSector = (sectorKey: string, allowedTabs: readonly string[]
 
 export const hasAnyQuotePermission = (allowedTabs: readonly string[]): boolean =>
   allowedTabs.some(t => t.startsWith('quotes-lv-'));
+
+/* BIỂU MẪU HỒ SƠ: ai đăng nhập cũng xem và tải được; chỉ việc QUẢN LÝ mới cấp quyền theo nhóm.
+ * Quản trị có đủ quyền; nhóm khác cần tick Thêm / Sửa / Xóa ở dòng "Biểu Mẫu Hồ Sơ" màn Phân Quyền. */
+export const FORM_TEMPLATE_CODE = 'form_templates';
+
+export interface TemplateRights { add: boolean; update: boolean; remove: boolean }
+
+export const templateRights = (isManager: boolean, has: (action: 'create' | 'edit' | 'delete') => boolean = () => false): TemplateRights => ({
+  add: isManager || has('create'),       // thêm biểu mẫu mới
+  update: isManager || has('edit'),      // tải bản mới thay bản đang dùng
+  remove: isManager || has('delete'),    // xóa hẳn tệp
+});

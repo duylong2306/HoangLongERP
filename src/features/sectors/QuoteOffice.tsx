@@ -11,6 +11,7 @@ import { contractFinalValue } from '../../lib/projectContract';
 import ContractView from './ContractView';
 import ProjectFiles from './files/ProjectFiles';
 import TemplateLibrary from './files/TemplateLibrary';
+import { templateRights, type TemplateRights } from './access';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
 import CompositionParts from './CompositionParts';
@@ -44,11 +45,12 @@ interface Props {
   initialTab?: OfficeTab;
   canManageFiles?: boolean;   // quản trị: sửa thư viện, xóa tệp của người khác
   fileStore?: FileStore;
+  templatePerms?: TemplateRights;   // quyền quản lý biểu mẫu; bỏ trống = theo canManageFiles
   canOpenLegacy?: (key: BuiltinSectorKey) => boolean;   // người dùng có được xem màn hồ sơ cũ không
   onlySector?: CustomSector;   // mở từ mục "Hồ Sơ <lĩnh vực>" trong Thư Viện
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [tab, setTab] = useState<OfficeTab>(initialTab);
   const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
@@ -180,7 +182,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
       </div>
 
       {tab === 'library' ? (
-        <TemplateLibrary onlySector={onlySector?.key} sectors={sectors} store={fileStore} currentUser={currentUser} canManage={canManageFiles} initialQuery={templateQuery} />
+        <TemplateLibrary onlySector={onlySector?.key} sectors={sectors} store={fileStore} currentUser={currentUser} rights={templatePerms || templateRights(canManageFiles)} initialQuery={templateQuery} />
       ) : tab === 'legal' && project && sector ? (
         <ProjectFiles key={project.id} projectId={project.id} requiredDocs={sector.docs} store={fileStore} currentUser={currentUser} canManage={canManageFiles}
           onFindTemplate={name => { setTemplateQuery(name); setTab('library'); }} />

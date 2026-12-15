@@ -42,11 +42,11 @@ export function useFiles(store: FileStore, filterKey: string) {
 }
 
 /** Nút "chọn tệp" kiểu nút thường */
-export function PickFile({ label, disabled, primary, onPick }: { label: string; disabled?: boolean; primary?: boolean; onPick: (file: File) => void }) {
+export function PickFile({ label, disabled, primary, accept, onPick }: { accept?: string; label: string; disabled?: boolean; primary?: boolean; onPick: (file: File) => void }) {
   return (
     <label className={`${primary ? BTN_PRIMARY : BTN} ${disabled ? 'pointer-events-none opacity-50' : ''}`}>
       <Upload className="w-3.5 h-3.5" /> {label}
-      <input type="file" className="sr-only" aria-label={label} disabled={disabled}
+      <input type="file" className="sr-only" aria-label={label} disabled={disabled} accept={accept}
         onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(f); }} />
     </label>
   );
