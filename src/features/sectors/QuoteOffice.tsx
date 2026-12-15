@@ -45,9 +45,10 @@ interface Props {
   canManageFiles?: boolean;   // quản trị: sửa thư viện, xóa tệp của người khác
   fileStore?: FileStore;
   canOpenLegacy?: (key: BuiltinSectorKey) => boolean;   // người dùng có được xem màn hồ sơ cũ không
+  onlySector?: CustomSector;   // mở từ mục "Hồ Sơ <lĩnh vực>" trong Thư Viện
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [tab, setTab] = useState<OfficeTab>(initialTab);
   const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
@@ -158,7 +159,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         <div className="flex items-center gap-3">
           <FileText className="w-5 h-5 text-[#0d47c9]" />
           <div>
-            <h2 className="text-base font-black">Hồ sơ dự án lĩnh vực mới</h2>
+            <h2 className="text-base font-black">{onlySector ? `Hồ Sơ ${onlySector.name}` : 'Hồ sơ dự án lĩnh vực mới'}</h2>
             <p className="text-xs text-slate-500">Báo giá → hợp đồng, hồ sơ pháp lý của dự án và biểu mẫu dùng chung.</p>
           </div>
         </div>
@@ -179,7 +180,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
       </div>
 
       {tab === 'library' ? (
-        <TemplateLibrary sectors={sectors} store={fileStore} currentUser={currentUser} canManage={canManageFiles} initialQuery={templateQuery} />
+        <TemplateLibrary onlySector={onlySector?.key} sectors={sectors} store={fileStore} currentUser={currentUser} canManage={canManageFiles} initialQuery={templateQuery} />
       ) : tab === 'legal' && project && sector ? (
         <ProjectFiles key={project.id} projectId={project.id} requiredDocs={sector.docs} store={fileStore} currentUser={currentUser} canManage={canManageFiles}
           onFindTemplate={name => { setTemplateQuery(name); setTab('library'); }} />

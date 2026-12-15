@@ -983,6 +983,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   const [demoSectors, setDemoSectors] = useDemoSectors(!!currentUser && isDemoEnabled());
   const [demoRequest, setDemoRequest] = useState<DemoRequest | null>(null);
   const [openSectorKey, setOpenSectorKey] = useState<string | null>(null);
+  // Thư Viện: mỗi lĩnh vực tự tạo có một mục hồ sơ riêng. Đây là mục đang chọn trên menu.
+  const [docsSectorKey, setDocsSectorKey] = useState<string | null>(null);
   // Wrapper setActiveTab tự động lưu tab hiện tại vào history trước khi chuyển tab
   const setActiveTab = useCallback((tab: string) => {
     setTabHistory(prev => activeTab !== tab ? [...prev, activeTab] : prev);
@@ -3443,6 +3445,11 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   // (lolo.com.vn/quantri, tài khoản riêng — xem api/platform.ts). Trước đây menu này dành cho admin của công ty Hoàng Long
   // nên quyền quản trị nền tảng bị dính vào tài khoản của 1 doanh nghiệp (lỗ hổng bảo mật).
 
+  // Hồ sơ của lĩnh vực tự tạo đang mở: đi từ một dự án thì theo lĩnh vực của dự án, không thì theo mục vừa chọn trên menu
+  const docSectors = demoSectors.filter(s => canQuoteSector(s.key, demoAllowedTabs, canManageDemo));
+  const preselectedType = projects.find(p => p.id === preselectedProjectId)?.type;
+  const docsSector = docSectors.find(s => s.key === preselectedType) || docSectors.find(s => s.key === docsSectorKey) || docSectors[0];
+
   const isAccessible = (tab: string): boolean => {
     if (!currentUser) return false;
     // Phòng Dự Án Demo có quy tắc quyền riêng (xem canManageDemo ở trên)
@@ -3704,10 +3711,10 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         leaf('subcontractor-management', 'Quản Lý Thầu Phụ', activeTab === 'subcontractor-management', () => { localStorage.removeItem('hl_view_contract_id'); localStorage.removeItem('hl_preselected_task_id'); setActiveTab('subcontractor-management'); }),
       ]);
     }
-    // Người chỉ có quyền báo giá lĩnh vực tự tạo (không có quyền menu Thư Viện) vẫn thấy mục hồ sơ của lĩnh vực đó
+    // Lĩnh vực tự tạo nào được xem báo giá thì có mục "Hồ Sơ <tên>"; người không có quyền menu Thư Viện vẫn thấy các mục này
     const hasLibrary = isAccessible('library-office');
-    const hasNewSectorDocs = isAccessible(CUSTOM_QUOTE_TAB);
-    if (hasLibrary || hasNewSectorDocs) {
+    const newSectorDocs = isAccessible(CUSTOM_QUOTE_TAB) ? docSectors : [];
+    if (hasLibrary || newSectorDocs.length > 0) {
       const q = (tab: string) => () => { setActiveTab(tab); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       const qSub = () => { localStorage.removeItem('hl_view_contract_id'); localStorage.removeItem('hl_preselected_task_id'); setActiveTab('quotes-subcontractor'); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       add('library', 'Thư Viện', <BookOpen className="lx-i" />, [
@@ -3715,7 +3722,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         hasLibrary && isAccessible('quotes') && leaf('quotes', 'Hồ Sơ Nội Thất', activeTab === 'quotes', q('quotes')),
         hasLibrary && isAccessible('quotes-mechanical') && leaf('quotes-mechanical', 'Hồ Sơ Cơ Khí', activeTab === 'quotes-mechanical', q('quotes-mechanical')),
         hasLibrary && isAccessible('quotes-subcontractor') && leaf('quotes-subcontractor', 'Hồ Sơ Thầu Phụ', activeTab === 'quotes-subcontractor', qSub),
-        hasNewSectorDocs && leaf(CUSTOM_QUOTE_TAB, 'Hồ Sơ Lĩnh Vực Mới', activeTab === CUSTOM_QUOTE_TAB, () => { setPreselectedDocType(null); q(CUSTOM_QUOTE_TAB)(); }),
+        ...newSectorDocs.map(sec => leaf(`docs-${sec.key}`, `Hồ Sơ ${sec.name}`, activeTab === CUSTOM_QUOTE_TAB && docsSector?.key === sec.key,
+          () => { setDocsSectorKey(sec.key); setPreselectedDocType(null); q(CUSTOM_QUOTE_TAB)(); })),
       ]);
     }
     if (isAccessible('system-office')) {
@@ -3814,7 +3822,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               {activeTab === 'projects-furniture' && 'Dự Án Nội Thất'}
               {activeTab === 'projects-mechanical' && 'Dự Án Cơ Khí'}
               {activeTab === CUSTOM_PROJECT_TAB && (demoSectors.find(s => s.key === openSectorKey)?.name || 'Phòng Dự Án Demo')}
-              {activeTab === CUSTOM_QUOTE_TAB && 'Hồ Sơ Lĩnh Vực Mới'}
+              {activeTab === CUSTOM_QUOTE_TAB && (docsSector ? `Hồ Sơ ${docsSector.name}` : 'Hồ Sơ Lĩnh Vực Mới')}
               {activeTab === 'tasks' && 'Việc Của Tôi'}
               {activeTab === 'quotes-construction' && 'Hồ Sơ Xây Dựng'}
               {activeTab === 'quotes' && 'Hồ Sơ Nội Thất'}
@@ -4005,8 +4013,10 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {activeTab === CUSTOM_QUOTE_TAB && isAccessible(CUSTOM_QUOTE_TAB) && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
               <QuoteOffice
-                projects={projects.filter(p => isCustomSector(p.type) && canQuoteSector(p.type, demoAllowedTabs, canManageDemo))}
-                sectors={demoSectors}
+                key={docsSector?.key || 'all'}
+                onlySector={docsSector}
+                projects={projects.filter(p => isCustomSector(p.type) && canQuoteSector(p.type, demoAllowedTabs, canManageDemo) && (!docsSector || p.type === docsSector.key))}
+                sectors={docsSector ? [docsSector] : demoSectors}
                 customers={customers}
                 currentUser={currentUser ?? undefined}
                 preselectedProjectId={preselectedProjectId}
@@ -4023,7 +4033,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           {activeTab === CUSTOM_PROJECT_TAB && (
             <React.Suspense fallback={<MiniLoader label="Đang tải" />}>
               <DemoOffice canManage={canManageDemo} canView={canSeeSector} request={demoRequest}
-                onOpenQuotes={isAccessible(CUSTOM_QUOTE_TAB) ? () => { setPreselectedProjectId(''); setPreselectedDocType(null); setActiveTab(CUSTOM_QUOTE_TAB); } : undefined} onRequestHandled={() => setDemoRequest(null)}
+                onOpenQuotes={isAccessible(CUSTOM_QUOTE_TAB) ? () => { setPreselectedProjectId(''); setPreselectedDocType(null); setDocsSectorKey(openSectorKey); setActiveTab(CUSTOM_QUOTE_TAB); } : undefined} onRequestHandled={() => setDemoRequest(null)}
                 onSectorsChange={setDemoSectors} onOpenSector={setOpenSectorKey} initialBoardKey={openSectorKey}
                 isColumnInUse={(key, columnId) => projects.some(p => p.type === key && ((p as any).kanbanColumnId === columnId || tasks.some(t => t.projectId === p.id && t.columnId === columnId)))}
                 renderBoard={sector => (

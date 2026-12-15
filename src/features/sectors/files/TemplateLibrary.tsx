@@ -16,17 +16,19 @@ interface Props {
   currentUser?: { id: string; name: string };
   canManage: boolean;
   initialQuery?: string;
+  /** Thư viện riêng của 1 lĩnh vực: chỉ hiện biểu mẫu của lĩnh vực đó và biểu mẫu dùng chung */
+  onlySector?: string;
 }
 
 const INPUT = 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm';
 
-export default function TemplateLibrary({ sectors, store, currentUser, canManage, initialQuery = '' }: Props) {
+export default function TemplateLibrary({ sectors, store, currentUser, canManage, initialQuery = '', onlySector }: Props) {
   const { files, error, busy, setError, reload, upload, remove } = useFiles(store, '');
   const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState('');
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState(onlySector || '');
 
   const add = (file: File, info: { title: string; note: string; sectorKey?: string }) =>
     upload(file, { scope: 'library', title: info.title, note: info.note || undefined, sectorKey: info.sectorKey, uploadedById: currentUser?.id, uploadedByName: currentUser?.name });
@@ -39,6 +41,7 @@ export default function TemplateLibrary({ sectors, store, currentUser, canManage
   const sectorName = (key?: string) => (key ? sectors.find(s => s.key === key)?.name || 'Lĩnh vực khác' : 'Dùng chung');
   // Cùng tên + cùng lĩnh vực = các phiên bản của một biểu mẫu
   const groups = groupVersions(files || [], f => `${f.sectorKey || ''}|${f.title}`)
+    .filter(g => !onlySector || !g.current.sectorKey || g.current.sectorKey === onlySector)
     .filter(g => matches(g.current, query) && (!filter || !g.current.sectorKey || g.current.sectorKey === filter));
   const row = (f: SectorFile, extra?: React.ReactNode) => (
     <FileRow key={f.id} file={f} store={store} onError={setError} canDelete={canManage} onDelete={() => remove(f)}>{extra}</FileRow>
@@ -48,10 +51,12 @@ export default function TemplateLibrary({ sectors, store, currentUser, canManage
     <div className="space-y-3">
       <div className={`${CARD} flex flex-wrap items-center gap-2`}>
         <input className={`${INPUT} flex-1 min-w-48`} placeholder="Tìm biểu mẫu..." aria-label="Tìm biểu mẫu" value={query} onChange={e => setQuery(e.target.value)} />
-        <select className={INPUT} aria-label="Lọc theo lĩnh vực" value={filter} onChange={e => setFilter(e.target.value)}>
-          <option value="">Mọi lĩnh vực</option>
-          {sectors.map(s => <option key={s.key} value={s.key}>{s.name}</option>)}
-        </select>
+        {!onlySector && (
+          <select className={INPUT} aria-label="Lọc theo lĩnh vực" value={filter} onChange={e => setFilter(e.target.value)}>
+            <option value="">Mọi lĩnh vực</option>
+            {sectors.map(s => <option key={s.key} value={s.key}>{s.name}</option>)}
+          </select>
+        )}
         {busy && <MiniLoader label="Đang xử lý" />}
       </div>
 
