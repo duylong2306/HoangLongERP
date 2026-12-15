@@ -1079,6 +1079,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   const [preselectedProjectId, setPreselectedProjectId] = useState<string>('');
   const [preselectedQuotesSubTab, setPreselectedQuotesSubTab] = useState<string | null>(null);
   const [preselectedDocType, setPreselectedDocType] = useState<string | null>(null);
+  // Yêu cầu mở thẳng báo giá / hợp đồng / hồ sơ pháp lý của dự án lĩnh vực mới (mỗi lần bấm là một đối tượng mới)
+  const [customDocRequest, setCustomDocRequest] = useState<{ doc: string | null } | null>(null);
 
   // Reset sub-tab/preselect khi rời khỏi module báo giá để tránh stale "archive"
   useEffect(() => {
@@ -1086,6 +1088,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       setPreselectedQuotesSubTab(null);
       setPreselectedDocType(null);
     }
+    if (activeTab !== CUSTOM_QUOTE_TAB) setCustomDocRequest(null);   // không để yêu cầu cũ tự mở lại ở lần vào sau
   }, [activeTab]);
 
   // Thu gọn sidebar & hệ thống thông báo tin nhắn mới
@@ -1544,6 +1547,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
           if (financeDuLieuTab) setFinanceDuLieuTab(financeDuLieuTab);
           setPreselectedQuotesSubTab(quotesSubTab || null);
           setPreselectedDocType(docType || null);
+          // Chỉ màn Hồ sơ lĩnh vực mới nghe yêu cầu này
+          if (tab === CUSTOM_QUOTE_TAB && projectId) setCustomDocRequest({ doc: docType || null });
         }
       }
     };
@@ -4030,6 +4035,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 canApproveContract={canApproveProjectDoc(currentUser?.id, 'contract')}
                 canOpenLegacy={key => isAccessible(BUILTIN_SECTORS[key].quoteTab)}
                 initialTab={preselectedDocType === 'legal' ? 'legal' : 'quote'}
+                openRequest={customDocRequest}
+                onRequestHandled={() => setCustomDocRequest(null)}
                 canManageFiles={canManageDemo}
                 templatePerms={templateRights(canManageDemo, a => hasModulePermission(currentUser?.id, FORM_TEMPLATE_CODE, a))}
               />

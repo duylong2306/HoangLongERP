@@ -39,6 +39,7 @@ export interface CustomSector {
   legacyKey?: BuiltinSectorKey;   // sao chép từ lĩnh vực cũ nào (dùng khi chuyển dữ liệu)
   terms?: QuoteTerms;             // điều khoản & đợt thanh toán MẶC ĐỊNH, điền sẵn vào báo giá mới
   contractTemplate?: string;      // mẫu hợp đồng riêng (HTML có biến {{...}}); trống = dùng mẫu chung
+  quoteTemplate?: string;         // mẫu bản in báo giá riêng (HTML có biến {{...}}); trống = dùng mẫu chung
   active: boolean;
 }
 
@@ -114,6 +115,8 @@ export function validateDraft(d: SectorDraft, others: CustomSector[]): string[] 
   if (d.terms) errors.push(...validateTerms(d.terms).map(e => `Điều khoản mặc định: ${e}`));
   const bad = unknownVariables(d.contractTemplate || '');
   if (bad.length) errors.push(`Mẫu hợp đồng có biến không đúng: ${bad.map(b => `{{${b}}}`).join(', ')}.`);
+  const badQuote = unknownVariables(d.quoteTemplate || '', 'quote');
+  if (badQuote.length) errors.push(`Mẫu bản in báo giá có biến không đúng: ${badQuote.map(b => `{{${b}}}`).join(', ')}.`);
 
   return errors;
 }

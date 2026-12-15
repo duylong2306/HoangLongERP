@@ -58,10 +58,29 @@ export const LEGACY_BLANK_VARIABLES = [
 
 export const VARIABLE_PATTERN = /\{\{\s*([^{}]*?)\s*\}\}/g;
 
+/**
+ * Biến dành riêng cho MẪU BẢN IN BÁO GIÁ (ngoài các biến của hợp đồng). Các biến KHOI_* là cả khối đã dựng sẵn
+ * (chỉ in dòng nào có dữ liệu), dùng cho mẫu mặc định và có thể dùng lại trong mẫu riêng.
+ */
+export const QUOTE_EXTRA_VARIABLES: { name: string; desc: string }[] = [
+  { name: 'SO_BAO_GIA', desc: 'Số báo giá' },
+  { name: 'NGAY_BAO_GIA', desc: 'Ngày lập báo giá (dd/mm/yyyy)' },
+  { name: 'NGUOI_LAP', desc: 'Người lập báo giá' },
+  { name: 'KHOI_CONG_TY', desc: 'Khối thông tin công ty (tên, địa chỉ, MST, điện thoại...)' },
+  { name: 'KHOI_KHACH_HANG', desc: 'Khối thông tin khách hàng và công trình' },
+  { name: 'DIEU_KHOAN', desc: 'Khối điều khoản và tiến độ thanh toán' },
+  { name: 'KHOI_VAT', desc: 'Dòng "giá đã bao gồm VAT" (chỉ hiện khi báo giá đã gồm VAT)' },
+  { name: 'GHI_CHU', desc: 'Ghi chú của báo giá (kèm tiêu đề "Ghi chú")' },
+  { name: 'KHOI_KY_TEN', desc: 'Khối ký tên Khách hàng / Đơn vị báo giá' },
+];
+
+/** Các biến chọn được trong mẫu bản in báo giá: biến riêng + biến chung với hợp đồng (trừ số hợp đồng) */
+export const QUOTE_VARIABLES = [...QUOTE_EXTRA_VARIABLES, ...CONTRACT_VARIABLES.filter(v => v.name !== 'SO_HOP_DONG')];
+
 /** Tên các biến trong một mẫu mà hệ thống KHÔNG biết (gõ sai chính tả) */
-export function unknownVariables(template: string): string[] {
-  const known = new Set([...CONTRACT_VARIABLES.map(v => v.name), ...Object.keys(LEGACY_ALIASES), ...LEGACY_BLANK_VARIABLES]);
+export function unknownVariables(template: string, kind: 'contract' | 'quote' = 'contract'): string[] {
+  const list = kind === 'quote' ? QUOTE_VARIABLES : CONTRACT_VARIABLES;
+  const known = new Set([...list.map(v => v.name), ...Object.keys(LEGACY_ALIASES), ...LEGACY_BLANK_VARIABLES]);
   const found = [...template.matchAll(VARIABLE_PATTERN)].map(m => m[1]);
   return [...new Set(found.filter(name => !known.has(name)))];
 }
-

@@ -105,6 +105,22 @@ describe('màn Phòng Dự Án Demo', () => {
     expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
     expect(sectors[0].terms).toMatchObject({ warranty: '12 tháng', payments: [{ percent: '30' }, { percent: '70' }] });
     expect(sectors[0].contractTemplate).toContain('{{TONG_CONG}}');
+    expect(sectors[0].quoteTemplate).toBeUndefined();   // chưa soạn mẫu bản in thì không lưu
+  });
+
+  it('bước 5: soạn mẫu bản in báo giá riêng và lưu', async () => {
+    const { store, sectors } = fakeStore();
+    render(<DemoOffice store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
+    fireEvent.change(screen.getByLabelText('Tên lĩnh vực'), { target: { value: 'Rèm cửa' } });
+    fireEvent.click(screen.getByRole('button', { name: '5. Điều khoản & hợp đồng' }));
+    expect(screen.getByText(/Đang dùng mẫu bản in báo giá chung/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Chèn mẫu bản in có sẵn để sửa' }));
+    expect(screen.getByRole('button', { name: '{{KHOI_CONG_TY}}' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
+    expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
+    expect(sectors[0].quoteTemplate).toContain('{{BANG_GIA}}');
   });
 
   it('chưa chạy SQL → hiện lỗi, không cho tạo', async () => {

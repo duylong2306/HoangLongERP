@@ -5046,12 +5046,15 @@ export default function ProjectKanbanBoard({
 
                                               // Khi Báo Giá chưa lập → khóa HĐ / Nghiệm thu / Thanh lý / Hồ sơ pháp lý
                                               const quoteLocked = quoteStatusText === 'Chưa Lập';
-                                              const goArchive = () => {
+                                              // Lĩnh vực mới: mở thẳng báo giá / hợp đồng mới nhất của dự án (như Menu Hồ Sơ trong Công việc).
+                                              // Lĩnh vực cũ giữ nguyên: chỉ mở màn lưu trữ.
+                                              const goArchive = (docType?: 'quote' | 'contract') => {
                                                 window.dispatchEvent(new CustomEvent('hl-switch-tab', {
                                                   detail: {
                                                     tab: sectorArchiveTab(selectedProject.type),
                                                     projectId: selectedProject.id,
                                                     customerId: selectedProject.customerId,
+                                                    ...(docType && isCustomSector(selectedProject.type) ? { quotesSubTab: 'archive', docType } : {}),
                                                   },
                                                 }));
                                                 setActivePopover(null);
@@ -5074,7 +5077,7 @@ export default function ProjectKanbanBoard({
                                                 <>
                                                   <button
                                                     type="button"
-                                                    onClick={goArchive}
+                                                    onClick={() => goArchive('quote')}
                                                     className="w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-[#0d47c9] hover:bg-[#d6e2ff] cursor-pointer"
                                                   >
                                                     <div className="flex items-center gap-1.5">
@@ -5086,7 +5089,7 @@ export default function ProjectKanbanBoard({
 
                                                   <button
                                                     type="button"
-                                                    onClick={goArchive}
+                                                    onClick={() => goArchive('contract')}
                                                     disabled={quoteLocked}
                                                     className={`w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-rose-400 hover:bg-rose-500/10 ${quoteLocked ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                                                   >
@@ -5100,7 +5103,7 @@ export default function ProjectKanbanBoard({
                                                   {!isCustomSector(selectedProject.type) && (<>
                                                   <button
                                                     type="button"
-                                                    onClick={goArchive}
+                                                    onClick={() => goArchive()}
                                                     disabled={quoteLocked}
                                                     className={`w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-emerald-400 hover:bg-emerald-500/10 ${quoteLocked ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                                                   >
@@ -5113,7 +5116,7 @@ export default function ProjectKanbanBoard({
 
                                                   <button
                                                     type="button"
-                                                    onClick={goArchive}
+                                                    onClick={() => goArchive()}
                                                     disabled={quoteLocked}
                                                     className={`w-full text-left px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-between transition-colors text-amber-400 hover:bg-amber-500/10 ${quoteLocked ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
                                                   >

@@ -49,9 +49,12 @@ interface Props {
   templatePerms?: TemplateRights;   // quyền quản lý biểu mẫu; bỏ trống = theo canManageFiles
   canOpenLegacy?: (key: BuiltinSectorKey) => boolean;   // người dùng có được xem màn hồ sơ cũ không
   onlySector?: CustomSector;   // mở từ mục "Hồ Sơ <lĩnh vực>" trong Thư Viện
+  /** Bấm nút Báo Giá / Hợp Đồng / Hồ Sơ Pháp Lý trên thẻ dự án hoặc trong công việc: mở thẳng tài liệu của báo giá mới nhất */
+  openRequest?: { doc: string | null } | null;
+  onRequestHandled?: () => void;
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [tab, setTab] = useState<OfficeTab>(initialTab);
   const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
@@ -76,6 +79,39 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   useEffect(() => {
     if (preselectedProjectId && !dirty.current) { setProjectId(preselectedProjectId); setDraft(null); setContractId(''); setPrintId(''); }
   }, [preselectedProjectId]);
+
+  const handledRef = useRef(onRequestHandled);   // giữ bản mới nhất, tránh chạy lại hiệu ứng mỗi lần App vẽ lại
+  handledRef.current = onRequestHandled;
+  /* Xử lý yêu cầu mở tài liệu (giống Menu Hồ Sơ Dự Án của lĩnh vực cũ): mỗi lần bấm đều tải lại danh sách rồi mở
+   * báo giá MỚI NHẤT của dự án. Chờ tới khi ô chọn dự án đã chuyển sang đúng dự án được bấm. */
+  useEffect(() => {
+    if (!openRequest) return;
+    if (!sectorKey || !projectId || (preselectedProjectId && projectId !== preselectedProjectId)) return;
+    const doc = openRequest.doc;
+    if (doc === 'legal') { setTab('legal'); handledRef.current?.(); return; }
+    let alive = true;
+    (async () => {
+      try {
+        const fresh = (await store.list(sectorKey)).filter(q => q.projectId === projectId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+        if (!alive) return;
+        // Có thay đổi chưa lưu thì hỏi trước khi bỏ
+        if (dirty.current && !window.confirm('Bỏ các thay đổi chưa lưu?')) { handledRef.current?.(); return; }
+        dirty.current = false;
+        setQuotes(fresh);
+        setTab('quote'); setDraft(null); setErrors([]); setContractId(''); setPrintId('');
+        const latest = fresh[0];
+        if (doc === 'contract') {
+          if (!latest) setMessage('Dự án chưa có báo giá nên chưa có hợp đồng.');
+          else if (!latest.isApproved) setMessage('Báo giá mới nhất chưa được duyệt nên chưa mở được hợp đồng.');
+          else { setMessage(''); setContractId(latest.id); }
+        } else if (doc === 'quote' && latest) { setMessage(''); setDraft(draftFromQuote(latest)); }
+        else setMessage(doc === 'quote' ? 'Dự án chưa có báo giá. Bấm "Lập báo giá" để bắt đầu.' : '');
+      } catch (e: any) {
+        if (alive) setLoadError(e?.message || 'Không tải được báo giá.');
+      } finally { if (alive) handledRef.current?.(); }
+    })();
+    return () => { alive = false; };
+  }, [openRequest, sectorKey, projectId, preselectedProjectId, store]);
 
   const reload = useCallback(async () => {
     if (!sectorKey || !projectId) { setQuotes(null); return; }
@@ -197,7 +233,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             : tab === 'legal' ? 'Chọn dự án để xem hồ sơ pháp lý.' : 'Chọn dự án để xem và lập báo giá.'}
         </div>
       ) : printQuote ? (
-        <QuotePrintView quote={printQuote} sectorName={sector.name} store={store} onBack={() => setPrintId('')} />
+        <QuotePrintView quote={printQuote} sectorName={sector.name} template={sector.quoteTemplate} store={store} onBack={() => setPrintId('')} />
       ) : contractQuote ? (
         <ContractView
           key={contractQuote.id}

@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import QuoteOffice from '../QuoteOffice';
 import type { QuoteStore } from '../quoteStore';
 import { buildContractHtml, contractBasis, unknownVariables, DEFAULT_CONTRACT_TEMPLATE } from '../contractTemplate';
-import { buildQuoteHtml } from '../quoteTemplate';
+import { buildQuoteHtml, DEFAULT_QUOTE_TEMPLATE } from '../quoteTemplate';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, validateQuote } from '../quoteModel';
 import { emptyDraft, validateDraft, type CustomSector } from '../model';
 import { emptyTerms, isEmptyTerms, paymentAmounts, validateTerms, newStage, type QuoteTerms } from '../terms';
@@ -208,5 +208,79 @@ describe('kế thừa mẫu hợp đồng của lĩnh vực cứng gốc', () =>
   it('công ty chưa lưu mẫu ở Hồ Sơ cũ → mẫu chung của hệ thống', async () => {
     const { body } = await showContract({ ...sector, legacyKey: 'furniture' }, '');
     await waitFor(() => expect(body.textContent).toContain('HỢP ĐỒNG KINH TẾ'));
+  });
+});
+
+
+describe('mẫu bản in báo giá sửa được như mẫu hợp đồng', () => {
+  it('mẫu riêng: thay biến, thoát ký tự lạ, biến sai giữ nguyên', () => {
+    const q = { ...make(), customerName: '<i>Ba</i>', notes: 'Giao trong 5 ngày' } as ArchivedQuote;
+    const html = buildQuoteHtml(q, { companyName: 'Công ty Thử' }, 'Rèm cửa', '<p>{{TEN_CONG_TY}} gửi {{TEN_KHACH_HANG}}: {{SO_BAO_GIA}}, tổng {{TONG_CONG}} ({{TONG_CONG_CHU}}) {{SAI}}</p>{{DIEU_KHOAN}}{{GHI_CHU}}');
+    expect(html).toContain(`<p>Công ty Thử gửi &lt;i&gt;Ba&lt;/i&gt;: ${q.code}, tổng 1.000.000 (Một triệu đồng) {{SAI}}</p>`);
+    expect(html).toContain('Đợt 1: Tạm ứng');
+    expect(html).toContain('Giao trong 5 ngày');
+    expect(html).not.toContain('BẢNG BÁO GIÁ');   // không lẫn mẫu chung
+  });
+
+  it('không có mẫu riêng thì dùng mẫu chung; mẫu chung không có biến sai', () => {
+    expect(buildQuoteHtml(make(), null, 'Rèm cửa', '  ')).toContain('BẢNG BÁO GIÁ');
+    expect(unknownVariables(DEFAULT_QUOTE_TEMPLATE, 'quote')).toEqual([]);
+    expect(unknownVariables('{{KHOI_CONG_TY}}', 'contract')).toEqual(['KHOI_CONG_TY']);   // biến riêng của báo giá, hợp đồng không có
+  });
+
+  it('chặn lưu lĩnh vực khi mẫu bản in có biến sai', () => {
+    const draft = { ...emptyDraft(), name: 'Rèm', abbr: 'RM' };
+    expect(validateDraft({ ...draft, quoteTemplate: '<p>{{TEN_KH}}</p>' }, [])).toEqual(['Mẫu bản in báo giá có biến không đúng: {{TEN_KH}}.']);
+    expect(validateDraft({ ...draft, quoteTemplate: DEFAULT_QUOTE_TEMPLATE }, [])).toEqual([]);
+  });
+
+  it('màn in báo giá dùng mẫu riêng của lĩnh vực', async () => {
+    const saved = make() as ArchivedQuote;
+    const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => [saved], save: async () => {} };
+    render(<QuoteOffice projects={[project]} sectors={[{ ...sector, quoteTemplate: '<p>BẢN IN RIÊNG {{TEN_KHACH_HANG}}</p>' }]} customers={[customer]} preselectedProjectId="p1" store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Bản in' }));
+    await waitFor(() => expect(screen.getByTestId('quote-body').textContent).toContain('BẢN IN RIÊNG Anh Ba'));
+  });
+});
+
+
+describe('bấm nút Báo Giá / Hợp Đồng / Hồ Sơ Pháp Lý trên thẻ dự án', () => {
+  const older = { ...make(), id: 'q_old', code: 'BG-CŨ', createdAt: '2026-12-01T00:00:00Z', isApproved: true } as ArchivedQuote;
+  const newer = (over: Partial<ArchivedQuote> = {}) => ({ ...make(), id: 'q_new', code: 'BG-MỚI', createdAt: '2026-12-10T00:00:00Z', ...over }) as ArchivedQuote;
+  const open = async (doc: string, rows: ArchivedQuote[]) => {
+    const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => rows, save: async () => {} };
+    const handled = vi.fn();
+    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" store={store} openRequest={{ doc }} onRequestHandled={handled} />);
+    return handled;
+  };
+
+  it('Hợp Đồng: mở thẳng hợp đồng của báo giá mới nhất (đã duyệt)', async () => {
+    const handled = await open('contract', [older, newer({ isApproved: true })]);
+    expect(await screen.findByTestId('contract-body')).toBeTruthy();
+    expect(screen.getByText(/Hợp đồng của BG-MỚI/)).toBeTruthy();
+    await waitFor(() => expect(handled).toHaveBeenCalled());
+  });
+
+  it('Hợp Đồng: báo giá mới nhất chưa duyệt thì báo rõ, không mở bản cũ', async () => {
+    await open('contract', [older, newer()]);
+    expect(await screen.findByText(/chưa được duyệt/)).toBeTruthy();
+    expect(screen.queryByTestId('contract-body')).toBeNull();
+  });
+
+  it('Báo Giá: mở thẳng báo giá mới nhất; chưa có báo giá thì nhắc lập mới', async () => {
+    await open('quote', [older, newer()]);
+    expect(await screen.findByText(/BG-MỚI · Rèm nhà anh Ba/)).toBeTruthy();
+    expect((screen.getByLabelText('Bảo hành') as HTMLInputElement).value).toBe('12 tháng');
+  });
+
+  it('Báo Giá: dự án chưa có báo giá', async () => {
+    await open('quote', []);
+    expect(await screen.findByText(/Bấm "Lập báo giá" để bắt đầu/)).toBeTruthy();
+  });
+
+  it('Hồ Sơ Pháp Lý: mở thẳng tab hồ sơ pháp lý', async () => {
+    const handled = await open('legal', [newer()]);
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Hồ sơ pháp lý' }).getAttribute('aria-selected')).toBe('true'));
+    expect(handled).toHaveBeenCalled();
   });
 });

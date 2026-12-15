@@ -15,6 +15,8 @@ import {
 import { isBuiltinSource, saveDraft, type SectorStore } from './store';
 import TermsEditor from './TermsEditor';
 import { CONTRACT_VARIABLES, DEFAULT_CONTRACT_TEMPLATE } from './contractTemplate';
+import { QUOTE_VARIABLES } from './contractVariables';
+import { DEFAULT_QUOTE_TEMPLATE } from './quoteTemplate';
 import { emptyTerms, isEmptyTerms } from './terms';
 import { loadLegacyContractTemplate } from './legacyContract';
 
@@ -86,7 +88,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
 
   const submit = async () => {
     // Điều khoản trống / mẫu hợp đồng chỉ có thẻ trống thì không lưu (để lĩnh vực dùng mẫu chung)
-    const clean: SectorDraft = { ...draft, terms: isEmptyTerms(draft.terms) ? undefined : draft.terms, contractTemplate: hasText(draft.contractTemplate) ? draft.contractTemplate : undefined };
+    const clean: SectorDraft = { ...draft, terms: isEmptyTerms(draft.terms) ? undefined : draft.terms, contractTemplate: hasText(draft.contractTemplate) ? draft.contractTemplate : undefined, quoteTemplate: hasText(draft.quoteTemplate) ? draft.quoteTemplate : undefined };
     const found = validateDraft(clean, existing);
     if (found.length) { setErrors(found); return; }
     setDraft(clean);   // giữ cùng một đối tượng để saveDraft nhớ được mã lĩnh vực khi lưu dở
@@ -243,6 +245,30 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
                 </div>
               )}
             </div>
+
+            <div className="border-t border-slate-200 pt-3">
+              <p className="text-sm font-bold mb-1">Mẫu bản in báo giá</p>
+              {!hasText(draft.quoteTemplate) ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-500">Đang dùng mẫu bản in báo giá chung của hệ thống. Muốn bản in riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.</p>
+                  <button type="button" className={BTN} onClick={() => patch({ quoteTemplate: DEFAULT_QUOTE_TEMPLATE })}>Chèn mẫu bản in có sẵn để sửa</button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-500">Cách dùng giống mẫu hợp đồng: viết <b>{'{{TEN_BIEN}}'}</b> hoặc bấm tên biến bên dưới để chèn. Các biến bắt đầu bằng KHOI_ là cả khối dựng sẵn (chỉ in dòng có dữ liệu).</p>
+                  <RichTextEditor value={draft.quoteTemplate || ''} onChange={html => patch({ quoteTemplate: html })} editorHeightClassName="min-h-[260px] max-h-[460px]" />
+                  <div className="flex flex-wrap gap-1.5" aria-label="Các biến chèn được vào mẫu bản in báo giá">
+                    {QUOTE_VARIABLES.map(v => (
+                      <button key={v.name} type="button" title={v.desc} className="rounded-lg border border-[#bcd0ff] bg-[#e8efff] px-2 py-1 text-[11px] font-bold text-[#0d47c9] hover:bg-[#d8e5ff]"
+                        onMouseDown={e => { e.preventDefault(); document.execCommand('insertText', false, `{{${v.name}}}`); }}>
+                        {`{{${v.name}}}`}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className={BTN} onClick={() => { if (window.confirm('Bỏ mẫu bản in riêng và dùng lại mẫu chung của hệ thống?')) patch({ quoteTemplate: undefined }); }}>Dùng lại mẫu bản in chung</button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -253,6 +279,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
             <dt className="font-bold text-slate-500">Cách tính</dt><dd>{CALC_METHODS.filter(m => draft.methods.includes(m.key)).map(m => m.name).join(', ') || '—'}</dd>
             <dt className="font-bold text-slate-500">Hồ sơ cần lưu</dt><dd>{draft.docs.join(', ') || 'Không yêu cầu'}</dd>
             <dt className="font-bold text-slate-500">Đợt thanh toán</dt><dd>{draft.terms?.payments.length ? draft.terms.payments.map(p => `${p.label || '(chưa đặt tên)'} ${p.percent}%`).join(' → ') : 'Chưa đặt'}</dd>
+            <dt className="font-bold text-slate-500">Mẫu bản in báo giá</dt><dd>{hasText(draft.quoteTemplate) ? 'Mẫu riêng của lĩnh vực' : 'Mẫu chung của hệ thống'}</dd>
             <dt className="font-bold text-slate-500">Mẫu hợp đồng</dt><dd>{hasText(draft.contractTemplate) ? 'Mẫu riêng của lĩnh vực' : draft.legacyKey ? `Kế thừa mẫu Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name}` : 'Mẫu chung của hệ thống'}</dd>
             {draft.legacyKey && (<><dt className="font-bold text-slate-500">Sao chép từ</dt><dd>{BUILTIN_SECTORS[draft.legacyKey].name}</dd></>)}
           </dl>

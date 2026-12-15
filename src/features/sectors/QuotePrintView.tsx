@@ -13,11 +13,12 @@ import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 interface Props {
   quote: ArchivedQuote;
   sectorName: string;
+  template?: string;   // mẫu bản in riêng của lĩnh vực (trống = mẫu chung)
   store: QuoteStore;
   onBack: () => void;
 }
 
-export default function QuotePrintView({ quote, sectorName, store, onBack }: Props) {
+export default function QuotePrintView({ quote, sectorName, template, store, onBack }: Props) {
   const [business, setBusiness] = useState<BusinessParty | null | undefined>(undefined);
   const [error, setError] = useState('');
 
@@ -26,7 +27,7 @@ export default function QuotePrintView({ quote, sectorName, store, onBack }: Pro
     store.getBusiness().then(setBusiness).catch((e: any) => setError(e?.message || 'Không tải được thông tin doanh nghiệp.'));
   }, [store]);
 
-  const html = business === undefined ? '' : sanitizeHTML(buildQuoteHtml(quote, business, sectorName));
+  const html = business === undefined ? '' : sanitizeHTML(buildQuoteHtml(quote, business, sectorName, template));
   const word = () => exportHtmlToWord(html, `BaoGia_${quote.code}`).catch((e: any) => setError(e?.message || 'Không xuất được file Word.'));
 
   return (
