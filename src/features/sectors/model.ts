@@ -3,6 +3,8 @@
  */
 import type { KanbanColumn } from '../../lib/kanbanLogic';
 import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
+import { unknownVariables } from './contractVariables';
+import { emptyTerms, validateTerms, type QuoteTerms } from './terms';
 
 export type CalcMethod = 'unit' | 'composition' | 'takeoff';
 
@@ -35,6 +37,8 @@ export interface CustomSector {
   rates: SectorRates;
   docs: string[];                 // hồ sơ cần lưu của mỗi dự án
   legacyKey?: BuiltinSectorKey;   // sao chép từ lĩnh vực cũ nào (dùng khi chuyển dữ liệu)
+  terms?: QuoteTerms;             // điều khoản & đợt thanh toán MẶC ĐỊNH, điền sẵn vào báo giá mới
+  contractTemplate?: string;      // mẫu hợp đồng riêng (HTML có biến {{...}}); trống = dùng mẫu chung
   active: boolean;
 }
 
@@ -67,6 +71,7 @@ export const emptyDraft = (): SectorDraft => ({
   methods: ['unit'],
   rates: { wastage: 0, labor: 0, general: 0, profit: 0, discount: 0, vat: 0 },
   docs: SUGGESTED_DOCS.slice(0, 3),
+  terms: emptyTerms(),
   active: true,
   columns: starterColumns(),
 });
@@ -104,6 +109,11 @@ export function validateDraft(d: SectorDraft, others: CustomSector[]): string[] 
 
   if (d.methods.length === 0) errors.push('Chọn ít nhất một cách tính báo giá.');
   if (Object.values(d.rates).some(v => !Number.isFinite(v) || v < 0 || v > 100)) errors.push('Tỷ lệ phải từ 0 đến 100.');
+
+  // Điều khoản mặc định và mẫu hợp đồng
+  if (d.terms) errors.push(...validateTerms(d.terms).map(e => `Điều khoản mặc định: ${e}`));
+  const bad = unknownVariables(d.contractTemplate || '');
+  if (bad.length) errors.push(`Mẫu hợp đồng có biến không đúng: ${bad.map(b => `{{${b}}}`).join(', ')}.`);
 
   return errors;
 }

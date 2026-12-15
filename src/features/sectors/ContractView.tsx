@@ -17,6 +17,7 @@ import { applyChange, type QuoteStore } from './quoteStore';
 interface Props {
   quote: ArchivedQuote;
   sectorName: string;
+  template?: string;          // mẫu hợp đồng riêng của lĩnh vực (trống = mẫu chung)
   otherApproved: number;      // số hợp đồng KHÁC của dự án đã duyệt
   canApprove: boolean;
   approverName?: string;
@@ -25,7 +26,7 @@ interface Props {
   onBack: () => void;
 }
 
-export default function ContractView({ quote, sectorName, otherApproved, canApprove, approverName, store, onChanged, onBack }: Props) {
+export default function ContractView({ quote, sectorName, template, otherApproved, canApprove, approverName, store, onChanged, onBack }: Props) {
   const [business, setBusiness] = useState<BusinessParty | null | undefined>(undefined);
   const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState<string | null>(null);   // HTML đang sửa
@@ -42,7 +43,7 @@ export default function ContractView({ quote, sectorName, otherApproved, canAppr
   // Bản đã soạn nhưng báo giá đã đổi sau đó
   const outdated = !approved && !!quote.contractHtml && quote.config?.contractBasis !== basis;
   const ready = !!quote.contractHtml || business !== undefined;
-  const html = quote.contractHtml || (business !== undefined ? buildContractHtml(quote, business, sectorName) : '');
+  const html = quote.contractHtml || (business !== undefined ? buildContractHtml(quote, business, sectorName, new Date(), template) : '');
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);

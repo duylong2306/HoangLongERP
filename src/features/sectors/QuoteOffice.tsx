@@ -17,6 +17,7 @@ import QuotePrintView from './QuotePrintView';
 import CompositionParts from './CompositionParts';
 import TakeoffMeasures from './TakeoffMeasures';
 import MoneyInput from './MoneyInput';
+import TermsEditor from './TermsEditor';
 import { formatNumber } from './engines/money';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
@@ -202,6 +203,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           key={contractQuote.id}
           quote={contractQuote}
           sectorName={sector.name}
+          template={sector.contractTemplate}
           // Kế toán cộng cả hợp đồng cũ, nên cảnh báo cũng phải đếm
           otherApproved={[...quotes!, ...legacyQuotes].filter(x => x.id !== contractQuote.id && x.contractApproved).length}
           canApprove={canApproveContract}
@@ -287,6 +289,12 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
               <p className="mt-2 text-xs text-slate-500">Đơn giá = giá gốc cộng ba tỷ lệ trên. Bản in gửi khách không hiện cấu thành và các tỷ lệ này.</p>
             </div>
           )}
+
+          {/* Điều khoản điền sẵn theo mặc định của lĩnh vực; sửa riêng từng báo giá. In vào báo giá và tự điền vào hợp đồng. */}
+          <div className="rounded-xl border border-slate-200 p-3">
+            <p className="mb-2 text-sm font-bold">Điều khoản & tiến độ thanh toán</p>
+            <TermsEditor value={draft.terms} disabled={locked} total={totals.total} withDates idPrefix="quote_terms" onChange={terms => patch({ terms })} />
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">

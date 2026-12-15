@@ -5,6 +5,11 @@
 import { docSoTiengViet } from '../../components/QuotationTableSheet';
 import type { ArchivedQuote, QuoteItem } from '../../types';
 import { exact, formatNumber } from './engines/money';
+import { VARIABLE_PATTERN } from './contractVariables';
+import { executionText, paymentAmounts, paymentListHtml, termsBasis, viDate } from './terms';
+import { toNumber } from './engines/unitPrice';
+
+export { CONTRACT_VARIABLES, unknownVariables } from './contractVariables';
 
 export interface BusinessParty {
   companyName?: string; address?: string; phone?: string; email?: string; taxCode?: string; bankInfo?: string; representative?: string;
@@ -37,6 +42,7 @@ export const contractBasis = (q: ArchivedQuote): string => JSON.stringify([
   q.config?.vatPercent || 0,
   !!q.config?.vatIncluded,
   q.projectName || '', q.customerName || '', q.customerPhone || '', q.customerAddress || '',
+  ...termsBasis(q.config?.terms),   // điều khoản đổi sau khi soạn hợp đồng cũng làm bản đã soạn bị coi là cũ
 ]);
 
 const CELL = 'padding:6px;border:1px solid #000';
@@ -73,28 +79,61 @@ ${row('Tổng cộng', vnd(total), true)}
 </tbody></table>`;
 }
 
-export function buildContractHtml(q: ArchivedQuote, business: BusinessParty | null, sectorName: string, today = new Date()): string {
-  const total = q.totalAmount || 0;
-  const party = (title: string, name: string | undefined, rows: [string, string | undefined][]) =>
-    `<p><strong>${title}: ${or(name)}</strong></p><ul>${rows.map(([k, v]) => `<li>${k}: ${or(v)}</li>`).join('')}</ul>`;
-  const vatNote = q.config?.vatIncluded ? ' Giá trên đã bao gồm thuế giá trị gia tăng (VAT).' : '';
-
-  return `<h3 style="text-align:center"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong></h3>
+/** Mẫu hợp đồng chung. Cũng là mẫu được chèn sẵn khi admin bấm "Chèn mẫu có sẵn để sửa" */
+export const DEFAULT_CONTRACT_TEMPLATE = `<h3 style="text-align:center"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong></h3>
 <p style="text-align:center"><strong>Độc lập - Tự do - Hạnh phúc</strong></p>
 <h2 style="text-align:center"><strong>HỢP ĐỒNG KINH TẾ</strong></h2>
-<p style="text-align:center"><em>Số: ${esc(q.code?.replace(/^BG/, 'HĐ'))}</em></p>
-<p><strong>CÔNG TRÌNH:</strong> ${or(q.projectName)}</p>
-<p><strong>LĨNH VỰC:</strong> ${esc(sectorName)}</p>
-<p>Hôm nay, ngày ${today.getDate()} tháng ${today.getMonth() + 1} năm ${today.getFullYear()}, chúng tôi gồm có:</p>
-${party('BÊN A (Khách hàng)', q.customerName, [['Địa chỉ', q.customerAddress], ['Điện thoại', q.customerPhone], ['Mã số thuế', undefined], ['Đại diện', undefined]])}
-${party('BÊN B (Đơn vị thực hiện)', business?.companyName, [['Địa chỉ', business?.address], ['Điện thoại', business?.phone], ['Mã số thuế', business?.taxCode], ['Tài khoản', business?.bankInfo], ['Đại diện', business?.representative]])}
+<p style="text-align:center"><em>Số: {{SO_HOP_DONG}}</em></p>
+<p><strong>CÔNG TRÌNH:</strong> {{CONG_TRINH}}</p>
+<p><strong>LĨNH VỰC:</strong> {{LINH_VUC}}</p>
+<p>Hôm nay, ngày {{NGAY}} tháng {{THANG}} năm {{NAM}}, chúng tôi gồm có:</p>
+<p><strong>BÊN A (Khách hàng): {{TEN_KHACH_HANG}}</strong></p><ul><li>Địa chỉ: {{DIA_CHI_KHACH_HANG}}</li><li>Điện thoại: {{DIEN_THOAI_KHACH_HANG}}</li><li>Mã số thuế: ……………………</li><li>Đại diện: ……………………</li></ul>
+<p><strong>BÊN B (Đơn vị thực hiện): {{TEN_CONG_TY}}</strong></p><ul><li>Địa chỉ: {{DIA_CHI_CONG_TY}}</li><li>Điện thoại: {{DIEN_THOAI_CONG_TY}}</li><li>Mã số thuế: {{MST_CONG_TY}}</li><li>Tài khoản: {{STK_CONG_TY}}</li><li>Đại diện: {{DAI_DIEN_CONG_TY}}</li></ul>
 <p>Hai bên thống nhất ký hợp đồng với các điều khoản sau:</p>
 <p><strong>ĐIỀU 1: NỘI DUNG VÀ KHỐI LƯỢNG</strong></p>
-${priceTable(q)}
-<p><strong>ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG</strong><br />Tổng giá trị: <strong>${vnd(total)}</strong> đồng (bằng chữ: <em>${amountInWords(total)}</em>).${vatNote}</p>
-<p><strong>ĐIỀU 3: THANH TOÁN</strong><br />Tạm ứng ……% sau khi ký hợp đồng; phần còn lại thanh toán sau khi nghiệm thu, bàn giao.</p>
-<p><strong>ĐIỀU 4: THỜI GIAN THỰC HIỆN</strong><br />Từ ngày …/…/…… đến ngày …/…/…….</p>
-<p><strong>ĐIỀU 5: BẢO HÀNH</strong><br />Thời gian bảo hành …… tháng kể từ ngày nghiệm thu.</p>
+{{BANG_GIA}}
+<p><strong>ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG</strong><br />Tổng giá trị: <strong>{{TONG_CONG}}</strong> đồng (bằng chữ: <em>{{TONG_CONG_CHU}}</em>).{{GHI_CHU_VAT}}</p>
+<p><strong>ĐIỀU 3: THANH TOÁN</strong></p>
+{{TIEN_DO_THANH_TOAN}}
+<p><strong>ĐIỀU 4: THỜI GIAN THỰC HIỆN</strong><br />{{THOI_GIAN_THUC_HIEN}}</p>
+<p><strong>ĐIỀU 5: BẢO HÀNH</strong><br />{{BAO_HANH}}</p>
 <p><strong>ĐIỀU 6: ĐIỀU KHOẢN CHUNG</strong><br />Hai bên cam kết thực hiện đúng hợp đồng. Mọi thay đổi phải được hai bên thỏa thuận bằng văn bản. Hợp đồng lập thành 02 bản, mỗi bên giữ 01 bản có giá trị như nhau.</p>
 <table style="width:100%;border:0"><tbody><tr><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN A</strong><br /><br /><br /><br /></td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN B</strong><br /><br /><br /><br /></td></tr></tbody></table>`;
+
+/** Giá trị của từng biến cho một báo giá cụ thể */
+export function contractValues(q: ArchivedQuote, business: BusinessParty | null, sectorName: string, today = new Date()): Record<string, string> {
+  const total = q.totalAmount || 0;
+  const t = q.config?.terms;
+  const first = t?.payments[0];
+  const firstAmount = first ? paymentAmounts(total, t!.payments)[0] : 0;
+  return {
+    SO_HOP_DONG: esc(q.code?.replace(/^BG/, 'HĐ')),
+    NGAY: String(today.getDate()), THANG: String(today.getMonth() + 1), NAM: String(today.getFullYear()),
+    CONG_TRINH: or(q.projectName), LINH_VUC: esc(sectorName),
+    TEN_KHACH_HANG: or(q.customerName), DIA_CHI_KHACH_HANG: or(q.customerAddress), DIEN_THOAI_KHACH_HANG: or(q.customerPhone),
+    TEN_CONG_TY: or(business?.companyName), DIA_CHI_CONG_TY: or(business?.address), DIEN_THOAI_CONG_TY: or(business?.phone),
+    EMAIL_CONG_TY: or(business?.email), MST_CONG_TY: or(business?.taxCode), STK_CONG_TY: or(business?.bankInfo), DAI_DIEN_CONG_TY: or(business?.representative),
+    BANG_GIA: priceTable(q),
+    TONG_CONG: vnd(total), TONG_CONG_CHU: amountInWords(total),
+    GHI_CHU_VAT: q.config?.vatIncluded ? ' Giá trên đã bao gồm thuế giá trị gia tăng (VAT).' : '',
+    // Chưa có đợt nào: giữ câu chung để người soạn tự điền
+    TIEN_DO_THANH_TOAN: paymentListHtml(t, total) || '<p>Tạm ứng ……% sau khi ký hợp đồng; phần còn lại thanh toán sau khi nghiệm thu, bàn giao.</p>',
+    TY_LE_TAM_UNG: first ? esc(formatNumber(toNumber(first.percent))) : BLANK,
+    SO_TIEN_TAM_UNG: first ? vnd(firstAmount) : BLANK,
+    THOI_GIAN_THUC_HIEN: esc(executionText(t)) || 'Từ ngày …/…/…… đến ngày …/…/…….',
+    NGAY_KHOI_CONG: t?.startDate ? esc(viDate(t.startDate)) : BLANK,
+    NGAY_HOAN_THANH: t?.endDate ? esc(viDate(t.endDate)) : BLANK,
+    BAO_HANH: esc(t?.warranty.trim()) || 'Thời gian bảo hành …… tháng kể từ ngày nghiệm thu.',
+    HIEU_LUC_BAO_GIA: t?.validDays.trim() ? esc(t.validDays.trim()) : BLANK,
+  };
+}
+
+/** Thay {{BIEN}} trong mẫu bằng số liệu. Biến lạ giữ nguyên để người soạn thấy và sửa */
+export function fillTemplate(template: string, values: Record<string, string>): string {
+  return template.replace(VARIABLE_PATTERN, (whole, name: string) => (name in values ? values[name] : whole));
+}
+
+/** Dựng hợp đồng: dùng mẫu riêng của lĩnh vực nếu có, không thì mẫu chung ở trên */
+export function buildContractHtml(q: ArchivedQuote, business: BusinessParty | null, sectorName: string, today = new Date(), template?: string): string {
+  return fillTemplate(template?.trim() ? template : DEFAULT_CONTRACT_TEMPLATE, contractValues(q, business, sectorName, today));
 }

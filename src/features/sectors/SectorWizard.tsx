@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
+import RichTextEditor from '../../components/RichTextEditor';
 import { getDefaultColumns } from '../../lib/kanbanLogic';
 import { BUILTIN_SECTORS, BUILTIN_SECTOR_KEYS } from './registry';
 import {
@@ -12,6 +13,12 @@ import {
   type CustomSector, type SectorDraft,
 } from './model';
 import { isBuiltinSource, saveDraft, type SectorStore } from './store';
+import TermsEditor from './TermsEditor';
+import { CONTRACT_VARIABLES, DEFAULT_CONTRACT_TEMPLATE } from './contractTemplate';
+import { emptyTerms, isEmptyTerms } from './terms';
+
+/** Mẫu chỉ có thẻ trống (<p><br></p>) coi như chưa soạn */
+const hasText = (html?: string) => !!html && html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
 
 export const BTN = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:border-[#bcd0ff] hover:bg-[#e8efff] hover:text-[#0d47c9] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 export const BTN_PRIMARY = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border border-[#0d47c9] bg-[#0d47c9] text-xs font-bold text-white hover:bg-[#0a3aa8] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
@@ -19,7 +26,7 @@ export const CARD = 'bg-white border border-slate-200 rounded-2xl p-4';
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9]';
 const LABEL = 'block text-xs font-bold text-slate-600 mb-1';
 
-const STEPS = ['Thông tin', 'Cột Kanban', 'Báo giá', 'Hồ sơ', 'Xem lại'];
+const STEPS = ['Thông tin', 'Cột Kanban', 'Báo giá', 'Hồ sơ', 'Điều khoản & hợp đồng', 'Xem lại'];
 
 interface Props {
   store: SectorStore;
@@ -65,12 +72,15 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
   };
 
   const submit = async () => {
-    const found = validateDraft(draft, existing);
+    // Điều khoản trống / mẫu hợp đồng chỉ có thẻ trống thì không lưu (để lĩnh vực dùng mẫu chung)
+    const clean: SectorDraft = { ...draft, terms: isEmptyTerms(draft.terms) ? undefined : draft.terms, contractTemplate: hasText(draft.contractTemplate) ? draft.contractTemplate : undefined };
+    const found = validateDraft(clean, existing);
     if (found.length) { setErrors(found); return; }
+    setDraft(clean);   // giữ cùng một đối tượng để saveDraft nhớ được mã lĩnh vực khi lưu dở
     setBusy(true);
     setErrors([]);
     try {
-      const saved = await saveDraft(store, draft);
+      const saved = await saveDraft(store, clean);
       onDone(saved.key);
     } catch (e: any) {
       setErrors([e?.message || 'Không lưu được lĩnh vực.']);
@@ -181,11 +191,48 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
         )}
 
         {step === 4 && (
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm font-bold mb-1">Điều khoản & tiến độ thanh toán mặc định</p>
+              <p className="mb-2 text-xs text-slate-500">Điền sẵn vào mỗi báo giá mới của lĩnh vực này; từng báo giá vẫn sửa được. In vào báo giá và tự điền vào hợp đồng.</p>
+              <TermsEditor value={draft.terms ?? emptyTerms()} idPrefix="sector_terms" onChange={terms => patch({ terms })} />
+            </div>
+
+            <div className="border-t border-slate-200 pt-3">
+              <p className="text-sm font-bold mb-1">Mẫu hợp đồng</p>
+              {!hasText(draft.contractTemplate) ? (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-500">Đang dùng mẫu hợp đồng chung của hệ thống. Muốn có hợp đồng riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.</p>
+                  <button type="button" className={BTN} onClick={() => patch({ contractTemplate: DEFAULT_CONTRACT_TEMPLATE })}>Chèn mẫu có sẵn để sửa</button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-500">Viết <b>{'{{TEN_BIEN}}'}</b> ở chỗ cần điền số liệu; khi lập hợp đồng hệ thống tự thay bằng dữ liệu thật. Bấm vào chỗ cần chèn trong mẫu, rồi bấm tên biến bên dưới.</p>
+                  <RichTextEditor value={draft.contractTemplate || ''} onChange={html => patch({ contractTemplate: html })} editorHeightClassName="min-h-[320px] max-h-[520px]" />
+                  <div className="flex flex-wrap gap-1.5" aria-label="Các biến có thể chèn">
+                    {CONTRACT_VARIABLES.map(v => (
+                      // onMouseDown + preventDefault để ô soạn thảo không mất con trỏ khi bấm
+                      <button key={v.name} type="button" title={v.desc} className="rounded-lg border border-[#bcd0ff] bg-[#e8efff] px-2 py-1 text-[11px] font-bold text-[#0d47c9] hover:bg-[#d8e5ff]"
+                        onMouseDown={e => { e.preventDefault(); document.execCommand('insertText', false, `{{${v.name}}}`); }}>
+                        {`{{${v.name}}}`}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className={BTN} onClick={() => { if (window.confirm('Bỏ mẫu riêng và dùng lại mẫu chung của hệ thống?')) patch({ contractTemplate: undefined }); }}>Dùng lại mẫu chung</button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {step === 5 && (
           <dl className="grid gap-2 text-sm sm:grid-cols-[160px_1fr]">
             <dt className="font-bold text-slate-500">Tên lĩnh vực</dt><dd>{draft.name || '(chưa đặt tên)'} ({draft.abbr || '—'})</dd>
             <dt className="font-bold text-slate-500">Cột Kanban</dt><dd>{draft.columns.map(c => c.name || '(trống)').join(' → ')}</dd>
             <dt className="font-bold text-slate-500">Cách tính</dt><dd>{CALC_METHODS.filter(m => draft.methods.includes(m.key)).map(m => m.name).join(', ') || '—'}</dd>
             <dt className="font-bold text-slate-500">Hồ sơ cần lưu</dt><dd>{draft.docs.join(', ') || 'Không yêu cầu'}</dd>
+            <dt className="font-bold text-slate-500">Đợt thanh toán</dt><dd>{draft.terms?.payments.length ? draft.terms.payments.map(p => `${p.label || '(chưa đặt tên)'} ${p.percent}%`).join(' → ') : 'Chưa đặt'}</dd>
+            <dt className="font-bold text-slate-500">Mẫu hợp đồng</dt><dd>{hasText(draft.contractTemplate) ? 'Mẫu riêng của lĩnh vực' : 'Mẫu chung của hệ thống'}</dd>
             {draft.legacyKey && (<><dt className="font-bold text-slate-500">Sao chép từ</dt><dd>{BUILTIN_SECTORS[draft.legacyKey].name}</dd></>)}
           </dl>
         )}

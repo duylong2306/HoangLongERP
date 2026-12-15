@@ -61,7 +61,7 @@ describe('lưu lĩnh vực', () => {
 });
 
 describe('màn Phòng Dự Án Demo', () => {
-  it('tạo lĩnh vực mới qua 5 bước rồi hiện trong danh sách', async () => {
+  it('tạo lĩnh vực mới qua 6 bước rồi hiện trong danh sách', async () => {
     const { store, sectors, columns } = fakeStore();
     render(<DemoOffice store={store} />);
     fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
@@ -70,12 +70,41 @@ describe('màn Phòng Dự Án Demo', () => {
     fireEvent.change(screen.getByLabelText('Bắt đầu từ'), { target: { value: 'furniture' } });
     // Chờ sao chép cột xong (ô chọn mở lại) rồi mới sang bước cuối
     await waitFor(() => expect(screen.getByLabelText('Bắt đầu từ')).not.toBeDisabled());
-    fireEvent.click(screen.getByRole('button', { name: '5. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
     expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Rèm cửa' })).toBeInTheDocument();
     expect(sectors[0]).toMatchObject({ abbr: 'RC', legacyKey: 'furniture' });
     expect(columns[sectors[0].key][0].id).toBe('col_design');
+  });
+
+  it('bước "Điều khoản & hợp đồng": đặt đợt thanh toán, chèn mẫu hợp đồng riêng và lưu cùng lĩnh vực', async () => {
+    const { store, sectors } = fakeStore();
+    render(<DemoOffice store={store} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
+    fireEvent.change(screen.getByLabelText('Tên lĩnh vực'), { target: { value: 'Rèm cửa' } });
+    fireEvent.click(screen.getByRole('button', { name: '5. Điều khoản & hợp đồng' }));
+    expect(screen.getByText(/Đang dùng mẫu hợp đồng chung/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo sẵn 2 đợt 50% – 50%' }));
+    fireEvent.change(screen.getByLabelText('Tỷ lệ đợt thanh toán 1'), { target: { value: '30' } });
+    // Chia chưa đủ 100% thì chặn lưu
+    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('đủ 100%');
+    expect(sectors).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: '5. Điều khoản & hợp đồng' }));
+    fireEvent.change(screen.getByLabelText('Tỷ lệ đợt thanh toán 2'), { target: { value: '70' } });
+    fireEvent.change(screen.getByLabelText('Bảo hành'), { target: { value: '12 tháng' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Chèn mẫu có sẵn để sửa' }));
+    expect(screen.getByRole('button', { name: '{{TEN_KHACH_HANG}}' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    expect(screen.getByText('Mẫu riêng của lĩnh vực')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
+    expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
+    expect(sectors[0].terms).toMatchObject({ warranty: '12 tháng', payments: [{ percent: '30' }, { percent: '70' }] });
+    expect(sectors[0].contractTemplate).toContain('{{TONG_CONG}}');
   });
 
   it('chưa chạy SQL → hiện lỗi, không cho tạo', async () => {

@@ -1,9 +1,10 @@
 /**
  * BẢN IN BÁO GIÁ của lĩnh vực tự tạo, dựng thẳng từ báo giá đã lưu (không sửa tay, nên luôn khớp số liệu).
- * Điều khoản thanh toán, hiệu lực... không tự đặt ra: người lập ghi ở ô "Ghi chú".
+ * Điều khoản (hiệu lực, thời gian, bảo hành, các đợt thanh toán) lấy từ phần "Điều khoản & tiến độ thanh toán" của báo giá; ghi chú tự do vẫn ở ô "Ghi chú".
  */
 import type { ArchivedQuote } from '../../types';
 import { amountInWords, esc, priceTable, type BusinessParty } from './contractTemplate';
+import { termsHtml } from './terms';
 
 /** "2026-12-08" → "08/12/2026" */
 const viDate = (value?: string) => {
@@ -26,6 +27,7 @@ export function buildQuoteHtml(q: ArchivedQuote, business: BusinessParty | null,
 ${priceTable(q)}
 <p>Bằng chữ: <em>${amountInWords(total)}</em>.</p>
 ${q.config?.vatIncluded ? '<p><strong>Giá trên đã bao gồm thuế giá trị gia tăng (VAT).</strong></p>' : ''}
+${termsHtml(q.config?.terms, total)}
 ${q.notes?.trim() ? `<p><strong>Ghi chú:</strong><br />${esc(q.notes).replace(/\r?\n/g, '<br />')}</p>` : ''}
 <table style="width:100%;border:0;margin-top:24px"><tbody><tr><td style="vertical-align:top;text-align:center;border:0;width:50%"><strong>KHÁCH HÀNG</strong><br /><br /><br /><br /></td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐƠN VỊ BÁO GIÁ</strong><br /><br /><br /><br />${esc(q.creatorName)}</td></tr></tbody></table>`;
 }

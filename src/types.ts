@@ -468,6 +468,15 @@ export interface QuoteConfig {
   vatPercent: number;       // % Thuế VAT
   vatIncluded?: boolean;    // đơn giá đã gồm VAT, không cộng thêm
   // Hợp đồng của lĩnh vực tự tạo (xem features/sectors/contractTemplate.ts)
+  // Điều khoản & tiến độ thanh toán của báo giá lĩnh vực tự tạo (xem features/sectors/terms.ts)
+  terms?: {
+    duration: string;     // thời gian thực hiện (chữ)
+    warranty: string;     // bảo hành (chữ)
+    validDays: string;    // báo giá có hiệu lực bao nhiêu ngày
+    startDate: string;    // ngày khởi công dự kiến (YYYY-MM-DD, có thể trống)
+    endDate: string;      // ngày hoàn thành dự kiến
+    payments: { id: string; label: string; percent: string }[];   // các đợt thanh toán, tổng 100%
+  };
   contractBasis?: string;       // dấu vân tay báo giá lúc soạn hợp đồng
   contractApprovedBy?: string;
   contractApprovedAt?: string;

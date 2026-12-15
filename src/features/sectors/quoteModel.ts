@@ -4,6 +4,7 @@ import type { CustomSector } from './model';
 import { compositionUnitPrice, newPart, type CompRates } from './engines/composition';
 import { newMeasure, takeoffQty, takeoffUnitPrice } from './engines/takeoff';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
+import { emptyTerms, isEmptyTerms, termsFromDefault, validateTerms, type QuoteTerms } from './terms';
 
 export interface QuoteDraft {
   lines: UnitLine[];
@@ -12,6 +13,7 @@ export interface QuoteDraft {
   vatIncluded?: boolean; // đơn giá đã gồm VAT → không cộng thêm (hợp đồng làm sau cũng đọc cờ này)
   notes: string;
   rates?: CompRates;   // tỷ lệ cho các hạng mục Cấu thành
+  terms: QuoteTerms;   // điều khoản & tiến độ thanh toán
   existing?: ArchivedQuote;   // đang sửa bản đã lưu: giữ nguyên các trường khác của nó
 }
 
@@ -51,6 +53,7 @@ export const emptyQuote = (sector: CustomSector): QuoteDraft => ({
   discount: String(sector.rates.discount || 0),
   vat: String(sector.rates.vat || 0),
   notes: '',
+  terms: termsFromDefault(sector.terms),   // điền sẵn theo điều khoản mặc định của lĩnh vực
 });
 
 const show = (n?: number) => (n ? String(n) : '');
@@ -67,6 +70,8 @@ export const draftFromQuote = (q: ArchivedQuote): QuoteDraft => ({
   vat: String(q.config?.vatPercent ?? 0),
   vatIncluded: !!q.config?.vatIncluded,
   notes: q.notes || '',
+  // Báo giá lập trước khi có tính năng này: để trống, không tự điền mặc định vào bản cũ
+  terms: q.config?.terms ? { ...emptyTerms(), ...q.config.terms, payments: q.config.terms.payments.map(p => ({ ...p })) } : emptyTerms(),
   existing: q,
 });
 
@@ -90,6 +95,7 @@ export function validateQuote(d: QuoteDraft): string[] {
   });
   if (d.lines.some(l => l.parts) && Object.values(d.rates ?? {}).some(v => toNumber(v) < 0 || toNumber(v) > 100)) errors.push('Nhân công, chi phí chung, lợi nhuận phải từ 0 đến 100%.');
   if ([d.discount, d.vatIncluded ? '0' : d.vat].some(v => toNumber(v) < 0 || toNumber(v) > 100)) errors.push('Chiết khấu và VAT phải từ 0 đến 100%.');
+  errors.push(...validateTerms(d.terms ?? emptyTerms()));
   return errors;
 }
 
@@ -120,7 +126,9 @@ export function buildQuoteRecord(
       qty: toNumber(l.qty), width: toNumber(l.length) || undefined, height: toNumber(l.width) || undefined,
       unitPrice: toNumber(l.unitPrice), totalPrice: lineTotal(l),
     })),
-    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: rate(d.rates?.labor), generalPercent: rate(d.rates?.general), profitPercent: rate(d.rates?.profit), wastagePercent: 0 },
+    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: rate(d.rates?.labor), generalPercent: rate(d.rates?.general), profitPercent: rate(d.rates?.profit), wastagePercent: 0,
+      // Điều khoản trống thì không lưu (để báo giá cũ mở ra lưu lại không bị đổi)
+      terms: isEmptyTerms(d.terms) ? undefined : d.terms },
     totalAmount: quoteTotals(d.lines, discount, vat, vatIncluded).total,
     notes: d.notes.trim(),
     status: old?.status ?? 'draft',
