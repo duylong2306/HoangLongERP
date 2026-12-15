@@ -3675,7 +3675,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
       const openDemo = (request: DemoRequest) => { setActiveTab(CUSTOM_PROJECT_TAB); setDemoRequest(request); };
       out.push({
         id: 'projects-demo', label: 'Phòng Dự Án Demo', icon: <FlaskConical className="lx-i" />,
-        active: activeTab === CUSTOM_PROJECT_TAB || activeTab === CUSTOM_QUOTE_TAB,
+        active: activeTab === CUSTOM_PROJECT_TAB,
         children: menuSectors.map(s => leaf(s.key, s.name, activeTab === CUSTOM_PROJECT_TAB && openSectorKey === s.key, () => openDemo({ kind: 'open', key: s.key }))),
         action: canManageDemo ? { label: 'Thêm lĩnh vực', onSelect: () => openDemo({ kind: 'create' }) } : undefined,
       });
@@ -3704,14 +3704,18 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
         leaf('subcontractor-management', 'Quản Lý Thầu Phụ', activeTab === 'subcontractor-management', () => { localStorage.removeItem('hl_view_contract_id'); localStorage.removeItem('hl_preselected_task_id'); setActiveTab('subcontractor-management'); }),
       ]);
     }
-    if (isAccessible('library-office')) {
+    // Người chỉ có quyền báo giá lĩnh vực tự tạo (không có quyền menu Thư Viện) vẫn thấy mục hồ sơ của lĩnh vực đó
+    const hasLibrary = isAccessible('library-office');
+    const hasNewSectorDocs = isAccessible(CUSTOM_QUOTE_TAB);
+    if (hasLibrary || hasNewSectorDocs) {
       const q = (tab: string) => () => { setActiveTab(tab); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       const qSub = () => { localStorage.removeItem('hl_view_contract_id'); localStorage.removeItem('hl_preselected_task_id'); setActiveTab('quotes-subcontractor'); setPreselectedCustomerId(''); setPreselectedProjectId(''); };
       add('library', 'Thư Viện', <BookOpen className="lx-i" />, [
-        isAccessible('quotes-construction') && leaf('quotes-construction', 'Hồ Sơ Xây Dựng', activeTab === 'quotes-construction', q('quotes-construction')),
-        isAccessible('quotes') && leaf('quotes', 'Hồ Sơ Nội Thất', activeTab === 'quotes', q('quotes')),
-        isAccessible('quotes-mechanical') && leaf('quotes-mechanical', 'Hồ Sơ Cơ Khí', activeTab === 'quotes-mechanical', q('quotes-mechanical')),
-        isAccessible('quotes-subcontractor') && leaf('quotes-subcontractor', 'Hồ Sơ Thầu Phụ', activeTab === 'quotes-subcontractor', qSub),
+        hasLibrary && isAccessible('quotes-construction') && leaf('quotes-construction', 'Hồ Sơ Xây Dựng', activeTab === 'quotes-construction', q('quotes-construction')),
+        hasLibrary && isAccessible('quotes') && leaf('quotes', 'Hồ Sơ Nội Thất', activeTab === 'quotes', q('quotes')),
+        hasLibrary && isAccessible('quotes-mechanical') && leaf('quotes-mechanical', 'Hồ Sơ Cơ Khí', activeTab === 'quotes-mechanical', q('quotes-mechanical')),
+        hasLibrary && isAccessible('quotes-subcontractor') && leaf('quotes-subcontractor', 'Hồ Sơ Thầu Phụ', activeTab === 'quotes-subcontractor', qSub),
+        hasNewSectorDocs && leaf(CUSTOM_QUOTE_TAB, 'Hồ Sơ Lĩnh Vực Mới', activeTab === CUSTOM_QUOTE_TAB, () => { setPreselectedDocType(null); q(CUSTOM_QUOTE_TAB)(); }),
       ]);
     }
     if (isAccessible('system-office')) {
