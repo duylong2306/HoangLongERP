@@ -16,6 +16,7 @@ import { isBuiltinSource, saveDraft, type SectorStore } from './store';
 import TermsEditor from './TermsEditor';
 import { CONTRACT_VARIABLES, DEFAULT_CONTRACT_TEMPLATE } from './contractTemplate';
 import { emptyTerms, isEmptyTerms } from './terms';
+import { loadLegacyContractTemplate } from './legacyContract';
 
 /** Mẫu chỉ có thẻ trống (<p><br></p>) coi như chưa soạn */
 const hasText = (html?: string) => !!html && html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
@@ -69,6 +70,18 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
     const [col] = columns.splice(i, 1);
     columns.splice(i + by, 0, col);
     patch({ columns });
+  };
+
+  /* Lấy mẫu hợp đồng công ty đã lưu ở Hồ Sơ cũ (lĩnh vực gốc) vào ô soạn để sửa riêng cho lĩnh vực này */
+  const pullLegacyTemplate = async () => {
+    if (!draft.legacyKey) return;
+    setBusy(true);
+    setNote('');
+    try {
+      const html = await loadLegacyContractTemplate(draft.legacyKey);
+      if (html) patch({ contractTemplate: html });
+      else setNote(`Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name} chưa lưu mẫu hợp đồng riêng, nên chưa có gì để lấy. Dùng "Chèn mẫu có sẵn để sửa".`);
+    } finally { setBusy(false); }
   };
 
   const submit = async () => {
@@ -202,8 +215,16 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
               <p className="text-sm font-bold mb-1">Mẫu hợp đồng</p>
               {!hasText(draft.contractTemplate) ? (
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-500">Đang dùng mẫu hợp đồng chung của hệ thống. Muốn có hợp đồng riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.</p>
-                  <button type="button" className={BTN} onClick={() => patch({ contractTemplate: DEFAULT_CONTRACT_TEMPLATE })}>Chèn mẫu có sẵn để sửa</button>
+                  <p className="text-xs text-slate-500">
+                    {draft.legacyKey
+                      ? `Đang kế thừa mẫu hợp đồng của Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name} (nếu công ty đã lưu mẫu ở đó, chưa có thì dùng mẫu chung của hệ thống). Muốn sửa riêng cho lĩnh vực này, lấy mẫu về rồi sửa.`
+                      : 'Đang dùng mẫu hợp đồng chung của hệ thống. Muốn có hợp đồng riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {draft.legacyKey && <button type="button" className={BTN} disabled={busy} onClick={pullLegacyTemplate}>Lấy mẫu từ Hồ Sơ {BUILTIN_SECTORS[draft.legacyKey].name} để sửa</button>}
+                    <button type="button" className={BTN} onClick={() => patch({ contractTemplate: DEFAULT_CONTRACT_TEMPLATE })}>Chèn mẫu có sẵn để sửa</button>
+                  </div>
+                  {note && <p className="text-xs font-bold text-amber-700">{note}</p>}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -232,7 +253,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
             <dt className="font-bold text-slate-500">Cách tính</dt><dd>{CALC_METHODS.filter(m => draft.methods.includes(m.key)).map(m => m.name).join(', ') || '—'}</dd>
             <dt className="font-bold text-slate-500">Hồ sơ cần lưu</dt><dd>{draft.docs.join(', ') || 'Không yêu cầu'}</dd>
             <dt className="font-bold text-slate-500">Đợt thanh toán</dt><dd>{draft.terms?.payments.length ? draft.terms.payments.map(p => `${p.label || '(chưa đặt tên)'} ${p.percent}%`).join(' → ') : 'Chưa đặt'}</dd>
-            <dt className="font-bold text-slate-500">Mẫu hợp đồng</dt><dd>{hasText(draft.contractTemplate) ? 'Mẫu riêng của lĩnh vực' : 'Mẫu chung của hệ thống'}</dd>
+            <dt className="font-bold text-slate-500">Mẫu hợp đồng</dt><dd>{hasText(draft.contractTemplate) ? 'Mẫu riêng của lĩnh vực' : draft.legacyKey ? `Kế thừa mẫu Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name}` : 'Mẫu chung của hệ thống'}</dd>
             {draft.legacyKey && (<><dt className="font-bold text-slate-500">Sao chép từ</dt><dd>{BUILTIN_SECTORS[draft.legacyKey].name}</dd></>)}
           </dl>
         )}

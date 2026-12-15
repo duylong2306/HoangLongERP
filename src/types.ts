@@ -484,6 +484,9 @@ export interface QuoteConfig {
   // ContractDocument.tsx/AcceptanceDocument.tsx/LiquidationDocument.tsx cho cả placeholder
   // {{DAI_DIEN_KHACH_HANG}} lẫn khối chữ ký; mặc định lấy theo Tên khách hàng nếu bỏ trống.
   customerRepresentative?: string;
+  // Thông tin Bên A chụp từ hồ sơ khách hàng lúc lập báo giá (lĩnh vực tự tạo), để hợp đồng kế thừa
+  customerTaxCode?: string;
+  customerEmail?: string;
 }
 
 export interface QuoteItem {

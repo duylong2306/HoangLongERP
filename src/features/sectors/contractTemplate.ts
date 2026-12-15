@@ -5,7 +5,7 @@
 import { docSoTiengViet } from '../../components/QuotationTableSheet';
 import type { ArchivedQuote, QuoteItem } from '../../types';
 import { exact, formatNumber } from './engines/money';
-import { VARIABLE_PATTERN } from './contractVariables';
+import { LEGACY_ALIASES, LEGACY_BLANK_VARIABLES, VARIABLE_PATTERN } from './contractVariables';
 import { executionText, paymentAmounts, paymentListHtml, termsBasis, viDate } from './terms';
 import { toNumber } from './engines/unitPrice';
 
@@ -79,6 +79,9 @@ ${row('Tổng cộng', vnd(total), true)}
 </tbody></table>`;
 }
 
+/** Khối ký tên hai bên, có tên người đại diện (Hồ Sơ cũ cũng luôn in khối này dưới hợp đồng) */
+const SIGNATURE_BLOCK = '<table style="width:100%;border:0"><tbody><tr><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN A</strong><br /><em>(Ký và ghi rõ họ tên)</em><br /><br /><br /><br />{{DAI_DIEN_KHACH_HANG}}</td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN B</strong><br /><em>(Ký, đóng dấu và ghi rõ họ tên)</em><br /><br /><br /><br />{{DAI_DIEN_CONG_TY}}</td></tr></tbody></table>';
+
 /** Mẫu hợp đồng chung. Cũng là mẫu được chèn sẵn khi admin bấm "Chèn mẫu có sẵn để sửa" */
 export const DEFAULT_CONTRACT_TEMPLATE = `<h3 style="text-align:center"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong></h3>
 <p style="text-align:center"><strong>Độc lập - Tự do - Hạnh phúc</strong></p>
@@ -98,7 +101,7 @@ export const DEFAULT_CONTRACT_TEMPLATE = `<h3 style="text-align:center"><strong>
 <p><strong>ĐIỀU 4: THỜI GIAN THỰC HIỆN</strong><br />{{THOI_GIAN_THUC_HIEN}}</p>
 <p><strong>ĐIỀU 5: BẢO HÀNH</strong><br />{{BAO_HANH}}</p>
 <p><strong>ĐIỀU 6: ĐIỀU KHOẢN CHUNG</strong><br />Hai bên cam kết thực hiện đúng hợp đồng. Mọi thay đổi phải được hai bên thỏa thuận bằng văn bản. Hợp đồng lập thành 02 bản, mỗi bên giữ 01 bản có giá trị như nhau.</p>
-<table style="width:100%;border:0"><tbody><tr><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN A</strong><br /><br /><br /><br /></td><td style="vertical-align:top;text-align:center;border:0"><strong>ĐẠI DIỆN BÊN B</strong><br /><br /><br /><br /></td></tr></tbody></table>`;
+${SIGNATURE_BLOCK}`;
 
 /** Giá trị của từng biến cho một báo giá cụ thể */
 export function contractValues(q: ArchivedQuote, business: BusinessParty | null, sectorName: string, today = new Date()): Record<string, string> {
@@ -106,7 +109,7 @@ export function contractValues(q: ArchivedQuote, business: BusinessParty | null,
   const t = q.config?.terms;
   const first = t?.payments[0];
   const firstAmount = first ? paymentAmounts(total, t!.payments)[0] : 0;
-  return {
+  const values: Record<string, string> = {
     SO_HOP_DONG: esc(q.code?.replace(/^BG/, 'HĐ')),
     NGAY: String(today.getDate()), THANG: String(today.getMonth() + 1), NAM: String(today.getFullYear()),
     CONG_TRINH: or(q.projectName), LINH_VUC: esc(sectorName),
@@ -125,7 +128,20 @@ export function contractValues(q: ArchivedQuote, business: BusinessParty | null,
     NGAY_HOAN_THANH: t?.endDate ? esc(viDate(t.endDate)) : BLANK,
     BAO_HANH: esc(t?.warranty.trim()) || 'Thời gian bảo hành …… tháng kể từ ngày nghiệm thu.',
     HIEU_LUC_BAO_GIA: t?.validDays.trim() ? esc(t.validDays.trim()) : BLANK,
+    // Biến kế thừa từ Hồ Sơ cũ
+    HANG_MUC: or(q.items?.[0]?.productName),
+    DIA_DIEM: or(q.customerAddress),
+    'NGAY_KY_HĐ': `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`,
+    MST_KHACH_HANG: or(q.config?.customerTaxCode),
+    // Như Hồ Sơ cũ: chưa có người đại diện thì lấy tên khách hàng
+    DAI_DIEN_KHACH_HANG: or(q.config?.customerRepresentative || q.customerName),
+    EMAIL_KHACH_HANG: or(q.config?.customerEmail),
+    SO_TIEN_CONG_LAI: first ? vnd(exact(total - firstAmount)) : BLANK,
   };
+  // Biến cũ trùng nghĩa → dùng chung giá trị; biến cũ không có dữ liệu → để trống cho người soạn điền
+  Object.entries(LEGACY_ALIASES).forEach(([old, current]) => { values[old] = values[current]; });
+  LEGACY_BLANK_VARIABLES.forEach(name => { values[name] = BLANK; });
+  return values;
 }
 
 /** Thay {{BIEN}} trong mẫu bằng số liệu. Biến lạ giữ nguyên để người soạn thấy và sửa */
@@ -135,5 +151,8 @@ export function fillTemplate(template: string, values: Record<string, string>): 
 
 /** Dựng hợp đồng: dùng mẫu riêng của lĩnh vực nếu có, không thì mẫu chung ở trên */
 export function buildContractHtml(q: ArchivedQuote, business: BusinessParty | null, sectorName: string, today = new Date(), template?: string): string {
-  return fillTemplate(template?.trim() ? template : DEFAULT_CONTRACT_TEMPLATE, contractValues(q, business, sectorName, today));
+  const custom = !!template?.trim();
+  // Mẫu riêng / mẫu kế thừa từ Hồ Sơ cũ thường không có khối ký tên (Hồ Sơ cũ tự in bên dưới) → thêm vào cho đủ
+  const body = custom && !/ĐẠI DIỆN BÊN A/i.test(template!) ? `${template}${SIGNATURE_BLOCK}` : custom ? template! : DEFAULT_CONTRACT_TEMPLATE;
+  return fillTemplate(body, contractValues(q, business, sectorName, today));
 }

@@ -33,13 +33,34 @@ export const CONTRACT_VARIABLES: { name: string; desc: string }[] = [
   { name: 'NGAY_HOAN_THANH', desc: 'Ngày hoàn thành dự kiến' },
   { name: 'BAO_HANH', desc: 'Thời gian bảo hành' },
   { name: 'HIEU_LUC_BAO_GIA', desc: 'Số ngày hiệu lực của báo giá' },
+  // Biến lấy từ Hồ Sơ cũ (giữ tên để mẫu hợp đồng cũ dùng được nguyên vẹn)
+  { name: 'HANG_MUC', desc: 'Tên hạng mục đầu tiên của báo giá' },
+  { name: 'DIA_DIEM', desc: 'Địa điểm (lấy địa chỉ khách hàng)' },
+  { name: 'NGAY_KY_HĐ', desc: 'Ngày ký hợp đồng dạng dd/mm/yyyy' },
+  { name: 'MST_KHACH_HANG', desc: 'Mã số thuế / CMND của khách hàng' },
+  { name: 'DAI_DIEN_KHACH_HANG', desc: 'Người đại diện khách hàng (trống thì lấy tên khách hàng)' },
+  { name: 'EMAIL_KHACH_HANG', desc: 'Email khách hàng' },
+  { name: 'SO_TIEN_CONG_LAI', desc: 'Số tiền còn lại sau đợt thanh toán đầu tiên' },
+];
+
+/**
+ * Tên cũ vẫn dùng được nhưng không hiện ở danh sách chọn: trùng nghĩa với biến ở trên
+ * (ví dụ BANG_CHI_TIET_BÁO_GIÁ = BANG_GIA) hoặc là biến Hồ Sơ cũ mà báo giá mới không có dữ liệu
+ * (khi đó hợp đồng để "……" cho người soạn tự điền).
+ */
+export const LEGACY_ALIASES: Record<string, string> = {
+  'BANG_CHI_TIET_BÁO_GIÁ': 'BANG_GIA', DIA_DIEM_KY: 'DIA_DIEM', THOI_GIAN_BAO_HANH: 'BAO_HANH', QUY_MO_DIEN_TICH: 'CONG_TRINH',
+};
+export const LEGACY_BLANK_VARIABLES = [
+  'STK_KHACH_HANG', 'CHUC_VU_KHACH_HANG', 'CHUC_VU_CONG_TY', 'LOAI_CAP_CONG_TRINH', 'LOAI_GIA_HOP_DONG',
+  'GIA_TRI_BAO_LANH', 'GIA_TRI_BAO_HIEM', 'GIA_TRI_BAO_LANH_BAO_HANH', 'TI_LE_PHAT_CHAM',
 ];
 
 export const VARIABLE_PATTERN = /\{\{\s*([^{}]*?)\s*\}\}/g;
 
 /** Tên các biến trong một mẫu mà hệ thống KHÔNG biết (gõ sai chính tả) */
 export function unknownVariables(template: string): string[] {
-  const known = new Set(CONTRACT_VARIABLES.map(v => v.name));
+  const known = new Set([...CONTRACT_VARIABLES.map(v => v.name), ...Object.keys(LEGACY_ALIASES), ...LEGACY_BLANK_VARIABLES]);
   const found = [...template.matchAll(VARIABLE_PATTERN)].map(m => m[1]);
   return [...new Set(found.filter(name => !known.has(name)))];
 }

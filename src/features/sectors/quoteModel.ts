@@ -126,7 +126,7 @@ export function buildQuoteRecord(
       qty: toNumber(l.qty), width: toNumber(l.length) || undefined, height: toNumber(l.width) || undefined,
       unitPrice: toNumber(l.unitPrice), totalPrice: lineTotal(l),
     })),
-    config: { ...old?.config, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: rate(d.rates?.labor), generalPercent: rate(d.rates?.general), profitPercent: rate(d.rates?.profit), wastagePercent: 0,
+    config: { ...old?.config, customerRepresentative: customer?.representative?.trim() || old?.config?.customerRepresentative, customerTaxCode: customer?.taxOrIdNumber?.trim() || old?.config?.customerTaxCode, customerEmail: customer?.email?.trim() || old?.config?.customerEmail, discountPercent: discount, vatPercent: vat, vatIncluded, accessoryPercent: 0, laborPercent: rate(d.rates?.labor), generalPercent: rate(d.rates?.general), profitPercent: rate(d.rates?.profit), wastagePercent: 0,
       // Điều khoản trống thì không lưu (để báo giá cũ mở ra lưu lại không bị đổi)
       terms: isEmptyTerms(d.terms) ? undefined : d.terms },
     totalAmount: quoteTotals(d.lines, discount, vat, vatIncluded).total,

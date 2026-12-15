@@ -204,6 +204,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           quote={contractQuote}
           sectorName={sector.name}
           template={sector.contractTemplate}
+          legacyKey={sector.legacyKey}
           // Kế toán cộng cả hợp đồng cũ, nên cảnh báo cũng phải đếm
           otherApproved={[...quotes!, ...legacyQuotes].filter(x => x.id !== contractQuote.id && x.contractApproved).length}
           canApprove={canApproveContract}

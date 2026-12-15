@@ -2,11 +2,15 @@
 import { dbService, invalidateCache } from '../../lib/dbService';
 import type { ArchivedQuote } from '../../types';
 import type { BusinessParty } from './contractTemplate';
+import { loadLegacyContractTemplate } from './legacyContract';
+import type { BuiltinSectorKey } from './registry';
 
 export interface QuoteStore {
   list(sectorKey: string): Promise<ArchivedQuote[]>;
   save(quote: ArchivedQuote): Promise<void>;
   getBusiness(): Promise<BusinessParty | null>;
+  /** Mẫu hợp đồng đã lưu của lĩnh vực cứng gốc ('' nếu chưa có). Không bắt buộc (bản thử có thể bỏ qua) */
+  getLegacyContractTemplate?(key: BuiltinSectorKey): Promise<string>;
   ensureReceivable(quote: ArchivedQuote, fieldName: string): Promise<void>;
 }
 
@@ -18,6 +22,7 @@ export const defaultQuoteStore: QuoteStore = {
     window.dispatchEvent(new CustomEvent('hl-archived-quotes-updated'));
   },
   getBusiness: () => dbService.businessProfile.get(),
+  getLegacyContractTemplate: loadLegacyContractTemplate,
   /* Công Nợ Thu cần một dòng "neo" cho mỗi dự án (giống ContractDocument.tsx). Số tiền thật do Kế toán
    * tự cộng từ các hợp đồng đã duyệt, nên đã có dòng thì không tạo thêm. */
   ensureReceivable: async (quote, fieldName) => {

@@ -13,11 +13,13 @@ import { buildContractHtml, contractBasis, type BusinessParty } from './contract
 import { printHtml } from './printHtml';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 import { applyChange, type QuoteStore } from './quoteStore';
+import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 
 interface Props {
   quote: ArchivedQuote;
   sectorName: string;
-  template?: string;          // mẫu hợp đồng riêng của lĩnh vực (trống = mẫu chung)
+  template?: string;          // mẫu hợp đồng riêng của lĩnh vực (trống = kế thừa lĩnh vực gốc, hoặc mẫu chung)
+  legacyKey?: BuiltinSectorKey;   // lĩnh vực cứng gốc mà lĩnh vực này sao chép từ
   otherApproved: number;      // số hợp đồng KHÁC của dự án đã duyệt
   canApprove: boolean;
   approverName?: string;
@@ -26,7 +28,7 @@ interface Props {
   onBack: () => void;
 }
 
-export default function ContractView({ quote, sectorName, template, otherApproved, canApprove, approverName, store, onChanged, onBack }: Props) {
+export default function ContractView({ quote, sectorName, template, legacyKey, otherApproved, canApprove, approverName, store, onChanged, onBack }: Props) {
   const [business, setBusiness] = useState<BusinessParty | null | undefined>(undefined);
   const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState<string | null>(null);   // HTML đang sửa
@@ -38,12 +40,25 @@ export default function ContractView({ quote, sectorName, template, otherApprove
     store.getBusiness().then(setBusiness).catch((e: any) => setLoadError(e?.message || 'Không tải được thông tin doanh nghiệp.'));
   }, [store]);
 
+  // Chưa có mẫu riêng mà lĩnh vực sao chép từ lĩnh vực cứng → kế thừa mẫu hợp đồng công ty đã lưu ở Hồ Sơ cũ
+  const inheriting = !template?.trim() && !!legacyKey && !!store.getLegacyContractTemplate;
+  const [inherited, setInherited] = useState<string | undefined>(undefined);   // undefined = đang tải
+  useEffect(() => {
+    if (!inheriting) return;
+    let alive = true;
+    store.getLegacyContractTemplate!(legacyKey!).then(t => alive && setInherited(t)).catch(() => alive && setInherited(''));
+    return () => { alive = false; };
+  }, [inheriting, legacyKey, store]);
+  const effectiveTemplate = template?.trim() ? template : inherited;
+  const usingInherited = inheriting && !!inherited;
+
   const approved = !!quote.contractApproved;
   const basis = contractBasis(quote);
   // Bản đã soạn nhưng báo giá đã đổi sau đó
   const outdated = !approved && !!quote.contractHtml && quote.config?.contractBasis !== basis;
-  const ready = !!quote.contractHtml || business !== undefined;
-  const html = quote.contractHtml || (business !== undefined ? buildContractHtml(quote, business, sectorName, new Date(), template) : '');
+  // Đang kế thừa thì phải chờ tải xong mẫu cũ, tránh dựng bằng mẫu chung rồi đổi giữa chừng
+  const ready = !!quote.contractHtml || (business !== undefined && (!inheriting || inherited !== undefined));
+  const html = quote.contractHtml || (ready ? buildContractHtml(quote, business!, sectorName, new Date(), effectiveTemplate) : '');
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -97,6 +112,7 @@ export default function ContractView({ quote, sectorName, template, otherApprove
         <button type="button" className={BTN} disabled={busy || editing !== null} onClick={onBack}>Quay lại</button>
       </div>
 
+      {usingInherited && !quote.contractHtml && <p className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">Hợp đồng dựng từ mẫu của Hồ Sơ {BUILTIN_SECTORS[legacyKey!].name} (kế thừa). Soạn mẫu riêng ở Sửa lĩnh vực → bước 5.</p>}
       {outdated && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-700">Báo giá đã đổi sau khi soạn hợp đồng này. Bấm "Tạo lại từ mẫu" trước khi sửa hoặc duyệt.</p>}
       {(error || loadError) && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{error || loadError}</p>}
 

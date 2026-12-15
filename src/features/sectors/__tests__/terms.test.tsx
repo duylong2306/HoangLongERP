@@ -90,7 +90,9 @@ describe('bản in báo giá và hợp đồng đọc cùng điều khoản', ()
     const q = { ...make(), customerName: '<b>Ba</b>' } as ArchivedQuote;
     const html = buildContractHtml(q, { companyName: 'Công ty Thử' }, 'Rèm cửa', new Date('2026-12-08'),
       '<p>{{TEN_CONG_TY}} ký với {{TEN_KHACH_HANG}}: {{TONG_CONG}} đồng, tạm ứng {{TY_LE_TAM_UNG}}% = {{SO_TIEN_TAM_UNG}}, khởi công {{NGAY_KHOI_CONG}} {{SAI_TEN}}</p>');
-    expect(html).toBe('<p>Công ty Thử ký với &lt;b&gt;Ba&lt;/b&gt;: 1.000.000 đồng, tạm ứng 30% = 300.000, khởi công 20/12/2026 {{SAI_TEN}}</p>');
+    // Mẫu không có khối ký tên thì hệ thống thêm vào cuối
+    expect(html.startsWith('<p>Công ty Thử ký với &lt;b&gt;Ba&lt;/b&gt;: 1.000.000 đồng, tạm ứng 30% = 300.000, khởi công 20/12/2026 {{SAI_TEN}}</p>')).toBe(true);
+    expect(html).toContain('ĐẠI DIỆN BÊN B');
   });
 
   it('nhận ra biến gõ sai và mẫu có sẵn không có biến sai', () => {
@@ -155,5 +157,56 @@ describe('màn hợp đồng dùng mẫu riêng của lĩnh vực', () => {
     const body = await screen.findByTestId('contract-body');
     await waitFor(() => expect(body.textContent).toContain('giữa Công ty Thử và Anh Ba, bảo hành 12 tháng'));
     expect(body.textContent).toContain(`HĐ${approved.code.replace(/^BG/, '')}`);
+  });
+});
+
+
+describe('kế thừa mẫu hợp đồng của lĩnh vực cứng gốc', () => {
+  const oldStyle = '<p>{{SO_HOP_DONG}} - {{HANG_MUC}} tại {{DIA_DIEM}} ngày {{NGAY_KY_HĐ}}</p><p>Bên A: {{TEN_KHACH_HANG}}, đại diện {{DAI_DIEN_KHACH_HANG}}, MST {{MST_KHACH_HANG}}, email {{EMAIL_KHACH_HANG}}</p>'
+    + '<p>Tạm ứng {{SO_TIEN_TAM_UNG}} còn lại {{SO_TIEN_CONG_LAI}}; bảo hành {{THOI_GIAN_BAO_HANH}}; bảo lãnh {{GIA_TRI_BAO_LANH}}</p>{{BANG_CHI_TIET_BÁO_GIÁ}}';
+
+  it('mẫu cũ dùng nguyên vẹn: đủ biến cũ, biến không có dữ liệu để trống, không bị coi là biến sai', () => {
+    expect(unknownVariables(oldStyle)).toEqual([]);
+    const q = { ...make(), config: { ...make().config, customerRepresentative: 'Ông Ba', customerTaxCode: '0123', customerEmail: 'ba@x.vn' } } as ArchivedQuote;
+    const html = buildContractHtml(q, null, 'Xây dựng', new Date('2026-12-08'), oldStyle);
+    expect(html).toContain('tại HN ngày 08/12/2026');
+    ['đại diện Ông Ba, MST 0123, email ba@x.vn', 'Tạm ứng 300.000 còn lại 700.000', 'bảo hành 12 tháng', 'bảo lãnh ……………………', '<table'].forEach(t => expect(html).toContain(t));
+    expect(html).toContain('ĐẠI DIỆN BÊN A');   // thêm khối ký tên
+  });
+
+  it('chưa có người đại diện thì lấy tên khách hàng (như Hồ Sơ cũ)', () => {
+    expect(buildContractHtml(make(), null, 'X', new Date(), '<p>{{DAI_DIEN_KHACH_HANG}}</p>')).toContain('<p>Anh Ba</p>');
+  });
+
+  it('báo giá lưu kèm đại diện, MST, email của khách hàng', () => {
+    const q = buildQuoteRecord({ ...emptyQuote(sector), lines: [line()] }, { sector, project, customer: { ...customer, representative: 'Ông Ba', taxOrIdNumber: '0123', email: 'ba@x.vn' } });
+    expect(q.config).toMatchObject({ customerRepresentative: 'Ông Ba', customerTaxCode: '0123', customerEmail: 'ba@x.vn' });
+  });
+
+  const approved = { ...make(), isApproved: true } as ArchivedQuote;
+  const showContract = async (sec: CustomSector, legacy: string) => {
+    const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => [approved], save: async () => {}, getLegacyContractTemplate: vi.fn(async () => legacy) };
+    render(<QuoteOffice projects={[project]} sectors={[sec]} customers={[customer]} preselectedProjectId="p1" store={store} canApproveContract />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Hợp đồng' }));
+    return { store, body: await screen.findByTestId('contract-body') };
+  };
+
+  it('lĩnh vực sao chép từ lĩnh vực cứng, chưa có mẫu riêng → dùng mẫu của Hồ Sơ cũ', async () => {
+    const { store, body } = await showContract({ ...sector, legacyKey: 'construction' }, '<p>MẪU CŨ {{TEN_KHACH_HANG}}</p>');
+    await waitFor(() => expect(body.textContent).toContain('MẪU CŨ Anh Ba'));
+    expect(store.getLegacyContractTemplate).toHaveBeenCalledWith('construction');
+    expect(screen.getByText(/kế thừa/)).toBeTruthy();
+  });
+
+  it('có mẫu riêng thì không kế thừa; công ty chưa lưu mẫu cũ thì dùng mẫu chung', async () => {
+    const own = await showContract({ ...sector, legacyKey: 'construction', contractTemplate: '<p>MẪU RIÊNG</p>' }, '<p>MẪU CŨ</p>');
+    await waitFor(() => expect(own.body.textContent).toContain('MẪU RIÊNG'));
+    expect(own.body.textContent).not.toContain('MẪU CŨ');
+    expect(own.store.getLegacyContractTemplate).not.toHaveBeenCalled();
+  });
+
+  it('công ty chưa lưu mẫu ở Hồ Sơ cũ → mẫu chung của hệ thống', async () => {
+    const { body } = await showContract({ ...sector, legacyKey: 'furniture' }, '');
+    await waitFor(() => expect(body.textContent).toContain('HỢP ĐỒNG KINH TẾ'));
   });
 });
