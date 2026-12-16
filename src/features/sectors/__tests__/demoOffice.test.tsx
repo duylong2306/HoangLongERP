@@ -70,7 +70,7 @@ describe('màn Phòng Dự Án Demo', () => {
     fireEvent.change(screen.getByLabelText('Bắt đầu từ'), { target: { value: 'furniture' } });
     // Chờ sao chép cột xong (ô chọn mở lại) rồi mới sang bước cuối
     await waitFor(() => expect(screen.getByLabelText('Bắt đầu từ')).not.toBeDisabled());
-    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: '5. Xem lại' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
     expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Rèm cửa' })).toBeInTheDocument();
@@ -83,21 +83,21 @@ describe('màn Phòng Dự Án Demo', () => {
     render(<DemoOffice store={store} />);
     fireEvent.click(await screen.findByRole('button', { name: /Tạo lĩnh vực/ }));
     fireEvent.change(screen.getByLabelText('Tên lĩnh vực'), { target: { value: 'Rèm cửa' } });
-    fireEvent.click(screen.getByRole('button', { name: '5. Điều khoản & hợp đồng' }));
+    fireEvent.click(screen.getByRole('button', { name: '4. Điều khoản & hợp đồng' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Tạo sẵn 2 đợt 50% – 50%' }));
     fireEvent.change(screen.getByLabelText('Tỷ lệ đợt thanh toán 1'), { target: { value: '30' } });
     // Chia chưa đủ 100% thì chặn lưu
-    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: '5. Xem lại' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
     expect((await screen.findByRole('alert')).textContent).toContain('đủ 100%');
     expect(sectors).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole('button', { name: '5. Điều khoản & hợp đồng' }));
+    fireEvent.click(screen.getByRole('button', { name: '4. Điều khoản & hợp đồng' }));
     fireEvent.change(screen.getByLabelText('Tỷ lệ đợt thanh toán 2'), { target: { value: '70' } });
     fireEvent.change(screen.getByLabelText('Bảo hành'), { target: { value: '12 tháng' } });
     expect(screen.getByText('Thư viện biểu mẫu')).toBeInTheDocument();   // soạn mẫu chuyển sang thư viện
-    fireEvent.click(screen.getByRole('button', { name: '6. Xem lại' }));
+    fireEvent.click(screen.getByRole('button', { name: '5. Xem lại' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu lĩnh vực' }));
     expect(await screen.findByText('Đã lưu lĩnh vực.')).toBeInTheDocument();
     expect(sectors[0].terms).toMatchObject({ warranty: '12 tháng', payments: [{ percent: '30' }, { percent: '70' }] });

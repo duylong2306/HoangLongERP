@@ -25,17 +25,12 @@ export const RATE_FIELDS = [
 
 export type SectorRates = Record<(typeof RATE_FIELDS)[number]['key'], number>;
 
-export const SUGGESTED_DOCS = [
-  'Hợp đồng đã ký', 'Bản vẽ được duyệt', 'Biên bản bàn giao', 'Ảnh hiện trường', 'Phiếu bảo hành', 'Giấy phép thi công',
-];
-
 export interface CustomSector {
   key: string;                    // lv_... — không bao giờ đổi sau khi tạo
   name: string;
   abbr: string;                   // ký hiệu viết tắt, dùng cho mã dự án / báo giá sau này
   methods: CalcMethod[];
   rates: SectorRates;
-  docs: string[];                 // hồ sơ cần lưu của mỗi dự án
   legacyKey?: BuiltinSectorKey;   // sao chép từ lĩnh vực cũ nào (dùng khi chuyển dữ liệu)
   terms?: QuoteTerms;             // điều khoản & đợt thanh toán MẶC ĐỊNH, điền sẵn vào báo giá mới
   contractTemplate?: string;      // mẫu hợp đồng riêng (HTML có biến {{...}}); trống = dùng mẫu chung
@@ -71,7 +66,6 @@ export const emptyDraft = (): SectorDraft => ({
   abbr: '',
   methods: ['unit'],
   rates: { wastage: 0, labor: 0, general: 0, profit: 0, discount: 0, vat: 0 },
-  docs: SUGGESTED_DOCS.slice(0, 3),
   terms: emptyTerms(),
   active: true,
   columns: starterColumns(),

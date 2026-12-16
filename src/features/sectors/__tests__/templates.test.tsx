@@ -63,7 +63,7 @@ describe('chọn mẫu', () => {
   });
 });
 
-describe('thư viện biểu mẫu: 2 ngăn và trình soạn thảo', () => {
+describe('thư viện biểu mẫu và trình soạn thảo', () => {
   it('soạn mẫu mới có cột biến; biến sai thì không lưu; lưu xong hiện trong danh sách', async () => {
     const { db, store } = memory([]);
     show(store, { initialTab: 'library' });
@@ -89,11 +89,10 @@ describe('thư viện biểu mẫu: 2 ngăn và trình soạn thảo', () => {
     await waitFor(() => expect(db).toHaveLength(1));
   });
 
-  it('chưa chạy SQL thì báo rõ, ngăn tệp vẫn dùng được', async () => {
+  it('chưa chạy SQL thì báo rõ', async () => {
     const store: DocStore = { list: async () => { throw new Error('chưa chạy SQL 20261217'); }, save: async () => {}, remove: async () => {} };
     show(store, { initialTab: 'library' });
     expect((await screen.findByRole('alert')).textContent).toContain('20261217');
-    expect(screen.getByRole('tab', { name: 'Tệp tải lên' })).toBeTruthy();
   });
 });
 

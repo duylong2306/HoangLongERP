@@ -65,7 +65,6 @@ interface Props {
 export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled, docStore = defaultDocStore }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [view, setView] = useState<View>(startView(initialTab, preselectedProjectId));
-  const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
   useEffect(() => { setView(startView(initialTab, preselectedProjectId)); }, [initialTab, preselectedProjectId]);
   const [projectFilter, setProjectFilter] = useState(preselectedProjectId || '');   // ô "Dự án": chỉ xem 1 dự án
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
@@ -303,7 +302,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 </select>
               </div>
             )}
-          {view !== 'library' && !busyView && <button type="button" className={BTN} onClick={() => { setTemplateQuery(''); setView('library'); }}>Thư viện biểu mẫu</button>}
+          {view !== 'library' && !busyView && <button type="button" className={BTN} onClick={() => setView('library')}>Thư viện biểu mẫu</button>}
         </div>
       </div>
 
@@ -311,13 +310,12 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         <TemplateEditor key={legalDoc.id} doc={legalDoc} onClose={() => { setLegalDoc(null); setVersion(v => v + 1); }}
           onSave={async d => { await saveDocument(docStore, d, docs); await reloadDocs(); }} />
       ) : view === 'library' ? (
-        <FormsHub onlySector={onlySector?.key} sectors={sectors} fileStore={fileStore} docStore={docStore} currentUser={currentUser}
-          rights={templatePerms || templateRights(canManageFiles)} initialQuery={templateQuery} projects={projects} customers={customers} />
+        <FormsHub onlySector={onlySector?.key} sectors={sectors} docStore={docStore} currentUser={currentUser}
+          rights={templatePerms || templateRights(canManageFiles)} projects={projects} customers={customers} />
       ) : view === 'legal' && project && sector ? (
         <>
           <p className="text-sm font-bold">Hồ sơ pháp lý · {project.name}</p>
-          <ProjectFiles key={project.id} projectId={project.id} requiredDocs={sector.docs} store={fileStore} currentUser={currentUser} canManage={canManageFiles}
-            onFindTemplate={name => { setTemplateQuery(name); setView('library'); }} />
+          <ProjectFiles key={project.id} projectId={project.id} store={fileStore} currentUser={currentUser} canManage={canManageFiles} />
         </>
       ) : (<>
       {message && <p role="status" className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">{message}</p>}
@@ -503,7 +501,6 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           onOpenContract={q => { focus(q.projectId!); setContractId(q.id); }}
           onAddAppendix={parent => { setMessage(''); setAppendixErrors([]); setAppendixForm({ parent, direction: 'increase', amount: '', content: '', reason: '' }); }}
           onEditAppendix={(parent, a) => { setMessage(''); setAppendixErrors([]); setAppendixForm({ parent, existing: a, direction: a.config!.appendix!.direction, amount: String(Math.abs(a.totalAmount || 0)), content: a.config!.appendix!.content, reason: a.config!.appendix!.reason || '' }); }}
-          onManageFiles={id => { setProjectId(id); setView('legal'); }}
           docs={docs} docsError={docsError}
           onNewDoc={newLegalDoc} onOpenDoc={setLegalDoc}
           onRemoveDoc={async d => { try { await docStore.remove(d); await reloadDocs(); } catch (e: any) { setMessage(e?.message || 'Không xóa được.'); } }}

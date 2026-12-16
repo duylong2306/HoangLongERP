@@ -83,7 +83,6 @@ interface Props {
   onAddAppendix: (parent: ArchivedQuote) => void;
   onEditAppendix: (parent: ArchivedQuote, appendix: ArchivedQuote) => void;
   appendixPanel: (parent: ArchivedQuote) => React.ReactNode;   // form phụ lục đang mở (nếu có)
-  onManageFiles: (projectId: string) => void;
   docs: SectorDocument[];                 // mẫu + hồ sơ soạn từ mẫu
   docsError: string;
   onNewDoc: (p: Project, template: SectorDocument) => void;
@@ -305,7 +304,6 @@ export default function ProjectDossierList(props: Props) {
                           {templatesFor(props.docs, 'legal', d.sector.key).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                         </select>
                       )}
-                      <button type="button" className={BTN} onClick={() => props.onManageFiles(id)}>Theo danh mục cần lưu</button>
                       <PickFile label="Tải lên" disabled={busy} onPick={f => upload(id, f)} />
                     </div>
                   ))}

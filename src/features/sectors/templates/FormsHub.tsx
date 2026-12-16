@@ -1,6 +1,6 @@
 /**
- * BIỂU MẪU HỒ SƠ, 2 ngăn: "Mẫu soạn thảo" (soạn trên LoLo, chèn biến, nhiều mẫu mỗi loại, có mẫu mặc định)
- * và "Tệp tải lên" (bản vẽ, tài liệu không soạn được trên LoLo).
+ * BIỂU MẪU HỒ SƠ: mẫu soạn thảo trên LoLo, nhóm theo lĩnh vực (chèn biến, nhiều mẫu mỗi loại, có mẫu mặc định).
+ * Tệp đính kèm của từng dự án (bản vẽ, giấy tờ) tải lên ở Hồ sơ pháp lý của dự án đó.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, Copy, FileSignature, FileText, Plus, Scale, Trash2 } from 'lucide-react';
@@ -8,8 +8,6 @@ import MiniLoader from '../../../components/MiniLoader';
 import type { Customer, Project } from '../../../types';
 import type { TemplateRights } from '../access';
 import { buildQuoteHtml } from '../quoteTemplate';
-import TemplateLibrary from '../files/TemplateLibrary';
-import type { FileStore } from '../files/fileStore';
 import type { CustomSector } from '../model';
 import { BTN, BTN_PRIMARY, CARD } from '../SectorWizard';
 import { defaultDocStore, newDocId, saveDocument, type DocStore } from './docStore';
@@ -22,17 +20,14 @@ const TYPES: DocType[] = ['quote', 'contract', 'legal'];
 interface Props {
   sectors: CustomSector[];
   onlySector?: string;
-  fileStore: FileStore;
   docStore?: DocStore;
   currentUser?: { id: string; name: string };
   rights: TemplateRights;
-  initialQuery?: string;               // có từ khóa (bấm "Lấy mẫu") thì mở thẳng ngăn Tệp tải lên
   projects?: Project[];                // để xem thử mẫu theo dữ liệu dự án
   customers?: Customer[];
 }
 
-export default function FormsHub({ sectors, onlySector, fileStore, docStore = defaultDocStore, currentUser, rights, initialQuery, projects = [], customers = [] }: Props) {
-  const [tab, setTab] = useState<'write' | 'files'>(initialQuery ? 'files' : 'write');
+export default function FormsHub({ sectors, onlySector, docStore = defaultDocStore, currentUser, rights, projects = [], customers = [] }: Props) {
   const [docs, setDocs] = useState<SectorDocument[] | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<SectorDocument | null>(null);
@@ -84,19 +79,13 @@ export default function FormsHub({ sectors, onlySector, fileStore, docStore = de
     );
   }
 
-  const tabButton = (key: 'write' | 'files', label: string) => (
-    <button type="button" role="tab" aria-selected={tab === key} className={tab === key ? BTN_PRIMARY : BTN} onClick={() => setTab(key)}>{label}</button>
-  );
   /* Mẫu đã soạn ở "Sửa lĩnh vực" trước đây: hiện để không mất, bấm Sửa sẽ chép vào thư viện */
   const oldSettings = inScope.flatMap(s => (['quote', 'contract'] as DocType[]).flatMap(t =>
     sectorSettingTemplate(s, t) && !(docs || []).some(d => d.docType === t && d.sectorKey === s.key) ? [{ sector: s, docType: t, html: sectorSettingTemplate(s, t) }] : []));
 
   return (
     <div className="space-y-3">
-      <div role="tablist" className="flex flex-wrap gap-2">{tabButton('write', `Mẫu soạn thảo${docs ? ` (${shown.length})` : ''}`)}{tabButton('files', 'Tệp tải lên')}</div>
-      {tab === 'files' ? (
-        <TemplateLibrary onlySector={onlySector} sectors={sectors} store={fileStore} currentUser={currentUser} rights={rights} initialQuery={initialQuery} />
-      ) : !docs ? (
+      {!docs ? (
         <div className={CARD}><MiniLoader label="Đang tải" /></div>
       ) : (
         <>

@@ -8,7 +8,7 @@ import MiniLoader from '../../components/MiniLoader';
 import { getDefaultColumns } from '../../lib/kanbanLogic';
 import { BUILTIN_SECTORS, BUILTIN_SECTOR_KEYS } from './registry';
 import {
-  CALC_METHODS, RATE_FIELDS, SUGGESTED_DOCS, copyColumns, newColumn, starterColumns, suggestAbbr, validateDraft,
+  CALC_METHODS, RATE_FIELDS, copyColumns, newColumn, starterColumns, suggestAbbr, validateDraft,
   type CustomSector, type SectorDraft,
 } from './model';
 import { isBuiltinSource, saveDraft, type SectorStore } from './store';
@@ -24,7 +24,7 @@ export const CARD = 'bg-white border border-slate-200 rounded-2xl p-4';
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9]';
 const LABEL = 'block text-xs font-bold text-slate-600 mb-1';
 
-const STEPS = ['Thông tin', 'Cột Kanban', 'Báo giá', 'Hồ sơ', 'Điều khoản & hợp đồng', 'Xem lại'];
+const STEPS = ['Thông tin', 'Cột Kanban', 'Báo giá', 'Điều khoản & hợp đồng', 'Xem lại'];
 
 interface Props {
   store: SectorStore;
@@ -173,22 +173,6 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
         )}
 
         {step === 3 && (
-          <div>
-            <p className="text-sm font-bold mb-2">Mỗi dự án của lĩnh vực này cần lưu những hồ sơ nào?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {/* Gồm cả hồ sơ đã lưu trước đó không nằm trong gợi ý, để không bị mất khi sửa */}
-              {[...new Set([...SUGGESTED_DOCS, ...draft.docs])].map(name => (
-                <label key={name} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm cursor-pointer">
-                  <input type="checkbox" checked={draft.docs.includes(name)}
-                    onChange={e => patch({ docs: e.target.checked ? [...draft.docs, name] : draft.docs.filter(x => x !== name) })} />
-                  {name}
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 4 && (
           <div className="space-y-4">
             <div>
               <p className="text-sm font-bold mb-1">Điều khoản & tiến độ thanh toán mặc định</p>
@@ -202,12 +186,11 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
           </div>
         )}
 
-        {step === 5 && (
+        {step === 4 && (
           <dl className="grid gap-2 text-sm sm:grid-cols-[160px_1fr]">
             <dt className="font-bold text-slate-500">Tên lĩnh vực</dt><dd>{draft.name || '(chưa đặt tên)'} ({draft.abbr || '—'})</dd>
             <dt className="font-bold text-slate-500">Cột Kanban</dt><dd>{draft.columns.map(c => c.name || '(trống)').join(' → ')}</dd>
             <dt className="font-bold text-slate-500">Cách tính</dt><dd>{CALC_METHODS.filter(m => draft.methods.includes(m.key)).map(m => m.name).join(', ') || '—'}</dd>
-            <dt className="font-bold text-slate-500">Hồ sơ cần lưu</dt><dd>{draft.docs.join(', ') || 'Không yêu cầu'}</dd>
             <dt className="font-bold text-slate-500">Đợt thanh toán</dt><dd>{draft.terms?.payments.length ? draft.terms.payments.map(p => `${p.label || '(chưa đặt tên)'} ${p.percent}%`).join(' → ') : 'Chưa đặt'}</dd>
             <dt className="font-bold text-slate-500">Mẫu bản in báo giá</dt><dd>{hasText(draft.quoteTemplate) ? 'Mẫu riêng của lĩnh vực' : 'Mẫu chung của hệ thống'}</dd>
             <dt className="font-bold text-slate-500">Mẫu hợp đồng</dt><dd>{hasText(draft.contractTemplate) ? 'Mẫu riêng của lĩnh vực' : draft.legacyKey ? `Kế thừa mẫu Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name}` : 'Mẫu chung của hệ thống'}</dd>
