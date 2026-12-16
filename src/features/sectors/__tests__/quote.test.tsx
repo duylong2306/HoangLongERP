@@ -164,7 +164,7 @@ describe('duyệt báo giá và hợp đồng', () => {
     await screen.findByText('Đã duyệt báo giá.');
     expect(rows[0]).toMatchObject({ isApproved: true, approvedBy: 'Sếp' });
 
-    await click('Hợp đồng');
+    await click('Hợp đồng');   // nút trong trình sửa báo giá
     fireEvent.click(await enabled('Duyệt hợp đồng'));
     await screen.findByRole('button', { name: 'Hủy duyệt hợp đồng' });
     expect(rows[0].contractApproved).toBe(true);
@@ -180,7 +180,7 @@ describe('duyệt báo giá và hợp đồng', () => {
 
   it('không có quyền thì không có nút duyệt; chưa duyệt báo giá thì không có hợp đồng', async () => {
     setup([saved()], { canApproveQuote: false, canApproveContract: false });
-    expect(screen.queryByRole('button', { name: 'Hợp đồng' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mở hợp đồng' })).toBeNull();
     await click('Mở');
     expect(screen.queryByRole('button', { name: 'Duyệt báo giá' })).toBeNull();
   });
@@ -198,7 +198,7 @@ describe('duyệt báo giá và hợp đồng', () => {
 
   it('báo giá đổi sau khi soạn hợp đồng thì phải tạo lại, chưa cho duyệt', async () => {
     setup([saved({ isApproved: true, contractHtml: '<p>bản cũ</p>' })]);
-    await click('Hợp đồng');
+    await click('Mở hợp đồng');
     expect((await screen.findByRole('button', { name: 'Duyệt hợp đồng' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('button', { name: 'Tạo lại từ mẫu' })).toBeTruthy();
   });

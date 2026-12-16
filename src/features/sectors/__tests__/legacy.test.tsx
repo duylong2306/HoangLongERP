@@ -52,6 +52,6 @@ describe('hồ sơ lĩnh vực cũ', () => {
     const store = makeStore();
     render(<QuoteOffice projects={[project]} sectors={[{ ...sector, legacyKey: undefined }]} customers={[]} preselectedProjectId="p1" store={store} />);
     expect(await screen.findByText('Dự án chưa có báo giá.')).toBeTruthy();
-    expect(store.list).toHaveBeenCalledTimes(1);
+    expect((store.list as any).mock.calls.every((c: any[]) => c[0] === sector.key)).toBe(true);
   });
 });

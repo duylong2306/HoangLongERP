@@ -153,7 +153,7 @@ describe('màn hợp đồng dùng mẫu riêng của lĩnh vực', () => {
     const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => [approved], save: async () => {} };
     const withTemplate = { ...sector, contractTemplate: '<p>HĐ {{SO_HOP_DONG}} giữa {{TEN_CONG_TY}} và {{TEN_KHACH_HANG}}, bảo hành {{BAO_HANH}}</p>' };
     render(<QuoteOffice projects={[project]} sectors={[withTemplate]} customers={[customer]} preselectedProjectId="p1" store={store} canApproveContract />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Hợp đồng' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở hợp đồng' }));
     const body = await screen.findByTestId('contract-body');
     await waitFor(() => expect(body.textContent).toContain('giữa Công ty Thử và Anh Ba, bảo hành 12 tháng'));
     expect(body.textContent).toContain(`HĐ${approved.code.replace(/^BG/, '')}`);
@@ -187,7 +187,7 @@ describe('kế thừa mẫu hợp đồng của lĩnh vực cứng gốc', () =>
   const showContract = async (sec: CustomSector, legacy: string) => {
     const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => [approved], save: async () => {}, getLegacyContractTemplate: vi.fn(async () => legacy) };
     render(<QuoteOffice projects={[project]} sectors={[sec]} customers={[customer]} preselectedProjectId="p1" store={store} canApproveContract />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Hợp đồng' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở hợp đồng' }));
     return { store, body: await screen.findByTestId('contract-body') };
   };
 
@@ -278,15 +278,15 @@ describe('bấm nút Báo Giá / Hợp Đồng / Hồ Sơ Pháp Lý trên thẻ 
     expect(await screen.findByText(/Bấm "Lập báo giá" để bắt đầu/)).toBeTruthy();
   });
 
-  it('Hồ Sơ Pháp Lý: mở thẳng tab hồ sơ pháp lý', async () => {
+  it('Hồ Sơ Pháp Lý: mở thẳng hồ sơ pháp lý của dự án', async () => {
     const handled = await open('legal', [newer()]);
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Hồ sơ pháp lý' }).getAttribute('aria-selected')).toBe('true'));
+    expect(await screen.findByText('Hồ sơ pháp lý · Rèm nhà anh Ba')).toBeTruthy();
     expect(handled).toHaveBeenCalled();
   });
 });
 
 
-describe('tab Hợp đồng riêng, tự sinh từ báo giá đã duyệt', () => {
+describe('nhóm Hợp đồng, tự sinh từ báo giá đã duyệt', () => {
   const approved = { ...make(), id: 'q_ok', code: 'BG-ĐÃ-DUYỆT', createdAt: '2026-12-10T00:00:00Z', isApproved: true } as ArchivedQuote;
   const pending = { ...make(), id: 'q_wait', code: 'BG-CHỜ', createdAt: '2026-12-11T00:00:00Z', isApproved: false } as ArchivedQuote;
   const show = (rows: ArchivedQuote[]) => {
@@ -294,20 +294,18 @@ describe('tab Hợp đồng riêng, tự sinh từ báo giá đã duyệt', () =
     render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" store={store} />);
   };
 
-  it('có tab Hợp đồng riêng; tab Báo giá không còn nhúng màn hợp đồng', async () => {
-    show([approved]);
-    expect(await screen.findByText('BG-ĐÃ-DUYỆT')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Hợp đồng' }));
+  it('nhóm Hợp đồng chỉ liệt kê báo giá đã duyệt; chưa mở thì không nhúng nội dung hợp đồng', async () => {
+    show([approved, pending]);
     expect(await screen.findByText('Hợp đồng của BG-ĐÃ-DUYỆT')).toBeTruthy();
-    expect(screen.queryByTestId('contract-body')).toBeNull();   // chưa mở thì chỉ có danh sách
+    expect(screen.queryByText('Hợp đồng của BG-CHỜ')).toBeNull();
+    expect(screen.queryByTestId('contract-body')).toBeNull();
   });
 
-  it('báo giá đã duyệt: Mở hợp đồng → hợp đồng tự sinh; báo giá chưa duyệt thì không có nút mở', async () => {
+  it('báo giá đã duyệt: Mở hợp đồng → hợp đồng tự sinh; Quay lại về danh sách', async () => {
     show([approved, pending]);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Hợp đồng' }));
-    expect(await screen.findByText('Hợp đồng của BG-CHỜ')).toBeTruthy();
-    expect(screen.getByText('Duyệt báo giá trước để tạo hợp đồng')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Mở hợp đồng' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở hợp đồng' }));
     expect(await screen.findByTestId('contract-body')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(await screen.findByText('Hợp đồng của BG-ĐÃ-DUYỆT')).toBeTruthy();
   });
 });

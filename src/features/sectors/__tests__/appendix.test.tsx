@@ -78,7 +78,7 @@ describe('phụ lục: giá trị và công nợ', () => {
   });
 });
 
-describe('tab Hợp đồng: thêm và duyệt phụ lục', () => {
+describe('nhóm Hợp đồng: thêm và duyệt phụ lục', () => {
   const setup = (rows: ArchivedQuote[]) => {
     const db = [...rows];
     const store: QuoteStore = {
@@ -86,7 +86,7 @@ describe('tab Hợp đồng: thêm và duyệt phụ lục', () => {
       list: async () => db.map(r => ({ ...r })),
       save: async q => { const i = db.findIndex(r => r.id === q.id); if (i >= 0) db[i] = q; else db.push(q); },
     };
-    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" store={store} canApproveContract initialTab="contract" />);
+    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" store={store} canApproveContract />);
     return db;
   };
 
@@ -129,16 +129,15 @@ describe('tab Hợp đồng: thêm và duyệt phụ lục', () => {
     const db = setup([parent()]);
     fireEvent.click(await screen.findByRole('button', { name: /Thêm phụ lục/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phụ lục' }));
-    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(await screen.findByText('Nhập giá trị điều chỉnh lớn hơn 0.')).toBeTruthy();
     expect(db).toHaveLength(1);
   });
 
-  it('phụ lục không lẫn vào danh sách báo giá ở tab Báo giá', async () => {
+  it('phụ lục không lẫn vào nhóm Báo giá', async () => {
     const p = parent();
     setup([p, buildAppendixRecord(p, input(), { no: 1 })]);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Báo giá' }));
-    expect(await screen.findByText(p.code)).toBeTruthy();
-    expect(screen.queryByText(new RegExp(`${p.code}-PL01`))).toBeNull();
+    expect(await screen.findByText('Báo giá 1')).toBeTruthy();
+    expect(screen.getByText('Hợp đồng 2')).toBeTruthy();
   });
 
   it('hợp đồng gốc chưa duyệt thì không duyệt được phụ lục (tránh cộng công nợ thiếu hợp đồng)', async () => {

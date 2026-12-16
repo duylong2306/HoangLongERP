@@ -5,7 +5,8 @@ import { MAX_FILE_BYTES, contentTypeOf, type SectorFile } from './model';
 export type NewFile = Pick<SectorFile, 'scope' | 'projectId' | 'sectorKey' | 'title' | 'note' | 'docType' | 'uploadedById' | 'uploadedByName'>;
 
 export interface FileStore {
-  list(filter: { scope: 'project'; projectId: string } | { scope: 'library' }): Promise<SectorFile[]>;
+  /** `scope: 'project'` không kèm projectId = hồ sơ của mọi dự án trong công ty (để đếm ở danh sách dự án) */
+  list(filter: { scope: 'project'; projectId?: string } | { scope: 'library' }): Promise<SectorFile[]>;
   upload(file: File, info: NewFile): Promise<void>;
   /** Đường dẫn tạm (1 giờ). Có `downloadName` thì trình duyệt tải về thay vì mở. */
   url(path: string, downloadName?: string): Promise<string>;
@@ -37,7 +38,7 @@ export const defaultFileStore: FileStore = {
   async list(filter) {
     const { supabase, companyId } = client();
     let query = supabase.from(TABLE).select('*').eq('company_id', companyId).eq('scope', filter.scope);
-    if (filter.scope === 'project') query = query.eq('project_id', filter.projectId);
+    if (filter.scope === 'project' && filter.projectId) query = query.eq('project_id', filter.projectId);
     const { data, error } = await query.order('created_at', { ascending: false });
     if (error) fail('Tải danh sách', error.message);
     return (data || []).map((r: any) => ({
