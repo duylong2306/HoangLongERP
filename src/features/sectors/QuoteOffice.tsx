@@ -1,5 +1,5 @@
 /**
- * HỒ SƠ DỰ ÁN của lĩnh vực tự tạo, 3 tab: Báo giá & hợp đồng · Hồ sơ pháp lý · Thư viện biểu mẫu.
+ * HỒ SƠ DỰ ÁN của lĩnh vực tự tạo, 4 tab: Báo giá · Hợp đồng · Hồ sơ pháp lý · Thư viện biểu mẫu.
  * Tab báo giá: chọn dự án → lập / sửa / lưu (cách tính Đơn giá) → duyệt → hợp đồng.
  * Người duyệt theo Phân Quyền → Quyền Phê Duyệt (Báo Giá, Hợp Đồng), giống 3 lĩnh vực cũ.
  * Bản in báo giá xem ở QuotePrintView. Lĩnh vực mới KHÔNG dùng nghiệm thu, thanh lý (lưu tệp ở Hồ sơ pháp lý).
@@ -18,6 +18,7 @@ import CompositionParts from './CompositionParts';
 import TakeoffMeasures from './TakeoffMeasures';
 import MoneyInput from './MoneyInput';
 import TermsEditor from './TermsEditor';
+import { appendicesOf, buildAppendixRecord, currentContractValue, isAppendix, mainQuotes, validateAppendix, type AppendixDirection } from './appendix';
 import { formatNumber } from './engines/money';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
@@ -31,8 +32,8 @@ const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 te
 const NUM = `${INPUT} text-right`;
 const money = (n: number) => `${formatNumber(n)} đ`;
 
-export type OfficeTab = 'quote' | 'legal' | 'library';
-const TABS: [OfficeTab, string][] = [['quote', 'Báo giá & hợp đồng'], ['legal', 'Hồ sơ pháp lý'], ['library', 'Thư viện biểu mẫu']];
+export type OfficeTab = 'quote' | 'contract' | 'legal' | 'library';
+const TABS: [OfficeTab, string][] = [['quote', 'Báo giá'], ['contract', 'Hợp đồng'], ['legal', 'Hồ sơ pháp lý'], ['library', 'Thư viện biểu mẫu']];
 
 interface Props {
   projects: Project[];        // chỉ dự án thuộc lĩnh vực người dùng được xem báo giá
@@ -68,6 +69,9 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const [busy, setBusy] = useState(false);
   const [contractId, setContractId] = useState('');   // đang mở hợp đồng của báo giá nào
   const [printId, setPrintId] = useState('');         // đang xem bản in của báo giá nào
+  // Form thêm / sửa phụ lục (tab Hợp đồng): parent = hợp đồng gốc, existing = phụ lục chưa duyệt đang sửa
+  const [appendixForm, setAppendixForm] = useState<null | { parent: ArchivedQuote; existing?: ArchivedQuote; direction: AppendixDirection; amount: string; content: string; reason: string }>(null);
+  const [appendixErrors, setAppendixErrors] = useState<string[]>([]);
   const dirty = useRef(false);
 
   const project = projects.find(p => p.id === projectId);
@@ -98,8 +102,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         if (dirty.current && !window.confirm('Bỏ các thay đổi chưa lưu?')) { handledRef.current?.(); return; }
         dirty.current = false;
         setQuotes(fresh);
-        setTab('quote'); setDraft(null); setErrors([]); setContractId(''); setPrintId('');
-        const latest = fresh[0];
+        setTab(doc === 'contract' ? 'contract' : 'quote'); setDraft(null); setErrors([]); setContractId(''); setPrintId('');
+        const latest = mainQuotes(fresh)[0];   // phụ lục không tính là "báo giá mới nhất"
         if (doc === 'contract') {
           if (!latest) setMessage('Dự án chưa có báo giá nên chưa có hợp đồng.');
           else if (!latest.isApproved) setMessage('Báo giá mới nhất chưa được duyệt nên chưa mở được hợp đồng.');
@@ -155,6 +159,29 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
     } finally { setBusy(false); }
   };
 
+  /* Lưu phụ lục (mới hoặc sửa phụ lục chưa duyệt). Phụ lục là bản ghi riêng nên không đụng hợp đồng gốc. */
+  const saveAppendix = async () => {
+    if (!appendixForm || !quotes) return;
+    const amount = toNumber(appendixForm.amount);
+    const found = validateAppendix({ amount, content: appendixForm.content });
+    if (found.length) { setAppendixErrors(found); return; }
+    setBusy(true);
+    try {
+      const { parent, existing } = appendixForm;
+      // Sửa phụ lục: không ghi đè bản người khác vừa duyệt / sửa; hợp đồng gốc cũng phải còn đang duyệt
+      if (existing) await assertUnchanged(store, existing);
+      const freshParent = await assertUnchanged(store, parent);
+      if (!freshParent.contractApproved) throw new Error('Hợp đồng gốc chưa được duyệt nên chưa lập được phụ lục.');
+      const no = existing ? existing.config!.appendix!.no : Math.max(0, ...appendicesOf(quotes, parent.id).map(a => a.config!.appendix!.no)) + 1;
+      await store.save(buildAppendixRecord(freshParent, { direction: appendixForm.direction, amount, content: appendixForm.content, reason: appendixForm.reason }, { existing, no, user: currentUser }));
+      setAppendixForm(null);
+      setMessage(existing ? 'Đã lưu phụ lục.' : 'Đã thêm phụ lục. Mở phụ lục để duyệt; duyệt xong mới tính vào Công Nợ Thu.');
+      await reload();
+    } catch (e: any) {
+      setAppendixErrors([e?.message || 'Không lưu được phụ lục.']);
+    } finally { setBusy(false); }
+  };
+
   /* Duyệt / hủy duyệt báo giá đang mở (chỉ khi không còn thay đổi chưa lưu) */
   const setApproval = async (approve: boolean) => {
     const viewed = draft?.existing;
@@ -190,6 +217,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
     patch({ lines: draft!.lines.flatMap(x => (x.id === l.id ? [x, copy] : [x])) });
   };
   const contractQuote = quotes?.find(x => x.id === contractId);
+  const contractParent = contractQuote?.config?.appendix ? quotes?.find(x => x.id === contractQuote.config!.appendix!.parentId) : undefined;
   const printQuote = quotes?.find(x => x.id === printId);
 
   return (
@@ -214,7 +242,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
       <div role="tablist" className="flex flex-wrap gap-2">
         {TABS.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? BTN_PRIMARY : BTN}
-            onClick={() => { if (key === 'library') setTemplateQuery(''); setTab(key); }}>{label}</button>
+            onClick={() => { if (key === 'library') setTemplateQuery(''); if (key !== 'contract') setContractId(''); setTab(key); }}>{label}</button>
         ))}
       </div>
 
@@ -230,12 +258,11 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         <div className={`${CARD} text-center text-sm text-slate-500`}>
           {!projects.length ? 'Chưa có dự án nào thuộc lĩnh vực mới mà bạn được xem hồ sơ.'
             : projectId && !project ? 'Bạn chưa được cấp quyền xem hồ sơ của lĩnh vực này.'
-            : tab === 'legal' ? 'Chọn dự án để xem hồ sơ pháp lý.' : 'Chọn dự án để xem và lập báo giá.'}
+            : tab === 'legal' ? 'Chọn dự án để xem hồ sơ pháp lý.' : tab === 'contract' ? 'Chọn dự án để xem hợp đồng.' : 'Chọn dự án để xem và lập báo giá.'}
         </div>
-      ) : printQuote ? (
-        <QuotePrintView quote={printQuote} sectorName={sector.name} template={sector.quoteTemplate} store={store} onBack={() => setPrintId('')} />
-      ) : contractQuote ? (
-        <ContractView
+      ) : tab === 'contract' ? (
+        contractQuote ? (
+          <ContractView
           key={contractQuote.id}
           quote={contractQuote}
           sectorName={sector.name}
@@ -243,6 +270,10 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           legacyKey={sector.legacyKey}
           // Kế toán cộng cả hợp đồng cũ, nên cảnh báo cũng phải đếm
           otherApproved={[...quotes!, ...legacyQuotes].filter(x => x.id !== contractQuote.id && x.contractApproved).length}
+          // Phụ lục: dùng mẫu phụ lục; giá trị trước phụ lục = hợp đồng gốc + các phụ lục khác đã duyệt
+          parent={contractParent}
+          priorTotal={contractParent ? currentContractValue(contractParent, quotes!.filter(x => x.id !== contractQuote.id)) : 0}
+          blockUnapprove={!contractParent && appendicesOf(quotes!, contractQuote.id).some(a => a.contractApproved) ? 'Hợp đồng còn phụ lục đã duyệt: hủy duyệt các phụ lục trước.' : undefined}
           canApprove={canApproveContract}
           approverName={currentUser?.name}
           store={store}
@@ -250,6 +281,96 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           onChanged={next => setQuotes(list => list && list.map(x => (x.id === next.id ? next : x)))}
           onBack={() => setContractId('')}
         />
+        ) : loadError ? (
+          <div className={CARD}><p role="alert" className="text-sm font-bold text-red-700">{loadError}</p><button type="button" className={`${BTN} mt-3`} onClick={reload}>Tải lại</button></div>
+        ) : !quotes ? (
+          <div className={CARD}><MiniLoader label="Đang tải" /></div>
+        ) : (
+          /* Danh sách hợp đồng của dự án: mỗi báo giá ĐÃ DUYỆT có một hợp đồng, tự sinh từ báo giá + mẫu của lĩnh vực */
+          <div className={`${CARD} space-y-2`}>
+            <p className="text-sm font-bold">Hợp đồng của dự án</p>
+            <p className="text-xs text-slate-500">Hợp đồng tự sinh từ báo giá đã duyệt theo mẫu của lĩnh vực; mở ra để xem, sửa và duyệt.</p>
+            {mainQuotes(quotes).length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá nên chưa có hợp đồng.</p>}
+            {mainQuotes(quotes).map(q => {
+              const appendices = appendicesOf(quotes, q.id);
+              return (
+                <div key={q.id} className="space-y-2 rounded-xl border border-slate-200 px-3 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-bold">Hợp đồng của {q.code}</p>
+                      <p className="text-xs text-slate-500">{q.date}{q.creatorName ? ` · ${q.creatorName}` : ''}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-black">{money(contractFinalValue(q))}</span>
+                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${q.contractApproved ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                        {q.contractApproved ? 'Đã duyệt hợp đồng' : q.isApproved ? 'Chờ duyệt hợp đồng' : 'Chờ duyệt báo giá'}
+                      </span>
+                      {q.isApproved
+                        ? <button type="button" className={BTN_PRIMARY} onClick={() => { setMessage(''); setContractId(q.id); }}>Mở hợp đồng</button>
+                        : <span className="text-xs text-slate-500">Duyệt báo giá trước để tạo hợp đồng</span>}
+                    </div>
+                  </div>
+
+                  {/* Phụ lục: chỉ thêm được khi hợp đồng gốc đã duyệt; chỉ phụ lục ĐÃ DUYỆT mới tính vào Công Nợ Thu */}
+                  {appendices.map(a => (
+                    <div key={a.id} className="ml-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                      <div>
+                        <p className="text-sm font-bold">Phụ lục {String(a.config!.appendix!.no).padStart(2, '0')} · {a.code}</p>
+                        <p className="text-xs text-slate-500">{a.config!.appendix!.content.length > 80 ? `${a.config!.appendix!.content.slice(0, 80)}…` : a.config!.appendix!.content}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={`text-sm font-black ${(a.totalAmount || 0) < 0 ? 'text-red-700' : ''}`}>{(a.totalAmount || 0) < 0 ? '− ' : '+ '}{money(Math.abs(a.totalAmount || 0))}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${a.contractApproved ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                          {a.contractApproved ? 'Đã duyệt' : 'Chờ duyệt'}
+                        </span>
+                        {!a.contractApproved && (
+                          <button type="button" className={BTN} onClick={() => {
+                            setAppendixErrors([]);
+                            setAppendixForm({ parent: q, existing: a, direction: a.config!.appendix!.direction, amount: String(Math.abs(a.totalAmount || 0)), content: a.config!.appendix!.content, reason: a.config!.appendix!.reason || '' });
+                          }}>Sửa</button>
+                        )}
+                        <button type="button" className={BTN} onClick={() => { setMessage(''); setContractId(a.id); }}>Mở phụ lục</button>
+                      </div>
+                    </div>
+                  ))}
+                  {q.contractApproved && (
+                    <div className="ml-4 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-slate-500">Giá trị hợp đồng hiện tại (gốc + phụ lục đã duyệt): <strong className="text-slate-900">{money(currentContractValue(q, quotes))}</strong></p>
+                      <button type="button" className={BTN} onClick={() => { setAppendixErrors([]); setAppendixForm({ parent: q, direction: 'increase', amount: '', content: '', reason: '' }); }}>
+                        <Plus className="w-3.5 h-3.5" /> Thêm phụ lục
+                      </button>
+                    </div>
+                  )}
+                  {appendixForm?.parent.id === q.id && (
+                    <div className="ml-4 space-y-2 rounded-xl border border-[#bcd0ff] bg-[#e8efff]/40 p-3">
+                      <p className="text-sm font-bold">{appendixForm.existing ? `Sửa ${appendixForm.existing.code}` : 'Phụ lục mới'}</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="appendix_direction">Loại điều chỉnh</label>
+                          <select id="appendix_direction" className={INPUT} value={appendixForm.direction} onChange={e => setAppendixForm({ ...appendixForm, direction: e.target.value as AppendixDirection })}>
+                            <option value="increase">Tăng giá trị hợp đồng</option>
+                            <option value="decrease">Giảm giá trị hợp đồng</option>
+                          </select></div>
+                        <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="appendix_amount">Giá trị điều chỉnh (đ)</label>
+                          <MoneyInput id="appendix_amount" className={NUM} value={appendixForm.amount} onChange={amount => setAppendixForm({ ...appendixForm, amount })} /></div>
+                      </div>
+                      <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="appendix_content">Nội dung điều chỉnh</label>
+                        <textarea id="appendix_content" rows={3} className={INPUT} value={appendixForm.content} onChange={e => setAppendixForm({ ...appendixForm, content: e.target.value })} /></div>
+                      <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="appendix_reason">Lý do (không bắt buộc)</label>
+                        <input id="appendix_reason" className={INPUT} value={appendixForm.reason} onChange={e => setAppendixForm({ ...appendixForm, reason: e.target.value })} /></div>
+                      {appendixErrors.length > 0 && <ul role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{appendixErrors.map(e => <li key={e}>{e}</li>)}</ul>}
+                      <div className="flex justify-end gap-2">
+                        <button type="button" className={BTN} disabled={busy} onClick={() => setAppendixForm(null)}>Hủy</button>
+                        <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={saveAppendix}>Lưu phụ lục</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : printQuote ? (
+        <QuotePrintView quote={printQuote} sectorName={sector.name} template={sector.quoteTemplate} store={store} onBack={() => setPrintId('')} />
       ) : draft && totals ? (
         <div className={`${CARD} space-y-3`}>
           <p className="text-sm font-bold">{draft.existing ? draft.existing.code : 'Báo giá mới'} · {project.name}
@@ -373,7 +494,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
               <button type="button" className={BTN} disabled={busy} onClick={() => setApproval(false)}>Hủy duyệt báo giá</button>
             )}
             {draft.existing?.isApproved && (
-              <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => { const id = draft.existing!.id; open(null); setContractId(id); }}>Hợp đồng</button>
+              <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => { const id = draft.existing!.id; open(null); setTab('contract'); setContractId(id); }}>Hợp đồng</button>
             )}
             <button type="button" className={BTN} disabled={busy} onClick={close}>Đóng</button>
             {!locked && <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={save}>Lưu báo giá</button>}
@@ -393,8 +514,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             {!methodMissing && <button type="button" className={BTN_PRIMARY} onClick={() => open(emptyQuote(sector))}><Plus className="w-3.5 h-3.5" /> Lập báo giá</button>}
           </div>
           {methodMissing && <p className="text-sm font-bold text-amber-700">Lĩnh vực này chưa chọn cách tính nào; vào "Sửa lĩnh vực" để chọn.</p>}
-          {quotes.length === 0 && legacyQuotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
-          {quotes.map(q => (
+          {mainQuotes(quotes).length === 0 && legacyQuotes.length === 0 && <p className="text-sm text-slate-500">Dự án chưa có báo giá.</p>}
+          {mainQuotes(quotes).map(q => (
             <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">
               <div>
                 <p className="text-sm font-bold">{q.code}</p>
@@ -408,7 +529,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 </span>
                 <button type="button" className={BTN} onClick={() => open(draftFromQuote(q))}>Mở</button>
                 <button type="button" className={BTN} onClick={() => { setMessage(''); setPrintId(q.id); }}>Bản in</button>
-                {q.isApproved && <button type="button" className={BTN} onClick={() => { setMessage(''); setContractId(q.id); }}>Hợp đồng</button>}
+                {q.isApproved && <button type="button" className={BTN} onClick={() => { setMessage(''); setTab('contract'); setContractId(q.id); }}>Hợp đồng</button>}
               </div>
             </div>
           ))}

@@ -284,3 +284,30 @@ describe('bấm nút Báo Giá / Hợp Đồng / Hồ Sơ Pháp Lý trên thẻ 
     expect(handled).toHaveBeenCalled();
   });
 });
+
+
+describe('tab Hợp đồng riêng, tự sinh từ báo giá đã duyệt', () => {
+  const approved = { ...make(), id: 'q_ok', code: 'BG-ĐÃ-DUYỆT', createdAt: '2026-12-10T00:00:00Z', isApproved: true } as ArchivedQuote;
+  const pending = { ...make(), id: 'q_wait', code: 'BG-CHỜ', createdAt: '2026-12-11T00:00:00Z', isApproved: false } as ArchivedQuote;
+  const show = (rows: ArchivedQuote[]) => {
+    const store: QuoteStore = { getBusiness: async () => ({ companyName: 'Công ty Thử' }), ensureReceivable: async () => {}, list: async () => rows, save: async () => {} };
+    render(<QuoteOffice projects={[project]} sectors={[sector]} customers={[customer]} preselectedProjectId="p1" store={store} />);
+  };
+
+  it('có tab Hợp đồng riêng; tab Báo giá không còn nhúng màn hợp đồng', async () => {
+    show([approved]);
+    expect(await screen.findByText('BG-ĐÃ-DUYỆT')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Hợp đồng' }));
+    expect(await screen.findByText('Hợp đồng của BG-ĐÃ-DUYỆT')).toBeTruthy();
+    expect(screen.queryByTestId('contract-body')).toBeNull();   // chưa mở thì chỉ có danh sách
+  });
+
+  it('báo giá đã duyệt: Mở hợp đồng → hợp đồng tự sinh; báo giá chưa duyệt thì không có nút mở', async () => {
+    show([approved, pending]);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Hợp đồng' }));
+    expect(await screen.findByText('Hợp đồng của BG-CHỜ')).toBeTruthy();
+    expect(screen.getByText('Duyệt báo giá trước để tạo hợp đồng')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở hợp đồng' }));
+    expect(await screen.findByTestId('contract-body')).toBeTruthy();
+  });
+});

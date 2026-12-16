@@ -486,6 +486,15 @@ export interface QuoteConfig {
   customerRepresentative?: string;
   // Thông tin Bên A chụp từ hồ sơ khách hàng lúc lập báo giá (lĩnh vực tự tạo), để hợp đồng kế thừa
   customerTaxCode?: string;
+  /** Có = bản ghi này là PHỤ LỤC của một hợp đồng (lĩnh vực tự tạo). Giá trị phụ lục nằm ở totalAmount (âm khi giảm). */
+  appendix?: {
+    parentId: string;          // báo giá/hợp đồng gốc
+    parentCode: string;
+    no: number;                // số thứ tự phụ lục trong hợp đồng gốc
+    direction: 'increase' | 'decrease';
+    content: string;           // nội dung điều chỉnh
+    reason?: string;
+  };
   customerEmail?: string;
 }
 

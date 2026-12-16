@@ -3510,6 +3510,7 @@ export default function TaskDetailModal({
                       // (Không lọc theo _sectorType để tránh loại nhầm hồ sơ đã gắn đúng dự án)
                       const targetProjectId = project?.id || selectedTask?.projectId;
                       const projectArchivedQuotes = archivedQuotesList.filter(q => {
+                        if ((q as any).config?.appendix) return false;   // phụ lục hợp đồng (lĩnh vực mới) không phải báo giá
                         if (targetProjectId) return q.projectId === targetProjectId;
                         if (project?.name) return q.projectName === project.name;
                         return false;

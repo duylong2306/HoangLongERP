@@ -1221,6 +1221,7 @@ export default function ProjectKanbanBoard({
   const latestArchivedQuote = selectedProject
     ? (archivedQuotesList.find(q =>
         q.projectId === selectedProject.id &&
+        !q.config?.appendix &&   // phụ lục hợp đồng (lĩnh vực mới) không phải "báo giá mới nhất"
         // quoteSectorsOfType: dự án đã chuyển sang lĩnh vực mới vẫn thấy hồ sơ lập ở lĩnh vực cũ
         ((!!q._sectorType && (q._sectorType === selectedProject.type || quoteSectorsOfType(selectedProject.type).includes(q._sectorType))) || (!q._sectorType && selectedProject.type === 'general'))
       ) || null)
@@ -4950,6 +4951,7 @@ export default function ProjectKanbanBoard({
                                           {(() => {
                                             const projectArchivedQuotes = archivedQuotesList.filter(q => 
                                               q.projectId === selectedProject.id && 
+                                              !q.config?.appendix &&   // bỏ phụ lục hợp đồng
                                               ((!!q._sectorType && (q._sectorType === selectedProject.type || quoteSectorsOfType(selectedProject.type).includes(q._sectorType))) || (!q._sectorType && selectedProject.type === 'general'))
                                             );
                                             const latestArchivedQuote = projectArchivedQuotes.length > 0 ? projectArchivedQuotes[projectArchivedQuotes.length - 1] : null;
