@@ -4,7 +4,7 @@ import { findCompletedColumnId, completionUpdate } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, FORM_TEMPLATE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
-import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors, templateRights, FORM_TEMPLATE_CODE } from './features/sectors/access';
+import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors, templateRights, FORM_TEMPLATE_CODE, canEditSheets, CALC_SHEET_CODE } from './features/sectors/access';
 import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
 import { useKanbanColumnsBySector } from './hooks/useKanbanColumnsBySector';
@@ -4038,6 +4038,9 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
                 openRequest={customDocRequest}
                 onRequestHandled={() => setCustomDocRequest(null)}
                 canManageFiles={canManageDemo}
+                onSaveSheet={canEditSheets(canManageDemo, a => hasModulePermission(currentUser?.id, CALC_SHEET_CODE, a))
+                  ? async sector => { await dbService.sectors.save(sector); setDemoSectors(list => list.map(x => (x.key === sector.key ? sector : x))); }
+                  : undefined}
                 templatePerms={templateRights(canManageDemo, a => hasModulePermission(currentUser?.id, FORM_TEMPLATE_CODE, a))}
               />
             </React.Suspense>

@@ -8,6 +8,7 @@ import { exact, formatNumber } from './engines/money';
 import { LEGACY_ALIASES, LEGACY_BLANK_VARIABLES, VARIABLE_PATTERN } from './contractVariables';
 import { executionText, paymentAmounts, paymentListHtml, termsBasis, viDate } from './terms';
 import { toNumber } from './engines/unitPrice';
+import { sheetDetails } from './engines/sheet';
 
 export { CONTRACT_VARIABLES, unknownVariables } from './contractVariables';
 
@@ -36,7 +37,7 @@ export function amountInWords(n: number): string {
  * thì dấu này lệch → bản hợp đồng đã soạn bị coi là cũ, không cho duyệt.
  */
 export const contractBasis = (q: ArchivedQuote): string => JSON.stringify([
-  (q.items || []).map((it: QuoteItem) => [it.productName, it.unit || '', it.qty, it.width || 0, it.height || 0, it.unitPrice || 0, ...(it.takeoff?.section ? [it.takeoff.section] : [])]),
+  (q.items || []).map((it: QuoteItem) => [it.productName, it.unit || '', it.qty, it.width || 0, it.height || 0, it.unitPrice || 0, ...(it.takeoff?.section ? [it.takeoff.section] : []), ...(it.sheet ? [sheetDetails(it.sheet)] : [])]),
   q.totalAmount || 0,
   q.config?.discountPercent || 0,
   q.config?.vatPercent || 0,
@@ -71,7 +72,7 @@ export function priceTable(q: ArchivedQuote): string {
   return `<table style="width:100%;border-collapse:collapse">
 <thead><tr>${['STT', 'Hạng mục', 'ĐVT', 'Số lượng', 'Kích thước', 'Đơn giá (đ)', 'Thành tiền (đ)'].map(h => `<th style="${CELL}">${h}</th>`).join('')}</tr></thead>
 <tbody>
-${items.map((it, i) => `${sectionRow(i)}<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty == null ? '' : formatNumber(it.qty))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
+${items.map((it, i) => `${sectionRow(i)}<tr><td style="${CELL};text-align:center">${i + 1}</td><td style="${CELL}">${esc(it.productName)}${it.sheet && sheetDetails(it.sheet) ? `<br /><span style="font-size:0.9em">${esc(sheetDetails(it.sheet))}</span>` : ''}</td><td style="${CELL};text-align:center">${esc(it.unit)}</td><td style="${CELL};text-align:center">${esc(it.qty == null ? '' : formatNumber(it.qty))}</td><td style="${CELL};text-align:center">${esc(size(it))}</td><td style="${CELL};text-align:right">${vnd(it.unitPrice || 0)}</td><td style="${CELL};text-align:right">${vnd(it.totalPrice || 0)}</td></tr>`).join('\n')}
 ${discount || vat ? row('Cộng hạng mục', vnd(subtotal)) : ''}
 ${discount ? row(`Chiết khấu ${q.config?.discountPercent}%`, `- ${vnd(discount)}`) : ''}
 ${vat ? row(`Thuế VAT ${q.config?.vatPercent}%`, vnd(vat)) : ''}

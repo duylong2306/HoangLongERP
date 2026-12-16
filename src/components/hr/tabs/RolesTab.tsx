@@ -18,7 +18,7 @@ import { loadTaskPermissionMatrix, syncTaskPermissionsFromCloud, saveTaskPermiss
 import { dbService } from '../../../lib/dbService';
 import SearchableMultiSelect from '../../SearchableMultiSelect';
 import { getCustomSectors } from '../../../features/sectors/customSectors';
-import { sectorPermissionCode, quotePermissionCode, FORM_TEMPLATE_CODE } from '../../../features/sectors/access';
+import { sectorPermissionCode, quotePermissionCode, FORM_TEMPLATE_CODE, CALC_SHEET_CODE } from '../../../features/sectors/access';
 import { isDemoEnabled } from '../../../features/sectors/rollout';
 
 // Id các nhóm Admin luôn full quyền, không cho sửa checkbox. 'role_admin' là id quy ước cũ;
@@ -862,6 +862,11 @@ export default function RolesTab(props: RolesTabProps) {
             code: FORM_TEMPLATE_CODE,
             name: '↳ Biểu Mẫu Hồ Sơ',
             desc: 'Ai cũng xem và tải được. Tick Thêm / Sửa / Xóa để nhóm này quản lý biểu mẫu.',
+          });
+          groupedModules.find(g => g.department === 'THƯ VIỆN & BÁO GIÁ')?.modules.push({
+            code: CALC_SHEET_CODE,
+            name: '↳ Bảng tính báo giá',
+            desc: 'Tick Thêm / Sửa để nhóm này khai báo cột và công thức báo giá của lĩnh vực mới.',
           });
         }
 

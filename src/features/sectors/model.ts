@@ -5,13 +5,15 @@ import type { KanbanColumn } from '../../lib/kanbanLogic';
 import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 import { unknownVariables } from './contractVariables';
 import { emptyTerms, validateTerms, type QuoteTerms } from './terms';
+import { validateSheets, type SectorSheet } from './engines/sheet';
 
-export type CalcMethod = 'unit' | 'composition' | 'takeoff';
+export type CalcMethod = 'unit' | 'composition' | 'takeoff' | 'sheet';
 
 export const CALC_METHODS: { key: CalcMethod; name: string; desc: string }[] = [
   { key: 'unit', name: 'Đơn giá', desc: 'Số lượng × kích thước × đơn giá' },
   { key: 'composition', name: 'Cấu thành', desc: 'Vật tư + hao hụt + tỷ lệ chi phí' },
   { key: 'takeoff', name: 'Bóc khối lượng', desc: 'Phần → Hạng mục → Dòng đo' },
+  { key: 'sheet', name: 'Bảng tính tự tạo', desc: 'Cột và công thức riêng của công ty' },
 ];
 
 export const RATE_FIELDS = [
@@ -31,6 +33,7 @@ export interface CustomSector {
   abbr: string;                   // ký hiệu viết tắt, dùng cho mã dự án / báo giá sau này
   methods: CalcMethod[];
   rates: SectorRates;
+  sheets?: SectorSheet[];         // các công thức của cách tính "Bảng tính tự tạo"
   legacyKey?: BuiltinSectorKey;   // sao chép từ lĩnh vực cũ nào (dùng khi chuyển dữ liệu)
   terms?: QuoteTerms;             // điều khoản & đợt thanh toán MẶC ĐỊNH, điền sẵn vào báo giá mới
   contractTemplate?: string;      // mẫu hợp đồng riêng (HTML có biến {{...}}); trống = dùng mẫu chung
@@ -104,6 +107,8 @@ export function validateDraft(d: SectorDraft, others: CustomSector[]): string[] 
 
   if (d.methods.length === 0) errors.push('Chọn ít nhất một cách tính báo giá.');
   if (Object.values(d.rates).some(v => !Number.isFinite(v) || v < 0 || v > 100)) errors.push('Tỷ lệ phải từ 0 đến 100.');
+
+  if (d.methods.includes('sheet') && d.sheets) errors.push(...validateSheets(d.sheets).map(e => `Bảng tính: ${e}`));
 
   // Điều khoản mặc định và mẫu hợp đồng
   if (d.terms) errors.push(...validateTerms(d.terms).map(e => `Điều khoản mặc định: ${e}`));

@@ -8,6 +8,7 @@
  */
 import type { CompPart } from './composition';
 import type { TakeoffData } from './takeoff';
+import type { SheetData } from './sheet';
 import { exact } from './money';
 
 export interface UnitLine {
@@ -22,6 +23,8 @@ export interface UnitLine {
   parts?: CompPart[];
   /** Có `takeoff` = hạng mục BÓC KHỐI LƯỢNG: `qty` và `unitPrice` do máy tính */
   takeoff?: TakeoffData;
+  /** Có `sheet` = hạng mục theo BẢNG TÍNH TỰ TẠO (giữ bản công thức lúc lập): `qty` và `unitPrice` do máy tính */
+  sheet?: SheetData;
 }
 
 /** Đọc số người dùng gõ: nhận dấu phẩy thập phân; trống hoặc sai thì 0 */

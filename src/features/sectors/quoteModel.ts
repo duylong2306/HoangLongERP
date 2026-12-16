@@ -3,6 +3,7 @@ import type { ArchivedQuote, Customer, Project, QuoteItem } from '../../types';
 import type { CustomSector } from './model';
 import { compositionUnitPrice, newPart, type CompRates } from './engines/composition';
 import { newMeasure, takeoffQty, takeoffUnitPrice } from './engines/takeoff';
+import { blankSheet, sheetAmounts, type SectorSheet } from './engines/sheet';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
 import { emptyTerms, isEmptyTerms, termsFromDefault, validateTerms, type QuoteTerms } from './terms';
 
@@ -28,16 +29,36 @@ export const newTakeoffLine = (section = '', heSo = '1', n = 0): UnitLine => ({
   ...newLine(n), qty: '0', unitPrice: '0', takeoff: { section, vatTu: '', nhanCong: '', heSo, measures: [newMeasure()] },
 });
 
+/** Dòng theo bảng tính của lĩnh vực: chép luôn công thức hiện tại vào dòng để sửa bảng tính sau này không đổi giá cũ */
+export const newSheetLine = (sector: CustomSector, n = 0, chosen?: SectorSheet): UnitLine => {
+  const sheet = chosen || sector.sheets?.[0] || blankSheet();
+  const columns = sheet.columns.map(c => ({ ...c }));
+  return { ...newLine(n), unit: sheet.unit || '', unitPrice: '0', sheet: { columns, values: Object.fromEntries(columns.filter(c => c.value).map(c => [c.id, c.value!])) } };
+};
+
 /** Hệ số mặc định: sao chép từ Xây dựng thì 1,1 như màn cũ */
 export const defaultHeSo = (sector: CustomSector): string => (sector.legacyKey === 'construction' ? '1.1' : '1');
 
-/** Tính lại khối lượng, đơn giá của các hạng mục do máy tính. Cấu thành (gọi sau mỗi lần sửa) */
+/** Khối lượng một hạng mục bóc tách; hạng mục lấy khối lượng nơi khác thì tính nơi đó trước (chặn vòng lặp) */
+function boardQty(line: UnitLine, lines: UnitLine[], seen: string[] = []): number {
+  const t = line.takeoff!;
+  if (!t.from) return takeoffQty(t);
+  const source = lines.find(x => x.id === t.from && x.takeoff);
+  if (!source || seen.includes(line.id)) return 0;
+  return takeoffQty(t, boardQty(source, lines, [...seen, line.id]));
+}
+
+/** Tính lại khối lượng, đơn giá của các hạng mục do máy tính (gọi sau mỗi lần sửa) */
 export function reprice(d: QuoteDraft): QuoteDraft {
   return {
     ...d,
     lines: d.lines.map(l => {
       if (l.parts) return { ...l, length: '', width: '', unitPrice: String(compositionUnitPrice(l.parts, d.rates ?? NO_RATES)) };
-      if (l.takeoff) return { ...l, length: '', width: '', qty: String(takeoffQty(l.takeoff)), unitPrice: String(takeoffUnitPrice(l.takeoff)) };
+      if (l.takeoff) return { ...l, length: '', width: '', qty: String(boardQty(l, d.lines)), unitPrice: String(takeoffUnitPrice(l.takeoff)) };
+      if (l.sheet) {
+        const amounts = sheetAmounts(l.sheet);
+        return { ...l, length: '', width: '', qty: String(amounts.qty), unitPrice: String(amounts.unitPrice) };
+      }
       return l;
     }),
   };
@@ -45,7 +66,8 @@ export function reprice(d: QuoteDraft): QuoteDraft {
 
 /** Dòng đầu tiên theo cách tính của lĩnh vực: ưu tiên Đơn giá, rồi Cấu thành, rồi Bóc khối lượng */
 export const emptyQuote = (sector: CustomSector): QuoteDraft => ({
-  lines: [sector.methods.includes('unit') ? newLine()
+  lines: [sector.methods.includes('sheet') ? newSheetLine(sector)
+    : sector.methods.includes('unit') ? newLine()
     : sector.methods.includes('composition') ? newCompositionLine(sector.rates.wastage)
     : sector.methods.includes('takeoff') ? newTakeoffLine('', defaultHeSo(sector))
     : newLine()],
@@ -63,6 +85,7 @@ export const draftFromQuote = (q: ArchivedQuote): QuoteDraft => ({
     id: it.id, name: it.productName, unit: it.unit || '', qty: String(it.qty ?? ''),
     length: show(it.width), width: show(it.height), unitPrice: String(it.unitPrice ?? ''),
     ...(it.parts?.length ? { parts: it.parts.map(x => ({ ...x })) } : {}),
+    ...(it.sheet ? { sheet: { columns: it.sheet.columns.map(c => ({ ...c })), values: { ...it.sheet.values } } } : {}),
     ...(it.takeoff ? { takeoff: { ...it.takeoff, measures: it.takeoff.measures.map(x => ({ ...x })) } } : {}),
   })),
   rates: { labor: String(q.config?.laborPercent ?? 0), general: String(q.config?.generalPercent ?? 0), profit: String(q.config?.profitPercent ?? 0) },
@@ -85,6 +108,8 @@ export function validateQuote(d: QuoteDraft): string[] {
     if (toNumber(l.qty) <= 0) errors.push(l.takeoff ? `${row}: khối lượng bóc tách phải lớn hơn 0.` : `${row}: số lượng phải lớn hơn 0.`);
     if (l.takeoff && [l.takeoff.vatTu, l.takeoff.nhanCong, l.takeoff.heSo].some(v => toNumber(v) < 0)) errors.push(`${row}: đơn giá vật tư, nhân công và hệ số không được âm.`);
     if ([l.length, l.width, l.unitPrice].some(v => toNumber(v) < 0)) errors.push(`${row}: kích thước và đơn giá không được âm.`);
+    const sheetError = l.sheet && sheetAmounts(l.sheet).error;
+    if (sheetError) errors.push(`${row}: công thức lỗi. ${sheetError}`);
     l.parts?.forEach((x, j) => {
       const sub = `${row}, cấu thành ${j + 1}`;
       if (!x.name.trim()) errors.push(`${sub}: chưa có tên.`);
@@ -122,7 +147,7 @@ export function buildQuoteRecord(
     customerPhone: customer?.phone,
     customerAddress: customer?.address,
     items: d.lines.map(l => ({
-      id: l.id, productGroup: 'custom', pricingMethod: l.parts || l.takeoff ? 'detail' : 'quick', takeoff: l.takeoff && { ...l.takeoff, section: l.takeoff.section.trim() }, parts: l.parts?.map(x => ({ ...x, name: x.name.trim(), unit: x.unit.trim() })), productName: l.name.trim(), unit: l.unit.trim(),
+      id: l.id, productGroup: 'custom', pricingMethod: l.parts || l.takeoff || l.sheet ? 'detail' : 'quick', sheet: l.sheet, takeoff: l.takeoff && { ...l.takeoff, section: l.takeoff.section.trim() }, parts: l.parts?.map(x => ({ ...x, name: x.name.trim(), unit: x.unit.trim() })), productName: l.name.trim(), unit: l.unit.trim(),
       qty: toNumber(l.qty), width: toNumber(l.length) || undefined, height: toNumber(l.width) || undefined,
       unitPrice: toNumber(l.unitPrice), totalPrice: lineTotal(l),
     })),

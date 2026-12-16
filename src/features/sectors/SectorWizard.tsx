@@ -11,6 +11,8 @@ import {
   CALC_METHODS, RATE_FIELDS, copyColumns, newColumn, starterColumns, suggestAbbr, validateDraft,
   type CustomSector, type SectorDraft,
 } from './model';
+import SheetManager from './SheetManager';
+import { blankSheet } from './engines/sheet';
 import { isBuiltinSource, saveDraft, type SectorStore } from './store';
 import TermsEditor from './TermsEditor';
 import { emptyTerms, isEmptyTerms } from './terms';
@@ -71,7 +73,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
 
   const submit = async () => {
     // Điều khoản trống / mẫu hợp đồng chỉ có thẻ trống thì không lưu (để lĩnh vực dùng mẫu chung)
-    const clean: SectorDraft = { ...draft, terms: isEmptyTerms(draft.terms) ? undefined : draft.terms, contractTemplate: hasText(draft.contractTemplate) ? draft.contractTemplate : undefined, quoteTemplate: hasText(draft.quoteTemplate) ? draft.quoteTemplate : undefined };
+    const clean: SectorDraft = { ...draft, sheets: draft.methods.includes('sheet') && !draft.sheets?.length ? [blankSheet()] : draft.sheets, terms: isEmptyTerms(draft.terms) ? undefined : draft.terms, contractTemplate: hasText(draft.contractTemplate) ? draft.contractTemplate : undefined, quoteTemplate: hasText(draft.quoteTemplate) ? draft.quoteTemplate : undefined };
     const found = validateDraft(clean, existing);
     if (found.length) { setErrors(found); return; }
     setDraft(clean);   // giữ cùng một đối tượng để saveDraft nhớ được mã lĩnh vực khi lưu dở
@@ -149,7 +151,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
 
         {step === 2 && (
           <div className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-2 sm:grid-cols-4">
               {CALC_METHODS.map(m => (
                 <label key={m.key} className="flex gap-2 rounded-xl border border-slate-200 p-3 cursor-pointer">
                   <input type="checkbox" checked={draft.methods.includes(m.key)}
@@ -158,6 +160,7 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
                 </label>
               ))}
             </div>
+            {draft.methods.includes('sheet') && <SheetManager sheets={draft.sheets || []} onChange={sheets => patch({ sheets })} />}
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
               {RATE_FIELDS.map(f => (
                 <div key={f.key}>

@@ -7,6 +7,7 @@ import type { QuoteStore } from '../quoteStore';
 import { measureKl, takeoffQty, takeoffUnitPrice, type MeasureRow, type TakeoffData } from '../engines/takeoff';
 import { computeTakeoff } from '../../../lib/takeoffCalc';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, reprice, validateQuote } from '../quoteModel';
+import { fromTemplateLines, takeoffTotals, toTemplateLines } from '../engines/takeoffBoard';
 import { contractBasis } from '../contractTemplate';
 import { buildQuoteHtml } from '../quoteTemplate';
 import { emptyDraft, type CustomSector } from '../model';
@@ -75,10 +76,36 @@ describe('cách tính Bóc khối lượng', () => {
     expect(screen.getByTestId('qty-1').textContent).toBe('20');
     expect(screen.getByTestId('quote-total').textContent).toContain('4.400.000');   // hệ số 1,1 khi sao chép từ Xây dựng
     fireEvent.click(screen.getByRole('button', { name: /Thêm hạng mục bóc khối lượng/ }));
-    expect((screen.getByLabelText('Phần dòng 2') as HTMLInputElement).value).toBe('PHẦN HOÀN THIỆN');
+    // Cùng phần nên chỉ có một dòng tên phần cho cả hai hạng mục
+    expect((screen.getByLabelText('Phần dòng 1') as HTMLInputElement).value).toBe('PHẦN HOÀN THIỆN');
+    expect(screen.queryByLabelText('Phần dòng 2')).toBeNull();
     type('Hạng mục dòng 2', 'Ốp chân');
     type('Dài 2.1', '18');
     fireEvent.click(screen.getByRole('button', { name: 'Lưu báo giá' }));
     await waitFor(() => expect(store.save).toHaveBeenCalled());
+  });
+});
+
+describe('bảng bóc tách: lấy khối lượng hạng mục khác', () => {
+  const item = (name: string, takeoff: Partial<TakeoffData>) => ({ ...emptyQuote(sector).lines[0], id: name, name, takeoff: { ...data, ...takeoff } });
+  const linked = () => reprice({ ...emptyQuote(sector), lines: [
+    item('trat', { from: 'xay', measures: [m({ soBP: '2' })] }),   // trát hai mặt, lấy KL của xây (đứng trước nguồn vẫn đúng)
+    item('xay', {}),
+  ] });
+
+  it('khối lượng = số đo × khối lượng nguồn; vòng lặp thì bằng 0', () => {
+    expect(linked().lines[0].qty).toBe('13.464');
+    const loop = reprice({ ...linked(), lines: [item('a', { from: 'b' }), item('b', { from: 'a' })] });
+    expect(loop.lines.map(l => l.qty)).toEqual(['0', '0']);
+  });
+
+  it('lưu mẫu giữ liên kết, bỏ số đo công trình; áp mẫu cấp mã mới', () => {
+    const template = toTemplateLines(linked().lines);
+    expect(template[1].takeoff!.measures[0].dai).toBe('');
+    expect(template[0].takeoff!.measures[0].soBP).toBe('2');
+    const applied = fromTemplateLines(template);
+    expect(applied[0].id).not.toBe('trat');
+    expect(applied[0].takeoff!.from).toBe(applied[1].id);
+    expect(takeoffTotals(linked().lines).total).toBe(linked().lines.reduce((sum, l) => sum + Number(l.qty) * Number(l.unitPrice), 0));
   });
 });

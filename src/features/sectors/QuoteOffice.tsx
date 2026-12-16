@@ -17,7 +17,11 @@ import { templateRights, type TemplateRights } from './access';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
 import CompositionParts from './CompositionParts';
-import TakeoffMeasures from './TakeoffMeasures';
+import TakeoffBoard from './TakeoffBoard';
+import SheetInputs from './SheetInputs';
+import SheetManager from './SheetManager';
+import { validateSheets, type SectorSheet } from './engines/sheet';
+import { defaultShelf, type TemplateShelf } from './takeoffTemplates';
 import MoneyInput from './MoneyInput';
 import TermsEditor from './TermsEditor';
 import ProjectDossierList, { DEFAULT_FILTERS } from './ProjectDossierList';
@@ -30,7 +34,7 @@ import type { CustomSector } from './model';
 import type { BuiltinSectorKey } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
 import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
-import { buildQuoteRecord, draftFromQuote, defaultHeSo, emptyQuote, newCompositionLine, newTakeoffLine, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
+import { buildQuoteRecord, draftFromQuote, defaultHeSo, emptyQuote, newCompositionLine, newTakeoffLine, newLine, newSheetLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
 
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] disabled:bg-slate-50';
 const NUM = `${INPUT} text-right`;
@@ -60,9 +64,12 @@ interface Props {
   openRequest?: { doc: string | null } | null;
   onRequestHandled?: () => void;
   docStore?: DocStore;   // mẫu soạn thảo và hồ sơ soạn từ mẫu
+  shelf?: TemplateShelf;   // mẫu bóc tách dùng lại
+  /** Có = người dùng được sửa bảng tính (cột + công thức) của lĩnh vực */
+  onSaveSheet?: (sector: CustomSector) => Promise<void>;
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled, docStore = defaultDocStore }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled, docStore = defaultDocStore, shelf = defaultShelf, onSaveSheet }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [view, setView] = useState<View>(startView(initialTab, preselectedProjectId));
   useEffect(() => { setView(startView(initialTab, preselectedProjectId)); }, [initialTab, preselectedProjectId]);
@@ -85,6 +92,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const dirty = useRef(false);
   const [docs, setDocs] = useState<SectorDocument[]>([]);   // mẫu soạn thảo + hồ sơ soạn từ mẫu
   const [docsError, setDocsError] = useState('');
+  const [sheetForm, setSheetForm] = useState<{ sector: CustomSector; sheets: SectorSheet[] } | null>(null);   // đang sửa bảng tính
+  const [sheetError, setSheetError] = useState('');
   const [legalDoc, setLegalDoc] = useState<SectorDocument | null>(null);   // hồ sơ pháp lý đang soạn
   const [templateId, setTemplateId] = useState('');                        // mẫu được chọn khi xem bản in / hợp đồng
   const pager = usePagination(10);   // phân trang theo dự án (mặc định 10 dòng)
@@ -170,6 +179,21 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const patch = (changes: Partial<QuoteDraft>) => { dirty.current = true; setErrors([]); setDraft(d => (d ? reprice({ ...d, ...changes }) : d)); };
   const patchLine = (id: string, changes: Partial<UnitLine>) => patch({ lines: draft!.lines.map(l => (l.id === id ? { ...l, ...changes } : l)) });
 
+  const saveSheet = async () => {
+    if (!sheetForm || !onSaveSheet) return;
+    const found = validateSheets(sheetForm.sheets);
+    if (found.length) { setSheetError(found.join(' ')); return; }
+    setBusy(true);
+    try {
+      const methods = sheetForm.sector.methods.includes('sheet') ? sheetForm.sector.methods : [...sheetForm.sector.methods, 'sheet' as const];
+      await onSaveSheet({ ...sheetForm.sector, sheets: sheetForm.sheets, methods });
+      setSheetForm(null);
+      setMessage('Đã lưu bảng tính. Báo giá mới sẽ dùng bảng này; báo giá cũ giữ nguyên.');
+    } catch (e: any) {
+      setSheetError(e?.message || 'Không lưu được bảng tính.');
+    } finally { setBusy(false); }
+  };
+
   const save = async () => {
     if (!draft || !project || !sector) return;
     const found = validateQuote(draft);
@@ -236,7 +260,8 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const byUnit = !!sector?.methods.includes('unit');
   const byParts = !!sector?.methods.includes('composition');
   const byTakeoff = !!sector?.methods.includes('takeoff');
-  const methodMissing = sector && !byUnit && !byParts && !byTakeoff;
+  const bySheet = !!sector?.methods.includes('sheet');
+  const methodMissing = sector && !byUnit && !byParts && !byTakeoff && !bySheet;
   const hasParts = !!draft?.lines.some(l => l.parts);
   /* Nhân bản hạng mục: chép cả cấu thành, cấp mã mới */
   const duplicate = (l: UnitLine) => {
@@ -278,7 +303,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const contractQuote = quotes?.find(x => x.id === contractId);
   const contractParent = contractQuote?.config?.appendix ? quotes?.find(x => x.id === contractQuote.config!.appendix!.parentId) : undefined;
   const printQuote = quotes?.find(x => x.id === printId);
-  const busyView = !!(draft || contractId || printId || legalDoc);   // đang mở một hồ sơ (ẩn bộ lọc dự án)
+  const busyView = !!(draft || contractId || printId || legalDoc || sheetForm);   // đang mở một hồ sơ (ẩn bộ lọc dự án)
 
   return (
     <div className="lolo-ui space-y-3 text-slate-900">
@@ -302,11 +327,26 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 </select>
               </div>
             )}
+          {onSaveSheet && view === 'list' && !busyView && (onlySector || (sectors.length === 1 ? sectors[0] : undefined)) && (
+            <button type="button" className={BTN} onClick={() => { const s = onlySector || sectors[0]; setSheetError(''); setSheetForm({ sector: s, sheets: s.sheets || [] }); }}>Bảng tính</button>
+          )}
           {view !== 'library' && !busyView && <button type="button" className={BTN} onClick={() => setView('library')}>Thư viện biểu mẫu</button>}
         </div>
       </div>
 
-      {legalDoc ? (
+      {sheetForm ? (
+        <div className="space-y-2">
+          <div className={`${CARD} flex flex-wrap items-center justify-between gap-2`}>
+            <p className="text-sm font-black">Bảng tính · {sheetForm.sector.name}</p>
+            <div className="flex gap-2">
+              <button type="button" className={BTN} disabled={busy} onClick={() => { if (JSON.stringify(sheetForm.sheets) === JSON.stringify(sheetForm.sector.sheets || []) || window.confirm('Bỏ các thay đổi chưa lưu?')) setSheetForm(null); }}>Đóng</button>
+              <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={saveSheet}>Lưu bảng tính</button>
+            </div>
+          </div>
+          {sheetError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{sheetError}</p>}
+          <SheetManager sheets={sheetForm.sheets} onChange={sheets => { setSheetError(''); setSheetForm({ ...sheetForm, sheets }); }} />
+        </div>
+      ) : legalDoc ? (
         <TemplateEditor key={legalDoc.id} doc={legalDoc} onClose={() => { setLegalDoc(null); setVersion(v => v + 1); }}
           onSave={async d => { await saveDocument(docStore, d, docs); await reloadDocs(); }} />
       ) : view === 'library' ? (
@@ -329,6 +369,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           <p className="text-sm font-bold">{draft.existing ? draft.existing.code : 'Báo giá mới'} · {project.name}
             {locked && <span className="ml-2 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] text-emerald-700">Đã duyệt, chỉ xem</span>}
           </p>
+          {draft.lines.some(l => !l.takeoff) && (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
@@ -339,16 +380,16 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                 </tr>
               </thead>
               <tbody>
-                {draft.lines.map((l, i) => (
+                {draft.lines.map((l, i) => !l.takeoff && (
                   <React.Fragment key={l.id}>
                     <tr>
                       <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
                       <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
-                      {l.takeoff
+                      {l.sheet
                         ? <td className="p-1 text-right whitespace-nowrap" data-testid={`qty-${i + 1}`}>{formatNumber(toNumber(l.qty))}</td>
                         : <td className="p-1"><input className={NUM} inputMode="decimal" aria-label={`Số lượng dòng ${i + 1}`} value={l.qty} disabled={locked} onChange={e => patchLine(l.id, { qty: e.target.value })} /></td>}
-                      {l.parts || l.takeoff ? (<>
-                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>{l.parts ? 'Theo cấu thành' : 'Theo bóc khối lượng'}</td>
+                      {l.parts || l.sheet ? (<>
+                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>{l.parts ? 'Theo cấu thành' : 'Theo bảng tính'}</td>
                         <td className="p-1 text-right whitespace-nowrap" data-testid={`unit-price-${i + 1}`}>{money(toNumber(l.unitPrice))}</td>
                       </>) : (<>
                         {([['length', 'Dài'], ['width', 'Rộng']] as const).map(([key, label]) => (
@@ -370,9 +411,9 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
                         <CompositionParts row={i + 1} parts={l.parts} defaultWastage={sector.rates.wastage} disabled={locked} onChange={parts => patchLine(l.id, { parts })} />
                       </td></tr>
                     )}
-                    {l.takeoff && (
+                    {l.sheet && (
                       <tr><td colSpan={8} className="p-1 pb-3">
-                        <TakeoffMeasures row={i + 1} value={l.takeoff} disabled={locked} onChange={takeoff => patchLine(l.id, { takeoff })} />
+                        <SheetInputs row={i + 1} value={l.sheet} disabled={locked} onChange={sheet => patchLine(l.id, { sheet })} />
                       </td></tr>
                     )}
                   </React.Fragment>
@@ -380,10 +421,21 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>
+          )}
+          {draft.lines.some(l => !l.takeoff && !l.sheet) && <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>}
+          {draft.lines.some(l => l.takeoff) && (
+            <TakeoffBoard lines={draft.lines} disabled={locked} defaultHeSo={defaultHeSo(sector)} sectorKey={sector.key} shelf={shelf}
+              title={draft.existing?.code || project.name} onChange={lines => patch({ lines })} onDuplicate={duplicate} />
+          )}
           {!locked && (
             <div className="flex flex-wrap gap-2">
-              {(byUnit || (!byParts && !byTakeoff)) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
+              {bySheet && (sector.sheets && sector.sheets.length > 1 ? (
+                <select aria-label="Thêm dòng theo công thức" className="rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-600" value=""
+                  onChange={e => { const chosen = sector.sheets!.find(x => x.id === e.target.value); if (chosen) patch({ lines: [...draft.lines, newSheetLine(sector, draft.lines.length, chosen)] }); }}>
+                  <option value="">+ Thêm dòng theo công thức…</option>{sector.sheets.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                </select>
+              ) : <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newSheetLine(sector, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng bảng tính</button>)}
+              {(byUnit || (!byParts && !byTakeoff && !bySheet)) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
               {byParts && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newCompositionLine(sector.rates.wastage, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục cấu thành</button>}
               {byTakeoff && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newTakeoffLine([...draft.lines].reverse().find(x => x.takeoff)?.takeoff?.section, defaultHeSo(sector), draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục bóc khối lượng</button>}
             </div>

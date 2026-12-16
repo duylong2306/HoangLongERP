@@ -25,6 +25,7 @@ export interface TakeoffData {
   nhanCong: string;  // đơn giá nhân công
   heSo: string;      // trống = 1
   measures: MeasureRow[];
+  from?: string;     // mã hạng mục khác: mỗi dòng đo nhân thêm khối lượng của hạng mục đó (vd trát = 2 × xây)
 }
 
 export const MEASURE_FACTORS = [['soBP', 'Số BP'], ['dai', 'Dài'], ['rong', 'Rộng'], ['cao', 'Cao'], ['phu', 'S.Phụ']] as const;
@@ -39,7 +40,8 @@ export function measureKl(m: MeasureRow): number {
   return factors.length ? exact(factors.reduce((a, b) => a * b, 1)) : 0;
 }
 
-export const takeoffQty = (t: TakeoffData): number => exact(t.measures.reduce((sum, m) => sum + measureKl(m), 0));
+/** `source` = khối lượng hạng mục được lấy sang (bằng 1 khi không liên kết) */
+export const takeoffQty = (t: TakeoffData, source = 1): number => exact(t.measures.reduce((sum, m) => sum + measureKl(m) * source, 0));
 
 export const takeoffUnitPrice = (t: TakeoffData): number =>
   exact((toNumber(t.vatTu) + toNumber(t.nhanCong)) * (t.heSo.trim() === '' ? 1 : toNumber(t.heSo)));
