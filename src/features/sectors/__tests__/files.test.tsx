@@ -37,6 +37,8 @@ const show = (store: FileStore, props: Record<string, unknown> = {}) => render(
   <QuoteOffice projects={[project]} sectors={[sector]} customers={[]} preselectedProjectId="p1" currentUser={{ id: 'u1', name: 'Tư' }}
     store={quoteStore} fileStore={store} initialTab="legal" {...props} />,
 );
+/** Thư viện mặc định mở ngăn "Mẫu soạn thảo"; các bài này kiểm tra ngăn tệp */
+const toFiles = () => fireEvent.click(screen.getByRole('tab', { name: 'Tệp tải lên' }));
 const pick = (scope: HTMLElement, label: string, name: string, size = 10) => {
   const file = new File(['x'], name);
   Object.defineProperty(file, 'size', { value: size });
@@ -125,6 +127,7 @@ describe('thư viện biểu mẫu', () => {
   it('thêm nhiều dòng một lần, mỗi dòng đủ tên, loại, file', async () => {
     const { rows, store } = memory();
     show(store, { initialTab: 'library', canManageFiles: true });
+    toFiles();
     await screen.findByText('Thư viện chưa có biểu mẫu.');
     fireEvent.click(screen.getByRole('button', { name: 'Thêm hồ sơ' }));
     give('Chọn nhiều tệp', real('uy quyen.docx'), real('ban ve.pdf'));
@@ -141,6 +144,7 @@ describe('thư viện biểu mẫu', () => {
   it('từ chối tệp không xem trước được: sai loại, định dạng cũ, đổi đuôi', async () => {
     const { store } = memory();
     show(store, { initialTab: 'library', canManageFiles: true });
+    toFiles();
     await screen.findByText('Thư viện chưa có biểu mẫu.');
     fireEvent.click(screen.getByRole('button', { name: 'Thêm hồ sơ' }));
     give('Chọn nhiều tệp', real('a.zip'), real('b.doc'), real('c.pdf', 'khong phai pdf'));
@@ -154,6 +158,7 @@ describe('thư viện biểu mẫu', () => {
   it('chỉ có quyền Thêm thì không được ghi đè hồ sơ trùng tên', async () => {
     const { store } = memory([template]);
     render(<FormTemplates sectors={[sector]} store={store} rights={templateRights(false, a => a === 'create')} />);
+    toFiles();
     await line('Hợp đồng đã ký');
     fireEvent.click(screen.getByRole('button', { name: 'Thêm hồ sơ' }));
     give('File hồ sơ', real('x.pdf'));
@@ -179,6 +184,7 @@ describe('menu Biểu Mẫu Hồ Sơ', () => {
   it('không có quyền thì chỉ xem và tải', async () => {
     const { store } = memory([form]);
     render(<FormTemplates sectors={[sector]} store={store} />);
+    toFiles();
     const doc = await line('Mẫu biên bản');
     expect(within(doc).getByRole('button', { name: /^Xem/ })).toBeTruthy();
     expect(within(doc).getByRole('button', { name: /Tải về/ })).toBeTruthy();

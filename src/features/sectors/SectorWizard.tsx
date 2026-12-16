@@ -5,7 +5,6 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
-import RichTextEditor from '../../components/RichTextEditor';
 import { getDefaultColumns } from '../../lib/kanbanLogic';
 import { BUILTIN_SECTORS, BUILTIN_SECTOR_KEYS } from './registry';
 import {
@@ -14,11 +13,7 @@ import {
 } from './model';
 import { isBuiltinSource, saveDraft, type SectorStore } from './store';
 import TermsEditor from './TermsEditor';
-import { CONTRACT_VARIABLES, DEFAULT_CONTRACT_TEMPLATE } from './contractTemplate';
-import { QUOTE_VARIABLES } from './contractVariables';
-import { DEFAULT_QUOTE_TEMPLATE } from './quoteTemplate';
 import { emptyTerms, isEmptyTerms } from './terms';
-import { loadLegacyContractTemplate } from './legacyContract';
 
 /** Mẫu chỉ có thẻ trống (<p><br></p>) coi như chưa soạn */
 const hasText = (html?: string) => !!html && html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
@@ -72,18 +67,6 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
     const [col] = columns.splice(i, 1);
     columns.splice(i + by, 0, col);
     patch({ columns });
-  };
-
-  /* Lấy mẫu hợp đồng công ty đã lưu ở Hồ Sơ cũ (lĩnh vực gốc) vào ô soạn để sửa riêng cho lĩnh vực này */
-  const pullLegacyTemplate = async () => {
-    if (!draft.legacyKey) return;
-    setBusy(true);
-    setNote('');
-    try {
-      const html = await loadLegacyContractTemplate(draft.legacyKey);
-      if (html) patch({ contractTemplate: html });
-      else setNote(`Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name} chưa lưu mẫu hợp đồng riêng, nên chưa có gì để lấy. Dùng "Chèn mẫu có sẵn để sửa".`);
-    } finally { setBusy(false); }
   };
 
   const submit = async () => {
@@ -213,62 +196,9 @@ export default function SectorWizard({ store, initial, existing, onDone, onDirty
               <TermsEditor value={draft.terms ?? emptyTerms()} idPrefix="sector_terms" onChange={terms => patch({ terms })} />
             </div>
 
-            <div className="border-t border-slate-200 pt-3">
-              <p className="text-sm font-bold mb-1">Mẫu hợp đồng</p>
-              {!hasText(draft.contractTemplate) ? (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-500">
-                    {draft.legacyKey
-                      ? `Đang kế thừa mẫu hợp đồng của Hồ Sơ ${BUILTIN_SECTORS[draft.legacyKey].name} (nếu công ty đã lưu mẫu ở đó, chưa có thì dùng mẫu chung của hệ thống). Muốn sửa riêng cho lĩnh vực này, lấy mẫu về rồi sửa.`
-                      : 'Đang dùng mẫu hợp đồng chung của hệ thống. Muốn có hợp đồng riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.'}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {draft.legacyKey && <button type="button" className={BTN} disabled={busy} onClick={pullLegacyTemplate}>Lấy mẫu từ Hồ Sơ {BUILTIN_SECTORS[draft.legacyKey].name} để sửa</button>}
-                    <button type="button" className={BTN} onClick={() => patch({ contractTemplate: DEFAULT_CONTRACT_TEMPLATE })}>Chèn mẫu có sẵn để sửa</button>
-                  </div>
-                  {note && <p className="text-xs font-bold text-amber-700">{note}</p>}
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-500">Viết <b>{'{{TEN_BIEN}}'}</b> ở chỗ cần điền số liệu; khi lập hợp đồng hệ thống tự thay bằng dữ liệu thật. Bấm vào chỗ cần chèn trong mẫu, rồi bấm tên biến bên dưới.</p>
-                  <RichTextEditor value={draft.contractTemplate || ''} onChange={html => patch({ contractTemplate: html })} editorHeightClassName="min-h-[320px] max-h-[520px]" />
-                  <div className="flex flex-wrap gap-1.5" aria-label="Các biến có thể chèn">
-                    {CONTRACT_VARIABLES.map(v => (
-                      // onMouseDown + preventDefault để ô soạn thảo không mất con trỏ khi bấm
-                      <button key={v.name} type="button" title={v.desc} className="rounded-lg border border-[#bcd0ff] bg-[#e8efff] px-2 py-1 text-[11px] font-bold text-[#0d47c9] hover:bg-[#d8e5ff]"
-                        onMouseDown={e => { e.preventDefault(); document.execCommand('insertText', false, `{{${v.name}}}`); }}>
-                        {`{{${v.name}}}`}
-                      </button>
-                    ))}
-                  </div>
-                  <button type="button" className={BTN} onClick={() => { if (window.confirm('Bỏ mẫu riêng và dùng lại mẫu chung của hệ thống?')) patch({ contractTemplate: undefined }); }}>Dùng lại mẫu chung</button>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-slate-200 pt-3">
-              <p className="text-sm font-bold mb-1">Mẫu bản in báo giá</p>
-              {!hasText(draft.quoteTemplate) ? (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-500">Đang dùng mẫu bản in báo giá chung của hệ thống. Muốn bản in riêng cho lĩnh vực này, chèn mẫu có sẵn rồi sửa theo ý.</p>
-                  <button type="button" className={BTN} onClick={() => patch({ quoteTemplate: DEFAULT_QUOTE_TEMPLATE })}>Chèn mẫu bản in có sẵn để sửa</button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-500">Cách dùng giống mẫu hợp đồng: viết <b>{'{{TEN_BIEN}}'}</b> hoặc bấm tên biến bên dưới để chèn. Các biến bắt đầu bằng KHOI_ là cả khối dựng sẵn (chỉ in dòng có dữ liệu).</p>
-                  <RichTextEditor value={draft.quoteTemplate || ''} onChange={html => patch({ quoteTemplate: html })} editorHeightClassName="min-h-[260px] max-h-[460px]" />
-                  <div className="flex flex-wrap gap-1.5" aria-label="Các biến chèn được vào mẫu bản in báo giá">
-                    {QUOTE_VARIABLES.map(v => (
-                      <button key={v.name} type="button" title={v.desc} className="rounded-lg border border-[#bcd0ff] bg-[#e8efff] px-2 py-1 text-[11px] font-bold text-[#0d47c9] hover:bg-[#d8e5ff]"
-                        onMouseDown={e => { e.preventDefault(); document.execCommand('insertText', false, `{{${v.name}}}`); }}>
-                        {`{{${v.name}}}`}
-                      </button>
-                    ))}
-                  </div>
-                  <button type="button" className={BTN} onClick={() => { if (window.confirm('Bỏ mẫu bản in riêng và dùng lại mẫu chung của hệ thống?')) patch({ quoteTemplate: undefined }); }}>Dùng lại mẫu bản in chung</button>
-                </div>
-              )}
-            </div>
+            <p className="border-t border-slate-200 pt-3 text-xs text-slate-500">
+              Mẫu báo giá, hợp đồng và hồ sơ pháp lý soạn ở <strong>Thư viện biểu mẫu</strong> (nút trên màn Hồ Sơ, hoặc menu Biểu Mẫu Hồ Sơ).
+            </p>
           </div>
         )}
 

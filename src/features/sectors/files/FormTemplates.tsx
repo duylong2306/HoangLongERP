@@ -6,10 +6,12 @@ import React from 'react';
 import type { CustomSector } from '../model';
 import type { TemplateRights } from '../access';
 import { defaultFileStore, type FileStore } from './fileStore';
-import TemplateLibrary from './TemplateLibrary';
+import FormsHub from '../templates/FormsHub';
+import type { DocStore } from '../templates/docStore';
+import { templateRights } from '../access';
 
-interface Props { sectors: CustomSector[]; store?: FileStore; currentUser?: { id: string; name: string }; rights?: TemplateRights }
+interface Props { sectors: CustomSector[]; store?: FileStore; docStore?: DocStore; currentUser?: { id: string; name: string }; rights?: TemplateRights }
 
-export default function FormTemplates({ sectors, store = defaultFileStore, currentUser, rights }: Props) {
-  return <TemplateLibrary sectors={sectors} store={store} currentUser={currentUser} rights={rights} />;
+export default function FormTemplates({ sectors, store = defaultFileStore, docStore, currentUser, rights = templateRights(false) }: Props) {
+  return <FormsHub sectors={sectors} fileStore={store} docStore={docStore} currentUser={currentUser} rights={rights} />;
 }

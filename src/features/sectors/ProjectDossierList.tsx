@@ -18,6 +18,7 @@ import type { CustomSector } from './model';
 import type { QuoteStore } from './quoteStore';
 import { BUILTIN_SECTORS } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { templatesFor, type SectorDocument } from './templates/model';
 
 export type DossierStatus = 'all' | 'quote_wait' | 'contract_wait' | 'signed' | 'empty';
 export interface DossierFilters { query: string; status: DossierStatus; type: 'all' | 'quote' | 'contract' | 'legal'; sector: string; sort: 'name' | 'recent' }
@@ -44,10 +45,11 @@ interface Dossier {
   all: ArchivedQuote[];        // cả phụ lục
   legacy: ArchivedQuote[];     // hồ sơ lập ở lĩnh vực cứng gốc (chỉ xem)
   files: SectorFile[];
+  written: SectorDocument[];   // hồ sơ pháp lý soạn từ mẫu
 }
 
 const contractsOf = (d: Dossier) => d.quotes.filter(q => q.isApproved || q.contractApproved);
-const countOf = (d: Dossier) => d.quotes.length + contractsOf(d).length + (d.all.length - d.quotes.length) + d.files.length + d.legacy.length;
+const countOf = (d: Dossier) => d.quotes.length + contractsOf(d).length + (d.all.length - d.quotes.length) + d.files.length + d.written.length + d.legacy.length;
 const hasStatus = (d: Dossier, s: DossierStatus) => {
   if (s === 'all') return true;
   if (s === 'empty') return countOf(d) === 0;
@@ -82,6 +84,11 @@ interface Props {
   onEditAppendix: (parent: ArchivedQuote, appendix: ArchivedQuote) => void;
   appendixPanel: (parent: ArchivedQuote) => React.ReactNode;   // form phụ lục đang mở (nếu có)
   onManageFiles: (projectId: string) => void;
+  docs: SectorDocument[];                 // mẫu + hồ sơ soạn từ mẫu
+  docsError: string;
+  onNewDoc: (p: Project, template: SectorDocument) => void;
+  onOpenDoc: (doc: SectorDocument) => void;
+  onRemoveDoc: (doc: SectorDocument) => void;
 }
 
 export default function ProjectDossierList(props: Props) {
@@ -131,6 +138,7 @@ export default function ProjectDossierList(props: Props) {
       legacy: sector.legacyKey ? mine.filter(q => q.sector === sector.legacyKey).sort(newest) : [],
       customer: customers.find(c => c.id === project.customerId)?.name || all[0]?.customerName || '',
       files: data.files.filter(f => f.projectId === project.id),
+      written: props.docs.filter(x => x.kind === 'project' && x.projectId === project.id),
     }];
   });
 
@@ -138,9 +146,9 @@ export default function ProjectDossierList(props: Props) {
   const narrowed = dossiers.filter(d =>
     (!projectFilter || d.project.id === projectFilter) &&
     (!filters.sector || d.sector.key === filters.sector) &&
-    (filters.type === 'all' || (filters.type === 'quote' ? d.quotes.length : filters.type === 'contract' ? contractsOf(d).length : d.files.length) > 0) &&
-    (!words || searchKey([d.project.name, d.customer, ...d.all.map(q => q.code), ...d.files.map(f => f.fileName)].join(' ')).includes(words)));
-  const lastActivity = (d: Dossier) => [...d.all.map(q => q.updatedAt || q.createdAt), ...d.files.map(f => f.createdAt)].map(String).sort().pop() || '';
+    (filters.type === 'all' || (filters.type === 'quote' ? d.quotes.length : filters.type === 'contract' ? contractsOf(d).length : d.files.length + d.written.length) > 0) &&
+    (!words || searchKey([d.project.name, d.customer, ...d.all.map(q => q.code), ...d.files.map(f => f.fileName), ...d.written.map(x => x.name)].join(' ')).includes(words)));
+  const lastActivity = (d: Dossier) => [...d.all.map(q => q.updatedAt || q.createdAt), ...d.files.map(f => f.createdAt), ...d.written.map(x => x.updatedAt)].map(String).sort().pop() || '';
   const shown = narrowed.filter(d => hasStatus(d, filters.status))
     .sort((a, b) => (filters.sort === 'recent' ? lastActivity(b).localeCompare(lastActivity(a)) : 0) || a.project.name.localeCompare(b.project.name, 'vi'));
 
@@ -217,7 +225,7 @@ export default function ProjectDossierList(props: Props) {
                   {countOf(d) === 0 && <span className="text-xs text-slate-500">Chưa có hồ sơ</span>}
                   {d.quotes.length + d.legacy.length > 0 && <Badge tone="blue" icon="Báo giá">Báo giá {d.quotes.length + d.legacy.length}</Badge>}
                   {contracts.length + appendixCount > 0 && <Badge tone={d.quotes.some(q => q.contractApproved) ? 'green' : 'amber'} icon="Hợp đồng">Hợp đồng {contracts.length + appendixCount}</Badge>}
-                  {d.files.length > 0 && <Badge tone="blue" icon="Hồ sơ pháp lý">Pháp lý {d.files.length}</Badge>}
+                  {d.files.length + d.written.length > 0 && <Badge tone="blue" icon="Hồ sơ pháp lý">Pháp lý {d.files.length + d.written.length}</Badge>}
                 </span>
               </button>
 
@@ -288,13 +296,32 @@ export default function ProjectDossierList(props: Props) {
                     </div>
                   ))}
 
-                  {group('Hồ sơ pháp lý', d.files.length, (
+                  {group('Hồ sơ pháp lý', d.files.length + d.written.length, (
                     <div className="flex flex-wrap gap-2">
+                      {templatesFor(props.docs, 'legal', d.sector.key).length > 0 && (
+                        <select aria-label={`Tạo hồ sơ từ mẫu cho ${d.project.name}`} className="rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-600 cursor-pointer" value=""
+                          onChange={e => { const t = props.docs.find(x => x.id === e.target.value); if (t) props.onNewDoc(d.project, t); }}>
+                          <option value="">+ Tạo từ mẫu</option>
+                          {templatesFor(props.docs, 'legal', d.sector.key).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        </select>
+                      )}
                       <button type="button" className={BTN} onClick={() => props.onManageFiles(id)}>Theo danh mục cần lưu</button>
                       <PickFile label="Tải lên" disabled={busy} onPick={f => upload(id, f)} />
                     </div>
                   ))}
-                  {d.files.length === 0 && empty('Chưa có tệp nào.')}
+                  {d.files.length + d.written.length === 0 && empty('Chưa có hồ sơ nào.')}
+                  {props.docsError && <p className="text-xs font-bold text-amber-700">{props.docsError}</p>}
+                  {d.written.map(x => (
+                    <div key={x.id} className={ROW}>
+                      <div><p className="text-sm font-bold">{x.name}</p><p className="text-xs text-slate-500">Soạn từ mẫu{x.createdByName ? ` · ${x.createdByName}` : ''}</p></div>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" className={BTN} onClick={() => props.onOpenDoc(x)}>Mở</button>
+                        {(props.canManageFiles || (!!currentUser && x.createdById === currentUser.id)) && (
+                          <button type="button" className={BTN} aria-label={`Xóa hồ sơ ${x.name}`} onClick={() => { if (window.confirm(`Xóa hồ sơ "${x.name}"?`)) props.onRemoveDoc(x); }}>Xóa</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                   {d.files.length > 0 && (
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white px-3">
                       {d.files.map(f => (

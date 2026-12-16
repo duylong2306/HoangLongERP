@@ -9,7 +9,10 @@ import { Copy, FileText, Plus, Trash2 } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import ContractView from './ContractView';
 import ProjectFiles from './files/ProjectFiles';
-import TemplateLibrary from './files/TemplateLibrary';
+import FormsHub from './templates/FormsHub';
+import TemplateEditor from './templates/TemplateEditor';
+import { defaultDocStore, newDocId, saveDocument, type DocStore } from './templates/docStore';
+import { defaultTemplate, fillForProject, sectorSettingTemplate, templatesFor, type DocType, type SectorDocument } from './templates/model';
 import { templateRights, type TemplateRights } from './access';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
@@ -56,9 +59,10 @@ interface Props {
   /** Bấm nút Báo Giá / Hợp Đồng / Hồ Sơ Pháp Lý trên thẻ dự án hoặc trong công việc: mở thẳng tài liệu của báo giá mới nhất */
   openRequest?: { doc: string | null } | null;
   onRequestHandled?: () => void;
+  docStore?: DocStore;   // mẫu soạn thảo và hồ sơ soạn từ mẫu
 }
 
-export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled }: Props) {
+export default function QuoteOffice({ projects, sectors, customers, currentUser, preselectedProjectId, canApproveQuote = false, canApproveContract = false, store = defaultQuoteStore, initialTab = 'quote', canManageFiles = false, fileStore = defaultFileStore, canOpenLegacy = () => true, onlySector, templatePerms, openRequest, onRequestHandled, docStore = defaultDocStore }: Props) {
   const [projectId, setProjectId] = useState(preselectedProjectId || '');
   const [view, setView] = useState<View>(startView(initialTab, preselectedProjectId));
   const [templateQuery, setTemplateQuery] = useState('');   // "Lấy mẫu" mở thư viện với sẵn tên hồ sơ
@@ -80,6 +84,10 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   const [appendixForm, setAppendixForm] = useState<null | { parent: ArchivedQuote; existing?: ArchivedQuote; direction: AppendixDirection; amount: string; content: string; reason: string }>(null);
   const [appendixErrors, setAppendixErrors] = useState<string[]>([]);
   const dirty = useRef(false);
+  const [docs, setDocs] = useState<SectorDocument[]>([]);   // mẫu soạn thảo + hồ sơ soạn từ mẫu
+  const [docsError, setDocsError] = useState('');
+  const [legalDoc, setLegalDoc] = useState<SectorDocument | null>(null);   // hồ sơ pháp lý đang soạn
+  const [templateId, setTemplateId] = useState('');                        // mẫu được chọn khi xem bản in / hợp đồng
   const pager = usePagination(10);   // phân trang theo dự án (mặc định 10 dòng)
 
   const project = projects.find(p => p.id === projectId);
@@ -124,6 +132,13 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
     })();
     return () => { alive = false; };
   }, [openRequest, sectorKey, projectId, preselectedProjectId, store]);
+
+  // Chưa chạy SQL hoặc lỗi mạng: vẫn làm báo giá / hợp đồng bằng mẫu cũ, chỉ báo ở nơi cần mẫu
+  const reloadDocs = useCallback(async () => {
+    try { setDocsError(''); setDocs(await docStore.list()); }
+    catch (e: any) { setDocs([]); setDocsError(e?.message || 'Không tải được mẫu.'); }
+  }, [docStore]);
+  useEffect(() => { if (view === 'list') reloadDocs(); }, [view, reloadDocs]);   // quay lại từ thư viện thì tải lại
 
   const reload = useCallback(async () => {
     if (!sectorKey || !projectId) { setQuotes(null); return; }
@@ -230,10 +245,41 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
       takeoff: l.takeoff && { ...l.takeoff, measures: l.takeoff.measures.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })) } };
     patch({ lines: draft!.lines.flatMap(x => (x.id === l.id ? [x, copy] : [x])) });
   };
+  /* Mẫu dùng cho bản in / hợp đồng: mẫu được chọn → mẫu mặc định trong thư viện → mẫu cũ trong cài đặt lĩnh vực */
+  const templateOf = (type: DocType) =>
+    (templatesFor(docs, type, sectorKey).find(d => d.id === templateId) || defaultTemplate(docs, type, sectorKey))?.html || sectorSettingTemplate(sector, type) || undefined;
+  const templatePicker = (type: DocType) => {
+    const list = templatesFor(docs, type, sectorKey);
+    if (!list.length) return null;
+    return (
+      <label className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">Mẫu
+        <select className="rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-sm" value={templateId || defaultTemplate(docs, type, sectorKey)?.id || ''} onChange={e => setTemplateId(e.target.value)}>
+          {!defaultTemplate(docs, type, sectorKey) && <option value="">{sectorSettingTemplate(sector, type) ? 'Mẫu trong cài đặt lĩnh vực' : 'Mẫu chung của hệ thống'}</option>}
+          {list.map(d => <option key={d.id} value={d.id}>{d.name}{d.isDefault ? ' (mặc định)' : ''}</option>)}
+        </select>
+      </label>
+    );
+  };
+
+  /* Tạo hồ sơ pháp lý của dự án từ mẫu: điền sẵn số liệu rồi mở trình soạn thảo */
+  const newLegalDoc = async (p: Project, template: SectorDocument) => {
+    setMessage('');
+    try {
+      const s = sectors.find(x => x.key === p.type)!;
+      const [business, list] = await Promise.all([store.getBusiness(), store.list(s.key)]);
+      const now = new Date().toISOString();
+      setLegalDoc({
+        id: newDocId(), kind: 'project', docType: 'legal', sectorKey: s.key, projectId: p.id, name: template.name,
+        html: fillForProject(template.html, { project: p, customer: customers.find(c => c.id === p.customerId), sectorName: s.name, business, quotes: list }),
+        createdById: currentUser?.id, createdByName: currentUser?.name, createdAt: now, updatedAt: now,
+      });
+    } catch (e: any) { setMessage(e?.message || 'Không tạo được hồ sơ từ mẫu.'); }
+  };
+
   const contractQuote = quotes?.find(x => x.id === contractId);
   const contractParent = contractQuote?.config?.appendix ? quotes?.find(x => x.id === contractQuote.config!.appendix!.parentId) : undefined;
   const printQuote = quotes?.find(x => x.id === printId);
-  const busyView = !!(draft || contractId || printId);   // đang mở một hồ sơ (ẩn bộ lọc dự án)
+  const busyView = !!(draft || contractId || printId || legalDoc);   // đang mở một hồ sơ (ẩn bộ lọc dự án)
 
   return (
     <div className="lolo-ui space-y-3 text-slate-900">
@@ -261,8 +307,12 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         </div>
       </div>
 
-      {view === 'library' ? (
-        <TemplateLibrary onlySector={onlySector?.key} sectors={sectors} store={fileStore} currentUser={currentUser} rights={templatePerms || templateRights(canManageFiles)} initialQuery={templateQuery} />
+      {legalDoc ? (
+        <TemplateEditor key={legalDoc.id} doc={legalDoc} onClose={() => { setLegalDoc(null); setVersion(v => v + 1); }}
+          onSave={async d => { await saveDocument(docStore, d, docs); await reloadDocs(); }} />
+      ) : view === 'library' ? (
+        <FormsHub onlySector={onlySector?.key} sectors={sectors} fileStore={fileStore} docStore={docStore} currentUser={currentUser}
+          rights={templatePerms || templateRights(canManageFiles)} initialQuery={templateQuery} projects={projects} customers={customers} />
       ) : view === 'legal' && project && sector ? (
         <>
           <p className="text-sm font-bold">Hồ sơ pháp lý · {project.name}</p>
@@ -413,13 +463,18 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
             <button type="button" className={`${BTN} mt-3 ml-2`} onClick={() => { setContractId(''); setPrintId(''); }}>Quay lại</button>
           </div>
         ) : printQuote && sector ? (
-          <QuotePrintView quote={printQuote} sectorName={sector.name} template={sector.quoteTemplate} store={store} onBack={() => setPrintId('')} />
+          <>
+            {templatePicker('quote')}
+            <QuotePrintView quote={printQuote} sectorName={sector.name} template={templateOf('quote')} store={store} onBack={() => { setPrintId(''); setTemplateId(''); }} />
+          </>
         ) : contractQuote && sector ? (
+          <>
+          {!contractParent && !contractQuote.contractHtml && templatePicker('contract')}
           <ContractView
           key={contractQuote.id}
           quote={contractQuote}
           sectorName={sector.name}
-          template={sector.contractTemplate}
+          template={templateOf('contract')}
           legacyKey={sector.legacyKey}
           // Kế toán cộng cả hợp đồng cũ, nên cảnh báo cũng phải đếm
           otherApproved={[...quotes!, ...legacyQuotes].filter(x => x.id !== contractQuote.id && x.contractApproved).length}
@@ -432,8 +487,9 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           store={store}
           // Thay tại chỗ, không tải lại danh sách (để màn hợp đồng không bị đóng giữa chừng)
           onChanged={next => setQuotes(list => list && list.map(x => (x.id === next.id ? next : x)))}
-          onBack={() => setContractId('')}
+          onBack={() => { setContractId(''); setTemplateId(''); }}
         />
+          </>
         ) : <div className={CARD}><MiniLoader label="Đang tải" /></div>
       ) : (
         <ProjectDossierList
@@ -448,6 +504,9 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           onAddAppendix={parent => { setMessage(''); setAppendixErrors([]); setAppendixForm({ parent, direction: 'increase', amount: '', content: '', reason: '' }); }}
           onEditAppendix={(parent, a) => { setMessage(''); setAppendixErrors([]); setAppendixForm({ parent, existing: a, direction: a.config!.appendix!.direction, amount: String(Math.abs(a.totalAmount || 0)), content: a.config!.appendix!.content, reason: a.config!.appendix!.reason || '' }); }}
           onManageFiles={id => { setProjectId(id); setView('legal'); }}
+          docs={docs} docsError={docsError}
+          onNewDoc={newLegalDoc} onOpenDoc={setLegalDoc}
+          onRemoveDoc={async d => { try { await docStore.remove(d); await reloadDocs(); } catch (e: any) { setMessage(e?.message || 'Không xóa được.'); } }}
           appendixPanel={q => appendixForm?.parent.id === q.id && (
                     <div className="ml-4 space-y-2 rounded-xl border border-[#bcd0ff] bg-[#e8efff]/40 p-3">
                       <p className="text-sm font-bold">{appendixForm.existing ? `Sửa ${appendixForm.existing.code}` : 'Phụ lục mới'}</p>
