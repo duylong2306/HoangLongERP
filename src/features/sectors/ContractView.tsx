@@ -89,7 +89,12 @@ export default function ContractView({ quote, sectorName, template, legacyKey, o
     run(async () => { await change({ contractHtml: '' }); });
   };
 
+  // Phụ lục chỉ duyệt được khi hợp đồng gốc đang được duyệt, nếu không Công Nợ Thu sẽ cộng phụ lục mà không có hợp đồng
+  const PARENT_NOT_APPROVED = 'Hợp đồng gốc chưa được duyệt: duyệt hợp đồng gốc trước rồi mới duyệt phụ lục.';
+  const blockApprove = quote.config?.appendix && !parent?.contractApproved ? PARENT_NOT_APPROVED : undefined;
+
   const approve = () => {
+    if (blockApprove) { setError(blockApprove); return; }
     // Hợp đồng phải dương; phụ lục có thể tăng (dương) hoặc giảm (âm) nhưng không được bằng 0
     if (parent ? !(quote.totalAmount) : (quote.totalAmount || 0) <= 0) { setError(`Giá trị phải khác 0 mới duyệt được ${label}.`); return; }
     const extraNote = !parent && otherApproved ? `\nDự án đã có ${otherApproved} hợp đồng được duyệt, giá trị này sẽ CỘNG THÊM.` : '';
@@ -97,6 +102,11 @@ export default function ContractView({ quote, sectorName, template, legacyKey, o
       : `Duyệt hợp đồng ${formatNumber(quote.totalAmount || 0)} đ? Số này sẽ tính vào Công Nợ Thu.`;
     if (!window.confirm(`${what}${extraNote}`)) return;
     run(async () => {
+      // Kiểm tra lại với dữ liệu mới nhất: người khác có thể vừa hủy duyệt hợp đồng gốc
+      if (parent) {
+        const fresh = (await store.list(quote.sector as string)).find(q => q.id === parent.id);
+        if (!fresh?.contractApproved) throw new Error(PARENT_NOT_APPROVED);
+      }
       const next = await change({
         ...withHtml(html, { contractApprovedBy: approverName, contractApprovedAt: new Date().toLocaleString('vi-VN') }),
         contractApproved: true,
@@ -135,7 +145,7 @@ export default function ContractView({ quote, sectorName, template, legacyKey, o
           </>
         ) : (
           <>
-            {!approved && canApprove && <button type="button" className={BTN_PRIMARY} disabled={busy || !ready || outdated} onClick={approve}>Duyệt {label}</button>}
+            {!approved && canApprove && <button type="button" className={BTN_PRIMARY} disabled={busy || !ready || outdated || !!blockApprove} title={blockApprove} onClick={approve}>Duyệt {label}</button>}
             {approved && canApprove && <button type="button" className={BTN} disabled={busy || !!blockUnapprove} title={blockUnapprove} onClick={unapprove}>Hủy duyệt {label}</button>}
             {!approved && <button type="button" className={BTN} disabled={busy || !ready || outdated} onClick={() => setEditing(html)}>Sửa nội dung</button>}
             {!approved && quote.contractHtml && <button type="button" className={BTN} disabled={busy || business === undefined} onClick={restore}>Tạo lại từ mẫu</button>}
@@ -145,6 +155,7 @@ export default function ContractView({ quote, sectorName, template, legacyKey, o
         )}
         {busy && <MiniLoader label="Đang xử lý" />}
         {!canApprove && !approved && <span className="text-xs text-slate-500">Bạn không phải người duyệt Hợp Đồng.</span>}
+        {!approved && canApprove && blockApprove && <span className="text-xs font-bold text-amber-700">{blockApprove}</span>}
         {approved && blockUnapprove && <span className="text-xs text-slate-500">{blockUnapprove}</span>}
       </div>
 

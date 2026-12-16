@@ -140,4 +140,26 @@ describe('tab Hợp đồng: thêm và duyệt phụ lục', () => {
     expect(await screen.findByText(p.code)).toBeTruthy();
     expect(screen.queryByText(new RegExp(`${p.code}-PL01`))).toBeNull();
   });
+
+  it('hợp đồng gốc chưa duyệt thì không duyệt được phụ lục (tránh cộng công nợ thiếu hợp đồng)', async () => {
+    const p = parent({ contractApproved: false });
+    setup([p, buildAppendixRecord(p, input(), { no: 1 })]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở phụ lục' }));
+    const button = await screen.findByRole('button', { name: 'Duyệt phụ lục' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText(/duyệt hợp đồng gốc trước/)).toBeTruthy();
+  });
+
+  it('hợp đồng gốc vừa bị người khác hủy duyệt thì bấm duyệt phụ lục bị chặn', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const p = parent();
+    const db = setup([p, buildAppendixRecord(p, input(), { no: 1 })]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở phụ lục' }));
+    const button = await screen.findByRole('button', { name: 'Duyệt phụ lục' }) as HTMLButtonElement;
+    await waitFor(() => expect(button.disabled).toBe(false));
+    db[0] = { ...db[0], contractApproved: false };   // người khác hủy duyệt sau khi màn này đã mở
+    fireEvent.click(button);
+    expect((await screen.findByRole('alert')).textContent).toContain('duyệt hợp đồng gốc trước');
+    expect(db[1].contractApproved).toBeFalsy();
+  });
 });
