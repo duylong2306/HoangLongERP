@@ -3,7 +3,7 @@
  * và "Tệp tải lên" (bản vẽ, tài liệu không soạn được trên LoLo).
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, FileSignature, FileText, Plus, Scale, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Copy, FileSignature, FileText, Plus, Scale, Trash2 } from 'lucide-react';
 import MiniLoader from '../../../components/MiniLoader';
 import type { Customer, Project } from '../../../types';
 import type { TemplateRights } from '../access';
@@ -11,8 +11,6 @@ import { buildQuoteHtml } from '../quoteTemplate';
 import TemplateLibrary from '../files/TemplateLibrary';
 import type { FileStore } from '../files/fileStore';
 import type { CustomSector } from '../model';
-import { BUILTIN_SECTORS } from '../registry';
-import { loadLegacyContractTemplate } from '../legacyContract';
 import { BTN, BTN_PRIMARY, CARD } from '../SectorWizard';
 import { defaultDocStore, newDocId, saveDocument, type DocStore } from './docStore';
 import { DOC_TYPE_LABEL, fillForProject, sectorSettingTemplate, starterHtml, type DocType, type SectorDocument } from './model';
@@ -39,6 +37,7 @@ export default function FormsHub({ sectors, onlySector, fileStore, docStore = de
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<SectorDocument | null>(null);
   const [previewProject, setPreviewProject] = useState('');
+  const [collapsed, setCollapsed] = useState<string[]>([]);   // khối lĩnh vực đang thu gọn
 
   const reload = useCallback(async () => {
     setError('');
@@ -58,17 +57,6 @@ export default function FormsHub({ sectors, onlySector, fileStore, docStore = de
   };
   const act = async (action: () => Promise<void>) => {
     try { setError(''); await action(); await reload(); } catch (e: any) { setError(e?.message || 'Không lưu được.'); }
-  };
-
-  /* Lấy mẫu hợp đồng công ty đã lưu ở Hồ Sơ cũ (lĩnh vực gốc) để sửa riêng cho lĩnh vực này */
-  const pullLegacy = async (sector: CustomSector) => {
-    const from = BUILTIN_SECTORS[sector.legacyKey!].name;
-    try {
-      setError('');
-      const html = await loadLegacyContractTemplate(sector.legacyKey!);
-      if (html) create('contract', { html, name: `Hợp đồng theo Hồ Sơ ${from}`, sectorKey: sector.key });
-      else setError(`Hồ Sơ ${from} chưa lưu mẫu hợp đồng riêng, nên chưa có gì để lấy.`);
-    } catch (e: any) { setError(e?.message || 'Không lấy được mẫu cũ.'); }
   };
 
   if (editing) {
@@ -113,40 +101,60 @@ export default function FormsHub({ sectors, onlySector, fileStore, docStore = de
       ) : (
         <>
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{error}</p>}
-          {TYPES.map(type => {
-            const Icon = ICON[type];
-            const list = shown.filter(d => d.docType === type);
-            const old = oldSettings.filter(o => o.docType === type);
+          {/* Mỗi lĩnh vực một khối (3 cột theo loại mẫu); khối cuối là mẫu dùng chung cho mọi lĩnh vực */}
+          {[...inScope.map(s => ({ key: s.key, name: s.name })), { key: '', name: 'Dùng chung mọi lĩnh vực' }].map(group => {
+            const mine = shown.filter(d => (inScope.some(s => s.key === d.sectorKey) ? d.sectorKey : '') === group.key);
+            const oldMine = oldSettings.filter(o => o.sector.key === group.key);
+            const closed = collapsed.includes(group.key);
             return (
-              <section key={type} aria-label={`Mẫu ${DOC_TYPE_LABEL[type].toLowerCase()}`} className={`${CARD} space-y-2`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 text-sm font-black"><Icon aria-hidden="true" className="w-4 h-4 text-[#0d47c9]" />{DOC_TYPE_LABEL[type]} ({list.length + old.length})</h3>
-                  {rights.add && <button type="button" className={BTN} onClick={() => create(type)}><Plus className="w-3.5 h-3.5" /> Soạn mẫu {DOC_TYPE_LABEL[type].toLowerCase()}</button>}
-                </div>
-                {type === 'contract' && rights.add && inScope.filter(s => s.legacyKey).map(s => (
-                  <button key={s.key} type="button" className={BTN} onClick={() => pullLegacy(s)}>Lấy mẫu từ Hồ Sơ {BUILTIN_SECTORS[s.legacyKey!].name} cho {s.name}</button>
-                ))}
-                {list.length + old.length === 0 && <p className="text-xs text-slate-500">{type === 'legal' ? 'Chưa có mẫu nào.' : 'Chưa có mẫu riêng; đang dùng mẫu chung của hệ thống.'}</p>}
-                {list.map(d => (
-                  <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">
-                    <div>
-                      <p className="text-sm font-bold">{d.name}{d.isDefault && <span className="ml-2 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">Mặc định</span>}</p>
-                      <p className="text-xs text-slate-500">{sectors.find(s => s.key === d.sectorKey)?.name || 'Mọi lĩnh vực'}{d.createdByName ? ` · ${d.createdByName}` : ''}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {rights.update && <button type="button" className={BTN} onClick={() => setEditing(d)}>Sửa</button>}
-                      {rights.add && <button type="button" className={BTN} onClick={() => create(type, { html: d.html, name: `${d.name} (bản sao)`, sectorKey: d.sectorKey })}><Copy className="w-3.5 h-3.5" /> Nhân bản</button>}
-                      {rights.update && !d.isDefault && <button type="button" className={BTN} onClick={() => act(() => saveDocument(docStore, { ...d, isDefault: true }, docs))}>Đặt mặc định</button>}
-                      {rights.remove && <button type="button" className={BTN} aria-label={`Xóa mẫu ${d.name}`} onClick={() => { if (window.confirm(`Xóa mẫu "${d.name}"?`)) act(() => docStore.remove(d)); }}><Trash2 className="w-3.5 h-3.5" /></button>}
-                    </div>
+              <section key={group.key || 'chung'} aria-label={group.name} className={`${CARD} space-y-3`}>
+                <button type="button" className="flex w-full items-center gap-2 text-left cursor-pointer" aria-expanded={!closed}
+                  onClick={() => setCollapsed(list => (closed ? list.filter(k => k !== group.key) : [...list, group.key]))}>
+                  {closed ? <ChevronRight aria-hidden="true" className="w-4 h-4 text-slate-400" /> : <ChevronDown aria-hidden="true" className="w-4 h-4 text-slate-400" />}
+                  <span className="text-base font-black">{group.name}</span>
+                  <span className="rounded-full border border-[#bcd0ff] bg-[#e8efff] px-2 py-0.5 text-[11px] font-bold text-[#0d47c9]">{mine.length + oldMine.length} mẫu</span>
+                </button>
+                {!closed && (
+                  <div className="grid items-start gap-3 lg:grid-cols-3">
+                    {TYPES.map(type => {
+                      const Icon = ICON[type];
+                      const list = mine.filter(d => d.docType === type).sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault) || a.name.localeCompare(b.name, 'vi'));
+                      const old = oldMine.filter(o => o.docType === type);
+                      return (
+                        <div key={type} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="flex items-center gap-1.5 text-sm font-black"><Icon aria-hidden="true" className="w-4 h-4 text-[#0d47c9]" />{DOC_TYPE_LABEL[type]} ({list.length + old.length})</h3>
+                            {rights.add && (
+                              <button type="button" className={BTN} aria-label={`Soạn mẫu ${DOC_TYPE_LABEL[type].toLowerCase()} cho ${group.name}`}
+                                onClick={() => create(type, { sectorKey: group.key || undefined })}><Plus className="w-3.5 h-3.5" /> Soạn mẫu</button>
+                            )}
+                          </div>
+                          {list.length + old.length === 0 && <p className="px-1 text-xs text-slate-500">{type === 'legal' ? 'Chưa có mẫu nào.' : 'Chưa có mẫu riêng.'}</p>}
+                          {list.map(d => (
+                            <div key={d.id} className="space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                              <div>
+                                <p className="text-sm font-bold">{d.name}{d.isDefault && <span className="ml-2 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">Mặc định</span>}</p>
+                                {d.createdByName && <p className="text-xs text-slate-500">{d.createdByName}</p>}
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {rights.update && <button type="button" className={BTN} onClick={() => setEditing(d)}>Sửa</button>}
+                                {rights.add && <button type="button" className={BTN} onClick={() => create(type, { html: d.html, name: `${d.name} (bản sao)`, sectorKey: d.sectorKey })}><Copy className="w-3.5 h-3.5" /> Nhân bản</button>}
+                                {rights.update && !d.isDefault && <button type="button" className={BTN} onClick={() => act(() => saveDocument(docStore, { ...d, isDefault: true }, docs))}>Đặt mặc định</button>}
+                                {rights.remove && <button type="button" className={BTN} aria-label={`Xóa mẫu ${d.name}`} onClick={() => { if (window.confirm(`Xóa mẫu "${d.name}"?`)) act(() => docStore.remove(d)); }}><Trash2 className="w-3.5 h-3.5" /></button>}
+                              </div>
+                            </div>
+                          ))}
+                          {old.map(o => (
+                            <div key={type} className="space-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                              <div><p className="text-sm font-bold">Mẫu đã soạn trong cài đặt lĩnh vực</p><p className="text-xs text-slate-500">Đang được dùng khi chưa đặt mẫu mặc định</p></div>
+                              {rights.add && <button type="button" className={BTN} onClick={() => create(type, { html: o.html, name: `Mẫu ${DOC_TYPE_LABEL[type].toLowerCase()} ${o.sector.name}`, sectorKey: o.sector.key, isDefault: true })}>Sửa</button>}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
-                ))}
-                {old.map(o => (
-                  <div key={`${o.sector.key}_${type}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    <div><p className="text-sm font-bold">Mẫu đã soạn trong cài đặt lĩnh vực</p><p className="text-xs text-slate-500">{o.sector.name} · đang được dùng khi chưa đặt mẫu mặc định</p></div>
-                    {rights.add && <button type="button" className={BTN} onClick={() => create(type, { html: o.html, name: `Mẫu ${DOC_TYPE_LABEL[type].toLowerCase()} ${o.sector.name}`, sectorKey: o.sector.key, isDefault: true })}>Sửa</button>}
-                  </div>
-                ))}
+                )}
               </section>
             );
           })}

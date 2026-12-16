@@ -96,6 +96,11 @@ export default function TemplateLibrary({ sectors, store, currentUser, rights = 
       && (!filter || !g.current.sectorKey || g.current.sectorKey === filter)
       && (!typeFilter || g.current.docType === typeFilter));
 
+  /* Bảng nhóm theo lĩnh vực (đúng thứ tự lĩnh vực), biểu mẫu dùng chung ở cuối */
+  const orderOf = (key?: string) => { const i = sectors.findIndex(s => s.key === key); return !key ? sectors.length + 1 : i < 0 ? sectors.length : i; };
+  const rows = [...groups].sort((a, b) => orderOf(a.current.sectorKey) - orderOf(b.current.sectorKey));
+  const countOf = (name: string) => rows.filter(g => sectorName(g.current.sectorKey) === name).length;
+
   const download = (f: SectorFile) => store.url(f.path, f.fileName).then(url => {
     const link = document.createElement('a');
     link.href = url;
@@ -202,8 +207,13 @@ export default function TemplateLibrary({ sectors, store, currentUser, rights = 
               </tr>
             </thead>
             <tbody>
-              {groups.map(g => (
+              {rows.map((g, i) => (
                 <React.Fragment key={g.key}>
+                  {(i === 0 || sectorName(rows[i - 1].current.sectorKey) !== sectorName(g.current.sectorKey)) && (
+                    <tr className="border-b border-slate-200 bg-[#e8efff]">
+                      <th colSpan={6} scope="colgroup" className="p-2 text-left text-sm font-black text-[#0d47c9]">{sectorName(g.current.sectorKey)} ({countOf(sectorName(g.current.sectorKey))})</th>
+                    </tr>
+                  )}
                   <tr aria-label={g.current.title} className="border-b border-slate-100 align-top">
                     <td className="p-2 font-bold">
                       {g.current.title}

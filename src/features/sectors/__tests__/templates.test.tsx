@@ -67,14 +67,15 @@ describe('thư viện biểu mẫu: 2 ngăn và trình soạn thảo', () => {
   it('soạn mẫu mới có cột biến; biến sai thì không lưu; lưu xong hiện trong danh sách', async () => {
     const { db, store } = memory([]);
     show(store, { initialTab: 'library' });
-    fireEvent.click(await screen.findByRole('button', { name: /Soạn mẫu pháp lý/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Soạn mẫu pháp lý cho Rèm cửa' }));
     expect(screen.getByRole('complementary', { name: 'Biến chèn vào mẫu' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Lưu mẫu' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Nhập tên');
     fireEvent.change(screen.getByLabelText('Tên mẫu pháp lý'), { target: { value: 'Biên bản bàn giao' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu mẫu' }));
     expect(await screen.findByText('Biên bản bàn giao')).toBeTruthy();
-    expect(db[0]).toMatchObject({ kind: 'template', docType: 'legal' });
+    expect(db[0]).toMatchObject({ kind: 'template', docType: 'legal', sectorKey: 'lv_a' });
+    expect(within(screen.getByRole('region', { name: 'Rèm cửa' })).getByText('Biên bản bàn giao')).toBeTruthy();
   });
 
   it('nhiều mẫu mỗi loại; đặt mặc định; xóa', async () => {
