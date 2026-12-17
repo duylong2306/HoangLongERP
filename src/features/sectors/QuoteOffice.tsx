@@ -5,7 +5,7 @@
  * Lĩnh vực mới KHÔNG dùng nghiệm thu, thanh lý (lưu tệp ở Hồ sơ pháp lý).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Copy, FileText, Plus, Trash2 } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import ContractView from './ContractView';
 import ProjectFiles from './files/ProjectFiles';
@@ -16,29 +16,24 @@ import { defaultTemplate, fillForProject, sectorSettingTemplate, templatesFor, t
 import { templateRights, type TemplateRights } from './access';
 import { defaultFileStore, type FileStore } from './files/fileStore';
 import QuotePrintView from './QuotePrintView';
-import CompositionParts from './CompositionParts';
-import TakeoffBoard from './TakeoffBoard';
-import SheetInputs from './SheetInputs';
 import SheetManager from './SheetManager';
+import QuoteEditor from './QuoteEditor';
 import { validateSheets, type SectorSheet } from './engines/sheet';
 import { defaultShelf, type TemplateShelf } from './takeoffTemplates';
 import MoneyInput from './MoneyInput';
-import TermsEditor from './TermsEditor';
 import ProjectDossierList, { DEFAULT_FILTERS } from './ProjectDossierList';
 import { usePagination } from '../../components/TablePagination';
 import { appendicesOf, buildAppendixRecord, currentContractValue, mainQuotes, validateAppendix, type AppendixDirection } from './appendix';
-import { formatNumber } from './engines/money';
 import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from './quoteStore';
 import type { ArchivedQuote, Customer, Project } from '../../types';
 import type { CustomSector } from './model';
 import type { BuiltinSectorKey } from './registry';
 import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
-import { lineTotal, quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
-import { buildQuoteRecord, draftFromQuote, defaultHeSo, emptyQuote, newCompositionLine, newTakeoffLine, newLine, newSheetLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
+import { quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
+import { buildQuoteRecord, draftFromQuote, emptyQuote, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
 
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] disabled:bg-slate-50';
 const NUM = `${INPUT} text-right`;
-const money = (n: number) => `${formatNumber(n)} đ`;
 
 /** Màn mở đầu: 'quote' = danh sách dự án, 'legal' = hồ sơ pháp lý của dự án được chọn sẵn */
 export type OfficeTab = 'quote' | 'legal' | 'library';
@@ -257,12 +252,6 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
   // Báo giá đã duyệt thì chỉ xem
   const locked = !!(draft?.existing?.isApproved || draft?.existing?.contractApproved);
   const totals = draft && quoteTotals(draft.lines, toNumber(draft.discount), toNumber(draft.vat), draft.vatIncluded);
-  const byUnit = !!sector?.methods.includes('unit');
-  const byParts = !!sector?.methods.includes('composition');
-  const byTakeoff = !!sector?.methods.includes('takeoff');
-  const bySheet = !!sector?.methods.includes('sheet');
-  const methodMissing = sector && !byUnit && !byParts && !byTakeoff && !bySheet;
-  const hasParts = !!draft?.lines.some(l => l.parts);
   /* Nhân bản hạng mục: chép cả cấu thành, cấp mã mới */
   const duplicate = (l: UnitLine) => {
     const copy: UnitLine = { ...l, id: newLine(draft!.lines.length).id, parts: l.parts?.map((x, i) => ({ ...x, id: `${x.id}_b${draft!.lines.length}_${i}` })),
@@ -365,146 +354,11 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           {!projects.length ? 'Chưa có dự án nào thuộc lĩnh vực mới mà bạn được xem hồ sơ.' : 'Bạn chưa được cấp quyền xem hồ sơ của lĩnh vực này.'}
         </div>
       ) : draft && totals && project && sector ? (
-        <div className={`${CARD} space-y-3`}>
-          <p className="text-sm font-bold">{draft.existing ? draft.existing.code : 'Báo giá mới'} · {project.name}
-            {locked && <span className="ml-2 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] text-emerald-700">Đã duyệt, chỉ xem</span>}
-          </p>
-          {draft.lines.some(l => !l.takeoff) && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-sm">
-              <thead>
-                <tr className="text-left text-xs text-slate-500">
-                  <th className="p-1">Hạng mục</th><th className="p-1 w-24">Đơn vị</th><th className="p-1 w-24">Số lượng</th>
-                  <th className="p-1 w-24">Dài</th><th className="p-1 w-24">Rộng/Cao</th><th className="p-1 w-36">Đơn giá</th>
-                  <th className="p-1 w-36 text-right">Thành tiền</th><th className="p-1 w-24" />
-                </tr>
-              </thead>
-              <tbody>
-                {draft.lines.map((l, i) => !l.takeoff && (
-                  <React.Fragment key={l.id}>
-                    <tr>
-                      <td className="p-1"><input className={INPUT} aria-label={`Hạng mục dòng ${i + 1}`} value={l.name} disabled={locked} onChange={e => patchLine(l.id, { name: e.target.value })} /></td>
-                      <td className="p-1"><input className={INPUT} aria-label={`Đơn vị dòng ${i + 1}`} value={l.unit} disabled={locked} onChange={e => patchLine(l.id, { unit: e.target.value })} /></td>
-                      {l.sheet
-                        ? <td className="p-1 text-right whitespace-nowrap" data-testid={`qty-${i + 1}`}>{formatNumber(toNumber(l.qty))}</td>
-                        : <td className="p-1"><input className={NUM} inputMode="decimal" aria-label={`Số lượng dòng ${i + 1}`} value={l.qty} disabled={locked} onChange={e => patchLine(l.id, { qty: e.target.value })} /></td>}
-                      {l.parts || l.sheet ? (<>
-                        <td className="p-1 text-xs font-bold text-[#0d47c9]" colSpan={2}>{l.parts ? 'Theo cấu thành' : 'Theo bảng tính'}</td>
-                        <td className="p-1 text-right whitespace-nowrap" data-testid={`unit-price-${i + 1}`}>{money(toNumber(l.unitPrice))}</td>
-                      </>) : (<>
-                        {([['length', 'Dài'], ['width', 'Rộng']] as const).map(([key, label]) => (
-                          <td key={key} className="p-1"><input className={NUM} inputMode="decimal" aria-label={`${label} dòng ${i + 1}`} value={l[key]} disabled={locked} onChange={e => patchLine(l.id, { [key]: e.target.value })} /></td>
-                        ))}
-                        <td className="p-1"><MoneyInput className={NUM} aria-label={`Đơn giá dòng ${i + 1}`} value={l.unitPrice} disabled={locked} onChange={unitPrice => patchLine(l.id, { unitPrice })} /></td>
-                      </>)}
-                      <td className="p-1 text-right font-bold whitespace-nowrap">{money(lineTotal(l))}</td>
-                      <td className="p-1">
-                        {!locked && <div className="flex gap-1">
-                          <button type="button" className={BTN} aria-label={`Nhân bản dòng ${i + 1}`} title="Nhân bản hạng mục" onClick={() => duplicate(l)}><Copy className="w-3.5 h-3.5" /></button>
-                          <button type="button" className={BTN} aria-label={`Xóa dòng ${i + 1}`} disabled={draft.lines.length === 1}
-                            onClick={() => patch({ lines: draft.lines.filter(x => x.id !== l.id) })}><Trash2 className="w-3.5 h-3.5" /></button>
-                        </div>}
-                      </td>
-                    </tr>
-                    {l.parts && (
-                      <tr><td colSpan={8} className="p-1 pb-3">
-                        <CompositionParts row={i + 1} parts={l.parts} defaultWastage={sector.rates.wastage} disabled={locked} onChange={parts => patchLine(l.id, { parts })} />
-                      </td></tr>
-                    )}
-                    {l.sheet && (
-                      <tr><td colSpan={8} className="p-1 pb-3">
-                        <SheetInputs row={i + 1} value={l.sheet} disabled={locked} onChange={sheet => patchLine(l.id, { sheet })} />
-                      </td></tr>
-                    )}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          )}
-          {draft.lines.some(l => !l.takeoff && !l.sheet) && <p className="text-xs text-slate-500">Thành tiền = số lượng × dài × rộng/cao × đơn giá. Để trống kích thước thì không nhân.</p>}
-          {draft.lines.some(l => l.takeoff) && (
-            <TakeoffBoard lines={draft.lines} disabled={locked} defaultHeSo={defaultHeSo(sector)} sectorKey={sector.key} shelf={shelf}
-              title={draft.existing?.code || project.name} onChange={lines => patch({ lines })} onDuplicate={duplicate} />
-          )}
-          {!locked && (
-            <div className="flex flex-wrap gap-2">
-              {bySheet && (sector.sheets && sector.sheets.length > 1 ? (
-                <select aria-label="Thêm dòng theo công thức" className="rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-600" value=""
-                  onChange={e => { const chosen = sector.sheets!.find(x => x.id === e.target.value); if (chosen) patch({ lines: [...draft.lines, newSheetLine(sector, draft.lines.length, chosen)] }); }}>
-                  <option value="">+ Thêm dòng theo công thức…</option>{sector.sheets.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
-                </select>
-              ) : <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newSheetLine(sector, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng bảng tính</button>)}
-              {(byUnit || (!byParts && !byTakeoff && !bySheet)) && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newLine(draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm dòng</button>}
-              {byParts && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newCompositionLine(sector.rates.wastage, draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục cấu thành</button>}
-              {byTakeoff && <button type="button" className={BTN} onClick={() => patch({ lines: [...draft.lines, newTakeoffLine([...draft.lines].reverse().find(x => x.takeoff)?.takeoff?.section, defaultHeSo(sector), draft.lines.length)] })}><Plus className="w-3.5 h-3.5" /> Thêm hạng mục bóc khối lượng</button>}
-            </div>
-          )}
-          {hasParts && (
-            <div className="rounded-xl border border-slate-200 p-3">
-              <div className="grid grid-cols-3 gap-2 sm:max-w-md">
-                {([['labor', 'Nhân công %'], ['general', 'Chi phí chung %'], ['profit', 'Lợi nhuận %']] as const).map(([key, label]) => (
-                  <div key={key}><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor={`quote_${key}`}>{label}</label>
-                    <input id={`quote_${key}`} className={NUM} inputMode="decimal" disabled={locked} value={draft.rates?.[key] ?? '0'}
-                      onChange={e => patch({ rates: { labor: '0', general: '0', profit: '0', ...draft.rates, [key]: e.target.value } })} /></div>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-slate-500">Đơn giá = giá gốc cộng ba tỷ lệ trên. Bản in gửi khách không hiện cấu thành và các tỷ lệ này.</p>
-            </div>
-          )}
-
-          {/* Điều khoản điền sẵn theo mặc định của lĩnh vực; sửa riêng từng báo giá. In vào báo giá và tự điền vào hợp đồng. */}
-          <div className="rounded-xl border border-slate-200 p-3">
-            <p className="mb-2 text-sm font-bold">Điều khoản & tiến độ thanh toán</p>
-            <TermsEditor value={draft.terms} disabled={locked} total={totals.total} withDates idPrefix="quote_terms" onChange={terms => patch({ terms })} />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_discount">Chiết khấu %</label>
-                  <input id="quote_discount" className={NUM} inputMode="decimal" value={draft.discount} disabled={locked} onChange={e => patch({ discount: e.target.value })} /></div>
-                <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_vat">VAT %</label>
-                  <input id="quote_vat" className={NUM} inputMode="decimal" value={draft.vatIncluded ? '0' : draft.vat} disabled={locked || draft.vatIncluded} onChange={e => patch({ vat: e.target.value })} /></div>
-              </div>
-              <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
-                <input type="checkbox" className="h-4 w-4 accent-[#0d47c9]" checked={!!draft.vatIncluded} disabled={locked} onChange={e => patch({ vatIncluded: e.target.checked })} />
-                Giá đã bao gồm VAT (không tính thêm VAT)
-              </label>
-              <div><label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_notes">Ghi chú (có in trên báo giá: thanh toán, hiệu lực...)</label>
-                <textarea id="quote_notes" rows={3} className={INPUT} value={draft.notes} disabled={locked} onChange={e => patch({ notes: e.target.value })} /></div>
-            </div>
-            <dl className="grid grid-cols-2 content-start gap-y-1 rounded-xl border border-[#bcd0ff] bg-[#e8efff] p-3 text-sm">
-              <dt>Cộng hạng mục</dt><dd className="text-right">{money(totals.subtotal)}</dd>
-              <dt>Chiết khấu</dt><dd className="text-right">− {money(totals.discount)}</dd>
-              <dt>VAT</dt><dd className="text-right">{draft.vatIncluded ? 'Đã gồm trong giá' : money(totals.vat)}</dd>
-              <dt className="font-black text-[#0d47c9]">Tổng cộng</dt><dd className="text-right font-black text-[#0d47c9]" data-testid="quote-total">{money(totals.total)}</dd>
-            </dl>
-          </div>
-
-          {errors.length > 0 && (
-            <ul role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{errors.map(e => <li key={e}>{e}</li>)}</ul>
-          )}
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {busy && <MiniLoader label="Đang lưu" />}
-            {draft.existing && !locked && canApproveQuote && (
-              <button type="button" className={BTN} disabled={busy || dirty.current} title={dirty.current ? 'Lưu báo giá trước khi duyệt' : undefined} onClick={() => setApproval(true)}>Duyệt báo giá</button>
-            )}
-            {/* Bản in lấy từ bản ĐÃ LƯU, nên còn sửa dở thì khóa */}
-            {draft.existing && (
-              <button type="button" className={BTN} disabled={busy || dirty.current} title={dirty.current ? 'Lưu báo giá trước khi in' : undefined}
-                onClick={() => { const id = draft.existing!.id; open(null); setPrintId(id); }}>Bản in</button>
-            )}
-            {draft.existing?.isApproved && !draft.existing.contractApproved && canApproveQuote && (
-              <button type="button" className={BTN} disabled={busy} onClick={() => setApproval(false)}>Hủy duyệt báo giá</button>
-            )}
-            {draft.existing?.isApproved && (
-              <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={() => { const id = draft.existing!.id; open(null); setContractId(id); }}>Hợp đồng</button>
-            )}
-            <button type="button" className={BTN} disabled={busy} onClick={close}>Đóng</button>
-            {!locked && <button type="button" className={BTN_PRIMARY} disabled={busy} onClick={save}>Lưu báo giá</button>}
-          </div>
-        </div>
+        <QuoteEditor draft={draft} sector={sector} project={project} customer={customers.find(c => c.id === project.customerId)} locked={locked} totals={totals}
+          errors={errors} busy={busy} dirty={dirty.current} canApproveQuote={canApproveQuote} shelf={shelf}
+          patch={patch} patchLine={patchLine} duplicate={duplicate} save={save} close={close} setApproval={setApproval}
+          onPrint={() => { const id = draft.existing!.id; open(null); setPrintId(id); }}
+          onContract={() => { const id = draft.existing!.id; open(null); setContractId(id); }} />
       ) : busyView ? (
         loadError ? (
           <div className={CARD}>
