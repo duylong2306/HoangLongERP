@@ -100,6 +100,15 @@ describe('công thức gợi ý', () => {
     }
   });
 
+  it('đơn vị khớp với số lượng: công thức nhập số bộ thì không ghi đơn vị đo; không in lặp đơn giá', () => {
+    for (const formula of LIBRARY.flatMap(i => i.list)) {
+      const cols = libraryColumns(formula);
+      const qty = cols.find(c => c.name === 'Số lượng');
+      if (['m²', 'm³', 'kg', 'kWp', 'bậc', 'điểm'].includes(formula.unit)) expect([formula.name, qty?.type]).toEqual([formula.name, 'formula']);
+      expect([formula.name, cols.filter(c => c.name === 'Đơn giá' && c.print)]).toEqual([formula.name, []]);
+    }
+  });
+
   it('lưu công thức giữ giá của công ty, bỏ số đo đơn thử', () => {
     const formula = LIBRARY.find(i => i.name === 'Nội thất')!.list[1];
     const sheet = toSectorSheet(formula, libraryColumns(formula), [formula.name]);
