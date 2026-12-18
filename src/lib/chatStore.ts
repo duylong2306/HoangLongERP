@@ -5,6 +5,12 @@ import { buildPushUrl, pushTargetFromMessage } from './pushDeepLink';
 import { buildPushText } from './pushText';
 import { isWorkThreadId, workThreadId, uniqueMembers } from './workThread';
 
+/* TÊN KÊNH REALTIME phải KHÁC NHAU cho mỗi lần đăng ký: supabase-js trả lại kênh CŨ nếu trùng tên, rồi ném lỗi
+   "cannot add postgres_changes callbacks … after subscribe()" làm sập màn hình. Trùng tên xảy ra khi cùng 1 hội thoại mở ở 2 nơi
+   (menu Tin nhắn đang ẩn + cửa sổ chat dưới đáy) hoặc mở lại ngay khi kênh cũ chưa gỡ xong. Lọc dữ liệu dựa vào `filter`, không dựa vào tên kênh. */
+let _channelSeq = 0;
+const uniqueTopic = (base: string) => `${base}_${++_channelSeq}`;
+
 // =====================================================================
 // KIẾN TRÚC SUPABASE-ONLY + IN-MEMORY CACHE
 // ---------------------------------------------------------------------
@@ -1204,7 +1210,7 @@ function createConvChannel(userId: string): any {
   // (không nhận broadcast của công ty khác dù RLS đã chặn ở tầng đọc dữ liệu).
   const companyId = getCurrentCompanyId();
   return sb
-    .channel(`conversations_${userId}`)
+    .channel(uniqueTopic(`conversations_${userId}`))
     .on('postgres_changes', {
       event: '*', schema: 'public', table: 'conversations',
       ...(companyId ? { filter: `company_id=eq.${companyId}` } : {}),
@@ -1323,7 +1329,7 @@ export function subscribeMessages(
   const createChannel = (): any => {
     intentionalClose = false;
     return sb
-      .channel(`messages_${conversationId}`)
+      .channel(uniqueTopic(`messages_${conversationId}`))
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `conversation_id=eq.${conversationId}` },
         (p: any) => applyRow(p, 'insert'))
