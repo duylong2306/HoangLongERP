@@ -4,6 +4,7 @@ import { findCompletedColumnId, completionUpdate } from './lib/kanbanLogic';
 import { projectTabOfType, quoteTabOfType, CUSTOM_PROJECT_TAB, CUSTOM_QUOTE_TAB, FORM_TEMPLATE_TAB, isCustomSector, BUILTIN_SECTORS } from './features/sectors/registry';
 import { isDemoEnabled } from './features/sectors/rollout';
 import { useDemoSectors } from './features/sectors/useDemoSectors';
+import ChatDock from './components/chatdock/ChatDock';
 import { canViewSector, canQuoteSector, hasAnySectorPermission, hasAnyQuotePermission, visibleSectors, templateRights, FORM_TEMPLATE_CODE, canEditSheets, CALC_SHEET_CODE } from './features/sectors/access';
 import type { DemoRequest } from './features/sectors/DemoOffice';
 import { FlaskConical } from 'lucide-react';
@@ -3861,11 +3862,17 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               <ArrowLeft />
             </button>
             <button type="button" className="lx-hbtn" title="Tải lại trang" id="reload_page_btn" onClick={() => window.location.reload()}><RefreshCw /></button>
-            {/* Chuông → lối tắt vào Tin nhắn (số = tin chưa đọc, không tính hội thoại đã tắt thông báo) */}
-            <button type="button" className="lx-hbtn" title="Tin nhắn" id="notification_bell_btn" onClick={() => setActiveTab('messages')}>
-              <Bell />
-              {showBadgeCounts && chatUnreadForNav > 0 ? <span className="lx-hbadge">{chatUnreadForNav > 99 ? '99+' : chatUnreadForNav}</span> : null}
-            </button>
+            {/* Nút chat (biểu tượng chat LoLo) → danh sách "Đoạn chat" + cửa sổ chat nổi ở góc dưới, làm việc ở menu nào cũng chat được.
+                Số = tin chưa đọc, không tính hội thoại đã tắt thông báo. Chưa đăng nhập thì giữ chuông cũ (lối tắt vào Tin nhắn). */}
+            {currentUser ? (
+              <ChatDock currentUser={currentUser} employees={employees} activeTab={activeTab}
+                badge={showBadgeCounts ? chatUnreadForNav : 0}
+                onOpenMessages={(convId) => { if (convId) setInitialConvId(convId); setActiveTab('messages'); }} />
+            ) : (
+              <button type="button" className="lx-hbtn" title="Tin nhắn" id="notification_bell_btn" onClick={() => setActiveTab('messages')}>
+                <Bell />
+              </button>
+            )}
           </div>
         </header>
         {/* Kéo xuống để tải lại: thanh tiêu đề đứng yên, chỉ nội dung trượt (điện thoại) */}

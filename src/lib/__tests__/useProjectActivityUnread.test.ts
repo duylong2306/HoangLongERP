@@ -61,11 +61,11 @@ describe('useProjectActivityUnread', () => {
 
 describe('điểm nối trong App.tsx', () => {
   const app = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf8');
-  it('huy hiệu menu Tin nhắn và chuông = tin chưa đọc + số dự án có hoạt động mới', () => {
+  it('huy hiệu menu Tin nhắn và nút chat trên thanh trên = tin chưa đọc + số dự án có hoạt động mới', () => {
     expect(app).toMatch(/useProjectActivityUnread\(/);
     expect(app).toMatch(/const chatUnreadForNav = [\s\S]*?\+ activityUnreadForNav;/);
-    // cả menu (badge: chatUnreadForNav) lẫn chuông đều dùng chung biến này
+    // cả menu (badge: chatUnreadForNav) lẫn nút chat (ChatDock) đều dùng chung biến này
     expect(app).toMatch(/badge: chatUnreadForNav/);
-    expect(app).toMatch(/showBadgeCounts && chatUnreadForNav > 0/);
+    expect(app).toMatch(/badge=\{showBadgeCounts \? chatUnreadForNav : 0\}/);
   });
 });
