@@ -8,7 +8,8 @@ import type { BusinessParty } from './contractTemplate';
 import { printHtml } from './printHtml';
 import { buildQuoteHtml } from './quoteTemplate';
 import type { QuoteStore } from './quoteStore';
-import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { ArrowLeft } from 'lucide-react';
+import { BTN, BTN_BACK, BTN_PRIMARY, CARD } from './SectorWizard';
 
 interface Props {
   quote: ArchivedQuote;
@@ -39,7 +40,7 @@ export default function QuotePrintView({ quote, sectorName, template, store, onB
         <div className="flex flex-wrap gap-2">
           <button type="button" className={BTN_PRIMARY} disabled={!html} onClick={() => printHtml(html)}>In / Lưu PDF</button>
           <button type="button" className={BTN} disabled={!html} onClick={word}>Xuất Word</button>
-          <button type="button" className={BTN} onClick={onBack}>Quay lại</button>
+          <button type="button" className={BTN_BACK} onClick={onBack}><ArrowLeft size={14} /> Quay lại</button>
         </div>
       </div>
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">{error}</p>}

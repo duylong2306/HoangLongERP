@@ -3,7 +3,7 @@
  * → thanh thao tác bám đáy. Chỉ lo hiển thị; tính tiền, lưu, duyệt nằm ở QuoteOffice và quoteModel.
  */
 import React from 'react';
-import { Copy, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Copy, Plus, Trash2 } from 'lucide-react';
 import type { Customer, Project } from '../../types';
 import MiniLoader from '../../components/MiniLoader';
 import CompositionParts from './CompositionParts';
@@ -16,7 +16,7 @@ import { lineTotal, toNumber, type UnitLine } from './engines/unitPrice';
 import { defaultHeSo, newCompositionLine, newLine, newSheetLine, newTakeoffLine, type QuoteDraft } from './quoteModel';
 import type { CustomSector } from './model';
 import type { TemplateShelf } from './takeoffTemplates';
-import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { BTN, BTN_BACK, BTN_PRIMARY, CARD } from './SectorWizard';
 
 const INPUT = 'w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9] focus:ring-2 focus:ring-[#e8efff] disabled:bg-slate-50 disabled:text-slate-600';
 const NUM = `${INPUT} text-right`;
@@ -84,7 +84,7 @@ export default function QuoteEditor(p: QuoteEditorProps) {
             {customer && <><b className="text-slate-700">{customer.name}</b>{customer.phone ? ` · ${customer.phone}` : ''} · </>}{sector.name}
           </p>
         </div>
-        <button type="button" className={BTN} disabled={busy} onClick={p.close}>Đóng</button>
+        <button type="button" className={BTN_BACK} disabled={busy} onClick={p.close}><ArrowLeft size={14} /> Đóng</button>
       </div>
 
       <section aria-label="Hạng mục báo giá" className={`${CARD} space-y-3`}>

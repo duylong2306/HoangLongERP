@@ -21,6 +21,8 @@ import { emptyTerms, isEmptyTerms } from './terms';
 const hasText = (html?: string) => !!html && html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
 
 export const BTN = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:border-[#bcd0ff] hover:bg-[#e8efff] hover:text-[#0d47c9] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+/** Nút thoát / quay lại màn trước: nền xanh nhạt + chữ xanh + mũi tên, để khác hẳn các nút thao tác (trắng) và nút chính (xanh đặc) */
+export const BTN_BACK = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border border-[#bcd0ff] bg-[#e8efff] text-xs font-bold text-[#0d47c9] hover:bg-[#d6e2ff] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 export const BTN_PRIMARY = 'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border border-[#0d47c9] bg-[#0d47c9] text-xs font-bold text-white hover:bg-[#0a3aa8] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 export const CARD = 'bg-white border border-slate-200 rounded-2xl p-4';
 const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-[#0d47c9]';

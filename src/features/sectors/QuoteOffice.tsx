@@ -5,7 +5,7 @@
  * Lĩnh vực mới KHÔNG dùng nghiệm thu, thanh lý (lưu tệp ở Hồ sơ pháp lý).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { ArrowLeft, FileText } from 'lucide-react';
 import MiniLoader from '../../components/MiniLoader';
 import ContractView from './ContractView';
 import ProjectFiles from './files/ProjectFiles';
@@ -28,7 +28,7 @@ import { applyChange, assertUnchanged, defaultQuoteStore, type QuoteStore } from
 import type { ArchivedQuote, Customer, Project } from '../../types';
 import type { CustomSector } from './model';
 import type { BuiltinSectorKey } from './registry';
-import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { BTN, BTN_BACK, BTN_PRIMARY, CARD } from './SectorWizard';
 import { quoteTotals, toNumber, type UnitLine } from './engines/unitPrice';
 import { buildQuoteRecord, draftFromQuote, emptyQuote, newLine, reprice, validateQuote, type QuoteDraft } from './quoteModel';
 
@@ -306,7 +306,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
         </div>
         <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
           {view !== 'list'
-            ? <button type="button" className={BTN} onClick={() => setView('list')}>Quay lại danh sách</button>
+            ? <button type="button" className={BTN_BACK} onClick={() => setView('list')}><ArrowLeft size={14} /> Quay lại danh sách</button>
             : !busyView && (
               <div className="w-full sm:w-72">
                 <label className="block text-xs font-bold text-slate-600 mb-1" htmlFor="quote_project">Dự án</label>
@@ -364,7 +364,7 @@ export default function QuoteOffice({ projects, sectors, customers, currentUser,
           <div className={CARD}>
             <p role="alert" className="text-sm font-bold text-red-700">{loadError}</p>
             <button type="button" className={`${BTN} mt-3`} onClick={reload}>Tải lại</button>
-            <button type="button" className={`${BTN} mt-3 ml-2`} onClick={() => { setContractId(''); setPrintId(''); }}>Quay lại</button>
+            <button type="button" className={`${BTN_BACK} mt-3 ml-2`} onClick={() => { setContractId(''); setPrintId(''); }}><ArrowLeft size={14} /> Quay lại</button>
           </div>
         ) : printQuote && sector ? (
           <>

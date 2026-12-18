@@ -11,7 +11,8 @@ import type { ArchivedQuote } from '../../types';
 import { formatNumber } from './engines/money';
 import { buildContractHtml, contractBasis, type BusinessParty } from './contractTemplate';
 import { printHtml } from './printHtml';
-import { BTN, BTN_PRIMARY, CARD } from './SectorWizard';
+import { ArrowLeft } from 'lucide-react';
+import { BTN, BTN_BACK, BTN_PRIMARY, CARD } from './SectorWizard';
 import { applyChange, type QuoteStore } from './quoteStore';
 import { BUILTIN_SECTORS, type BuiltinSectorKey } from './registry';
 import { buildAppendixHtml } from './appendix';
@@ -130,7 +131,7 @@ export default function ContractView({ quote, sectorName, template, legacyKey, o
             {approved ? 'Đã duyệt' : 'Chờ duyệt'}
           </span>
         </p>
-        <button type="button" className={BTN} disabled={busy || editing !== null} onClick={onBack}>Quay lại</button>
+        <button type="button" className={BTN_BACK} disabled={busy || editing !== null} onClick={onBack}><ArrowLeft size={14} /> Quay lại</button>
       </div>
 
       {usingInherited && !quote.contractHtml && <p className="rounded-xl border border-[#bcd0ff] bg-[#e8efff] px-4 py-2 text-sm font-bold text-[#0d47c9]">Hợp đồng dựng từ mẫu của Hồ Sơ {BUILTIN_SECTORS[legacyKey!].name} (kế thừa). Soạn mẫu riêng ở Sửa lĩnh vực → bước 5.</p>}
