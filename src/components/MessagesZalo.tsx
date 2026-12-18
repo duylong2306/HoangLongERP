@@ -69,10 +69,6 @@ interface Props {
   /** "Xuất Excel" trong Nhật ký dự án — App dựng file đầy đủ thông tin dự án; chỉ hiện cho người được xem dự án (canOpenProject) vì file có giá trị hợp đồng, khách hàng */
   onExportProjectLog?: (projectId: string) => void | Promise<void>;
   projects?: { id: string; name: string; pmId?: string; kanbanColumnId?: string }[];
-  /** CHẾ ĐỘ CỬA SỔ NHỎ (khung chat dưới đáy): chỉ hiện đúng 1 hội thoại này, bỏ cột danh sách — mọi chức năng nhắn tin giữ nguyên */
-  dockConvId?: string;
-  /** Nút thu nhỏ / đóng / mở rộng của cửa sổ nhỏ, đặt trên thanh tiêu đề hội thoại */
-  dockActions?: React.ReactNode;
 }
 
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
@@ -83,30 +79,27 @@ const PICKER_EMOJIS = ['😊', '😂', '🥰', '😍', '😉', '😎', '🤔', '
 const hhmm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const fmtSize = (n?: number) => (!n ? '' : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
-export default function MessagesZalo({ currentUser, employees, tasks = [], onUpdateTask, onNavigateTab, initialConversationId, workItems = [], workInbox = [], onReceiveWork, onOpenWorkTask, onCreateTask, projects = [], canOpenProject, onOpenProject, onExportProjectLog, dockConvId, dockActions }: Props) {
-  const dock = !!dockConvId;
-  const rootRef = useRef<HTMLDivElement>(null);
+export default function MessagesZalo({ currentUser, employees, tasks = [], onUpdateTask, onNavigateTab, initialConversationId, workItems = [], workInbox = [], onReceiveWork, onOpenWorkTask, onCreateTask, projects = [], canOpenProject, onOpenProject, onExportProjectLog }: Props) {
   const { addToast } = useNotification();
   const me = currentUser.id;
   const { isOnline, getLastSeen, formatLastSeen } = usePresence();
 
   // ─── Dữ liệu ───
   const [conversations, setConversations] = useState<Conversation[]>(() => getConversations());
-  const [selectedId, setSelectedId] = useState<string | null>(dockConvId ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   // Nhật ký dự án đang mở (mã dự án) — mọi thành viên nhóm chat dự án đều xem được
   const [activityPid, setActivityPid] = useState<string | null>(null);
   // Số hoạt động mới trong nhật ký của từng dự án (kể từ lần người dùng xem nhật ký gần nhất) — hiện chấm số + dải "Cập nhật mới"
   const [unreadAct, setUnreadAct] = useState<Record<string, UnreadSummary>>({});
   const [pendingEmpId, setPendingEmpId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [mobileView, setMobileView] = useState<'list' | 'chat'>(dockConvId ? 'chat' : 'list');
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
   // Màn rộng (≥1024px): khung thông tin là cột thứ 3 (mở sẵn); điện thoại: khung thông tin phủ toàn màn hình (đóng sẵn, mở bằng nút bảng)
   const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
-  // Cửa sổ nhỏ luôn bố cục như điện thoại (khung thông tin phủ lên, đóng sẵn) dù màn hình rộng
-  const [isDesktop, setIsDesktop] = useState(() => !dockConvId && (mq ? mq.matches : true));
-  const [infoOpen, setInfoOpen] = useState(() => !dockConvId && (mq ? mq.matches : true));
+  const [isDesktop, setIsDesktop] = useState(() => (mq ? mq.matches : true));
+  const [infoOpen, setInfoOpen] = useState(() => (mq ? mq.matches : true));
   useEffect(() => {
-    if (!mq || dockConvId) return;
+    if (!mq) return;
     const on = (e: MediaQueryListEvent) => { setIsDesktop(e.matches); setInfoOpen(e.matches); };
     mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
@@ -687,7 +680,7 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   const links = useMemo(() => extractLinks(messages), [messages]);
   const searchHits = useMemo(() => (selected && searchQ.trim() ? searchMessagesInConversation(getMessages(selected.id), searchQ.trim()) : []), [selected, searchQ, messages]);
   const lastMine = useMemo(() => [...messages].reverse().find(m => m.senderId === me && !m.deleted), [messages, me]);
-  const jumpTo = (id: string) => { rootRef.current?.querySelector(`[id="zmsg-${id}"]`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); };
+  const jumpTo = (id: string) => { document.getElementById(`zmsg-${id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); };
   const mutedSel = selected ? prefs.muted.includes(selected.id) : false;
 
   const statusLine = (c: Conversation) => {
@@ -744,7 +737,7 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   const infoPanel = selected && (
     <aside className="bg-white border-l border-slate-200 overflow-y-auto min-h-0 h-full" data-testid="zalo-info">
       <div className="text-center font-bold py-3.5 border-b border-slate-100 flex items-center justify-center relative">Thông tin hội thoại
-        <button type="button" onClick={() => setInfoOpen(false)} className={`${dock ? '' : 'lg:hidden '}absolute right-3 text-slate-500`} aria-label={dock ? 'Đóng thông tin' : 'Đóng'}><X className="w-5 h-5" /></button>
+        <button type="button" onClick={() => setInfoOpen(false)} className="lg:hidden absolute right-3 text-slate-500" aria-label="Đóng"><X className="w-5 h-5" /></button>
       </div>
       <div className="flex flex-col items-center gap-1 pt-4 pb-1 px-3">
         <ConvAvatar conv={selected} employees={employees} me={me} size={64} />
@@ -817,11 +810,10 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
   );
 
   return (
-    <div ref={rootRef} className={`relative bg-white overflow-hidden text-slate-900 h-full min-h-0 ${dock ? '' : 'border border-slate-200 rounded-2xl'}`} data-testid="zalo-root">
+    <div className="relative bg-white overflow-hidden text-slate-900 h-full min-h-0 border border-slate-200 rounded-2xl" data-testid="zalo-root">
       {/* Độ rộng 3 cột theo Zalo: danh sách 340px · khung chat co giãn · Thông tin hội thoại 340px (trước đây 300px, hẹp hơn Zalo) */}
-      <div className={`grid h-full min-h-0 ${dock ? 'grid-rows-[minmax(0,1fr)]' : leftMode === 'chat' && infoOpen && selected ? 'lg:grid-cols-[340px_minmax(0,1fr)_340px]' : 'lg:grid-cols-[340px_minmax(0,1fr)]'} grid-cols-1`}>
+      <div className={`grid h-full ${leftMode === 'chat' && infoOpen && selected ? 'lg:grid-cols-[340px_minmax(0,1fr)_340px]' : 'lg:grid-cols-[340px_minmax(0,1fr)]'} grid-cols-1`}>
         {/* ── DANH SÁCH ── */}
-        {!dock && (
         <section className={`${showList ? 'flex' : 'hidden'} lg:flex flex-col min-h-0 border-r border-slate-200`}>
           <div className="flex items-center gap-2 px-3 pt-3 pb-2">
             <label className="flex-1 flex items-center gap-2 bg-white border border-slate-200 focus-within:border-[#0d47c9] rounded-xl px-3 h-9 text-[13px] text-slate-500">
@@ -896,7 +888,6 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
           </div>
           </>}
         </section>
-        )}
 
         {/* ── KHUNG CHAT ── */}
         <section className={`${showChat ? 'flex' : 'hidden'} lg:flex flex-col min-h-0 bg-[#f3f6fc]`} data-testid="zalo-chat">
@@ -907,14 +898,13 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
           ) : !inChat ? (
             <div className="flex-1 grid place-items-center text-center p-6 bg-slate-50"><div><MessageSquare className="w-12 h-12 mx-auto text-slate-300 mb-3" /><b className="block text-[15px]">Chào mừng đến với Tin nhắn</b><p className="text-[13px] text-slate-500 mt-1">Chọn một hội thoại bên trái hoặc bấm biểu tượng thêm người để bắt đầu.</p></div></div>
           ) : (<>
-            <header className={`bg-white flex items-center border-b border-slate-200 ${dock ? 'gap-2 px-2 py-1.5' : 'gap-3 px-3 sm:px-4 py-2.5'}`}>
-              {!dock && <button type="button" onClick={() => setMobileView('list')} className="lg:hidden p-1 -ml-1 text-slate-700 cursor-pointer" aria-label="Quay lại danh sách"><ChevronLeft className="w-6 h-6" /></button>}
-              {selected ? <ConvAvatar conv={selected} employees={employees} me={me} size={dock ? 32 : 44} /> : <UserAvatar employee={pendingEmp || null} size="lg" noRing />}
-              <div className="min-w-0"><b className={`block truncate ${dock ? 'text-[13px]' : 'text-[16px]'}`}>{selected ? convName(selected) : pendingEmp?.name}</b><small className={`block text-slate-500 truncate ${dock ? 'text-[10.5px]' : 'text-[12px]'}`}>{selected ? statusLine(selected) : 'Nhắn tin mới'}</small></div>
+            <header className="bg-white flex items-center gap-3 px-3 sm:px-4 py-2.5 border-b border-slate-200">
+              <button type="button" onClick={() => setMobileView('list')} className="lg:hidden p-1 -ml-1 text-slate-700 cursor-pointer" aria-label="Quay lại danh sách"><ChevronLeft className="w-6 h-6" /></button>
+              {selected ? <ConvAvatar conv={selected} employees={employees} me={me} size={44} /> : <UserAvatar employee={pendingEmp || null} size="lg" noRing />}
+              <div className="min-w-0"><b className="block text-[16px] truncate">{selected ? convName(selected) : pendingEmp?.name}</b><small className="block text-[12px] text-slate-500 truncate">{selected ? statusLine(selected) : 'Nhắn tin mới'}</small></div>
               <div className="ml-auto flex items-center gap-1">
-                {selected && <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchQ(''); }} title="Tìm trong hội thoại" aria-label="Tìm trong hội thoại" className={`${dock ? 'w-7 h-7' : 'w-9 h-9'} grid place-items-center rounded-xl border cursor-pointer ${searchOpen ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><Search className="w-[18px] h-[18px]" /></button>}
-                {selected && <button type="button" onClick={() => setInfoOpen(v => !v)} title="Thông tin hội thoại" aria-label="Thông tin hội thoại" aria-pressed={infoOpen} className={`${dock ? 'w-7 h-7' : 'w-9 h-9'} grid place-items-center rounded-xl border cursor-pointer ${infoOpen ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><PanelRight className="w-[18px] h-[18px]" /></button>}
-                {dockActions}
+                {selected && <button type="button" onClick={() => { setSearchOpen(v => !v); setSearchQ(''); }} title="Tìm trong hội thoại" aria-label="Tìm trong hội thoại" className={`w-9 h-9 grid place-items-center rounded-xl border cursor-pointer ${searchOpen ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><Search className="w-[18px] h-[18px]" /></button>}
+                {selected && <button type="button" onClick={() => setInfoOpen(v => !v)} title="Thông tin hội thoại" aria-label="Thông tin hội thoại" aria-pressed={infoOpen} className={`w-9 h-9 grid place-items-center rounded-xl border cursor-pointer ${infoOpen ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}><PanelRight className="w-[18px] h-[18px]" /></button>}
               </div>
             </header>
             {/* Dải "Cập nhật mới": tóm tắt hoạt động dự án chưa xem, bấm mở nhật ký; đã xem thì tự ẩn */}
@@ -971,7 +961,7 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
                         {/* Mũi tên hiện dần khi đang vuốt tin để trả lời */}
                         <span data-swipe-hint aria-hidden className="pointer-events-none absolute top-1/2 -mt-4 right-1 w-8 h-8 rounded-full bg-white shadow grid place-items-center text-[#0d47c9] opacity-0"><CornerUpLeft className="w-4 h-4" /></span>
                         {!mineMsg && (first ? <UserAvatar employee={employees.find(e => e.id === m.senderId) || null} name={m.senderName} size="sm" noRing className="shrink-0" /> : <span className="w-7 shrink-0" />)}
-                        <div data-swipe-body className={`relative ${dock ? 'max-w-[78%]' : 'max-w-[78%] sm:max-w-[70%]'} ${mineMsg ? 'order-2' : ''}`}>
+                        <div data-swipe-body className={`relative max-w-[78%] sm:max-w-[70%] ${mineMsg ? 'order-2' : ''}`}>
                           <div className={`${sheetFor === m.id ? 'ring-2 ring-[#0d47c9]/50 ' : ''}rounded-xl px-3 py-2 shadow-sm text-[14px] leading-snug break-words [overflow-wrap:anywhere] min-w-0 ${m.deleted ? 'bg-white/55 text-slate-500 italic shadow-none' : mineMsg ? 'bg-[#e8efff] border border-[#bcd0ff]' : 'bg-white'}`}>
                             {group && !mineMsg && first && !m.deleted && <div className="text-[12px] text-slate-500 mb-0.5">{m.senderName}</div>}
                             {m.deleted ? 'Tin nhắn đã được thu hồi' : (<>
@@ -990,15 +980,10 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
                             {(first || m.edited) && !m.deleted && <div className="text-[10.5px] text-slate-500 mt-0.5">{hhmm(m.createdAt)}{m.edited ? ' · đã chỉnh sửa' : ''}{m.pinned ? ' · 📌' : ''}</div>}
                           </div>
                           {reacts.length > 0 && <span className="absolute -bottom-3 right-2 bg-white rounded-full shadow px-2 py-0.5 text-[11.5px] whitespace-nowrap" data-testid="zalo-react">{reacts.map(r => `${r.emoji}${r.users.length > 1 ? r.users.length : ''}`).join(' ')}</span>}
-                          {/* Cửa sổ nhỏ: một nút "⋯" NỔI cạnh tin (không chiếm chỗ làm hẹp bong bóng), mở cùng menu chuột phải (cảm xúc, trả lời, chuyển tiếp, ghim, sửa, thu hồi…) */}
-                          {dock && !m.deleted && (
-                            <button type="button" data-msg-popup title="Thao tác với tin" aria-label="Thao tác với tin" data-testid="zalo-dock-msgmore" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setCtxMenu({ id: m.id, x: r.left, y: r.bottom + 4 }); }}   /* neo theo nút: bấm bằng phím cũng mở đúng chỗ */
-                              className={`absolute top-1 ${mineMsg ? '-left-8' : '-right-8'} w-7 h-7 rounded-full bg-white shadow grid place-items-center text-slate-600 cursor-pointer opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:hidden`}><MoreHorizontal className="w-3.5 h-3.5" /></button>
-                          )}
                           {showSeen && <div className="text-right mt-0.5"><span className="inline-flex items-center gap-1 text-[10.5px] text-slate-600 bg-white/60 rounded-full px-2" data-testid="zalo-seen">{(m.readBy || []).length > 0 ? <><CheckCheck className="w-3 h-3" />Đã xem</> : <><Check className="w-3 h-3" />Đã nhận</>}</span></div>}
                         </div>
                         {/* Nút thao tác khi rê chuột (máy tính). Màn cảm ứng ẩn hẳn — dùng nhấn giữ / vuốt */}
-                        {!dock && !m.deleted && (
+                        {!m.deleted && (
                           <div data-testid="zalo-msgtools" className={`self-center flex gap-1 [@media(hover:none)]:hidden ${menuFor === m.id || reactFor === m.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'} ${mineMsg ? 'order-1' : ''}`}>
                             <div className="relative" onMouseEnter={() => setReactFor(m.id)} onMouseLeave={() => setReactFor(null)}>
                               <button type="button" title="Thả tim" aria-label="Thả tim" onClick={() => react(m, '❤️')} className="w-7 h-7 rounded-full bg-white/90 shadow grid place-items-center cursor-pointer"><Smile className="w-3.5 h-3.5" /></button>

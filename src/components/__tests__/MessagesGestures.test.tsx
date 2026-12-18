@@ -133,10 +133,8 @@ describe('Thêm nhiệm vụ trên thẻ công việc trong chat', () => {
   it('App nối đúng hàm lưu công việc vào màn Tin nhắn (thiếu dòng này thì nút "Thêm nhiệm vụ" biến mất)', async () => {
     const { readFileSync } = await import('node:fs');
     const app = readFileSync('src/App.tsx', 'utf8');
-    // Thuộc tính gom vào messagesProps, dùng chung cho menu Tin nhắn và cửa sổ chat dưới đáy
-    const block = app.slice(app.indexOf('const messagesProps'), app.indexOf('} : null;', app.indexOf('const messagesProps')));
-    expect(block).toMatch(/onUpdateTask: handleUpdateTask/);
-    expect(app.match(/<MessagesZalo [^\n]*\{\.\.\.messagesProps!\}/g)).toHaveLength(2);
+    const block = app.slice(app.indexOf('<MessagesZalo'), app.indexOf('/>', app.indexOf('<MessagesZalo')));
+    expect(block).toMatch(/onUpdateTask=\{handleUpdateTask\}/);
   });
 });
 

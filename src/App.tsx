@@ -1055,7 +1055,6 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
   useEffect(() => {
     if (QUOTES_TABS.includes(activeTab)) setHasVisitedQuotes(true);
   }, [activeTab]);
-  const [dockChatUsed, setDockChatUsed] = useState(false);   // đã mở cửa sổ chat dưới đáy lần nào chưa
   const [hasVisitedMessages, setHasVisitedMessages] = useState(() => activeTab === 'messages');
   useEffect(() => {
     if (activeTab === 'messages') setHasVisitedMessages(true);
@@ -3621,8 +3620,8 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   // ─── Dữ liệu cho tab "Việc của tôi" trong Tin nhắn: CÙNG quy tắc quyền với menu Việc của tôi (TaskManagement) ───
   const messagesWork = (() => {
-    // Chỉ tính khi đã mở menu Tin nhắn hoặc một cửa sổ chat dưới đáy (App render rất thường xuyên — tránh tốn công khi chưa cần)
-    if (!currentUser || (!hasVisitedMessages && !dockChatUsed)) return { items: [] as MyWorkItem[], inbox: [] as ReturnType<typeof buildWorkInbox> };
+    // Chỉ tính khi đã mở menu Tin nhắn (App render rất thường xuyên — tránh tốn công khi chưa cần)
+    if (!currentUser || !hasVisitedMessages) return { items: [] as MyWorkItem[], inbox: [] as ReturnType<typeof buildWorkInbox> };
     const taskMatrixW = loadTaskPermissionMatrix();   // đọc 1 lần cho cả danh sách
     const projectName = (id?: string) => (id ? projects.find(p => p.id === id)?.name || '' : '');
     const items = buildMyWorkItems(tasks, {
@@ -3801,38 +3800,6 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
 
   const currentFont = displaySettings.fontFamily || 'Inter';
 
-  // Thuộc tính của khung Tin nhắn — dùng chung cho menu Tin nhắn và các cửa sổ chat dưới đáy để hai nơi có cùng chức năng
-  const messagesProps: React.ComponentProps<typeof MessagesZalo> | null = currentUser ? {
-    currentUser: currentUser!,
-    employees: employees,
-    tasks: tasks,
-    workItems: messagesWork.items,
-    workInbox: messagesWork.inbox,
-    onReceiveWork: (it) => {
-                // "Nhận việc" — cùng hành vi nút Nhận Việc/Nhận NV của menu Việc của tôi
-                const t = tasks.find(x => x.id === it.taskId); if (!t) return;
-                if (it.kind === 'task') {
-                  handleUpdateTask(t.id, { status: 'doing', completionRate: 20, workLogs: [...(t.workLogs || []), { id: `wl_start_${Date.now()}`, actorId: currentUser!.id, actorName: currentUser!.name, action: 'Nhận Việc', timestamp: new Date().toISOString(), notes: `${currentUser!.name} đã Nhận Việc từ danh sách việc.` }] });
-                } else {
-                  handleUpdateTask(t.id, { missions: (t.missions || []).map(m => m.id === it.missionId ? { ...m, status: 'doing' as const } : m) });
-                  addToast({ title: '✅ Đã nhận nhiệm vụ', message: `Nhiệm vụ "${it.title}" đã chuyển sang trạng thái Đang làm.`, type: 'success' });
-                }
-              },
-    onOpenWorkTask: (id) => { setDeepLinkTaskId(id); setActiveTab('tasks'); },
-    onCreateTask: handleAddTask,
-    onUpdateTask: handleUpdateTask,
-    canOpenProject: canOpenProject,
-    onOpenProject: openProjectFromChat,
-    onExportProjectLog: exportProjectLog,
-    projects: projects,
-    onNavigateTab: (tab) => setActiveTab(tab),
-    showBadgeCounts: showBadgeCounts,
-    onToggleBadgeCounts: (next) => {
-                setShowBadgeCounts(next);
-                localStorage.setItem('hl_show_badge_counts', next ? 'true' : 'false');
-              },
-  } : null;
-
   return (
     <AuthProvider employees={employees} addToast={addToast} currentUser={currentUser} onCurrentUserChange={setCurrentUser}>
       <NotificationProvider toasts={toasts} addToast={addToast} removeToast={removeToast}>
@@ -3900,9 +3867,7 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
             {currentUser ? (
               <ChatDock currentUser={currentUser} employees={employees} activeTab={activeTab}
                 badge={showBadgeCounts ? chatUnreadForNav : 0}
-                onOpenMessages={(convId) => { if (convId) setInitialConvId(convId); setActiveTab('messages'); }}
-                onActive={() => setDockChatUsed(true)}
-                renderChat={(convId, actions) => <MessagesZalo key={convId} {...messagesProps!} dockConvId={convId} dockActions={actions} />} />
+                onOpenMessages={(convId) => { if (convId) setInitialConvId(convId); setActiveTab('messages'); }} />
             ) : (
               <button type="button" className="lx-hbtn" title="Tin nhắn" id="notification_bell_btn" onClick={() => setActiveTab('messages')}>
                 <Bell />
@@ -5428,7 +5393,37 @@ function AppContent({ toasts, setToasts, addToast, removeToast, employees, setEm
               lần quay lại tab. */}
           {hasVisitedMessages && (
             <div style={{ display: activeTab === 'messages' ? undefined : 'none' }} className="h-full min-h-0">
-            <MessagesZalo {...messagesProps!} initialConversationId={initialConvId ?? undefined} />
+            <MessagesZalo
+              currentUser={currentUser!}
+              employees={employees}
+              tasks={tasks}
+              workItems={messagesWork.items}
+              workInbox={messagesWork.inbox}
+              onReceiveWork={(it) => {
+                // "Nhận việc" — cùng hành vi nút Nhận Việc/Nhận NV của menu Việc của tôi
+                const t = tasks.find(x => x.id === it.taskId); if (!t) return;
+                if (it.kind === 'task') {
+                  handleUpdateTask(t.id, { status: 'doing', completionRate: 20, workLogs: [...(t.workLogs || []), { id: `wl_start_${Date.now()}`, actorId: currentUser!.id, actorName: currentUser!.name, action: 'Nhận Việc', timestamp: new Date().toISOString(), notes: `${currentUser!.name} đã Nhận Việc từ danh sách việc.` }] });
+                } else {
+                  handleUpdateTask(t.id, { missions: (t.missions || []).map(m => m.id === it.missionId ? { ...m, status: 'doing' as const } : m) });
+                  addToast({ title: '✅ Đã nhận nhiệm vụ', message: `Nhiệm vụ "${it.title}" đã chuyển sang trạng thái Đang làm.`, type: 'success' });
+                }
+              }}
+              onOpenWorkTask={(id) => { setDeepLinkTaskId(id); setActiveTab('tasks'); }}
+              onCreateTask={handleAddTask}
+              onUpdateTask={handleUpdateTask}
+              canOpenProject={canOpenProject}
+              onOpenProject={openProjectFromChat}
+              onExportProjectLog={exportProjectLog}
+              projects={projects}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              initialConversationId={initialConvId ?? undefined}
+              showBadgeCounts={showBadgeCounts}
+              onToggleBadgeCounts={(next) => {
+                setShowBadgeCounts(next);
+                localStorage.setItem('hl_show_badge_counts', next ? 'true' : 'false');
+              }}
+            />
             </div>
           )}
 
