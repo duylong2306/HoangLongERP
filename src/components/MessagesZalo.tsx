@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import ProjectActivityModal from './ProjectActivityModal';
 import ProjectTodayCard from './ProjectTodayCard';
 import { loadUnreadSummary, markProjectSeen, projectIdOfConversation, type UnreadSummary } from '../lib/projectEventReads';
-import { Star, ChevronsDown, Search, UserPlus, Users, X, Pin, BellOff, Bell, Send, Paperclip, Image as ImageIcon, Smile, ChevronLeft, PanelRight, MoreHorizontal, CornerUpLeft, Forward, ThumbsUp, Check, CheckCheck, Download, Trash2, ClipboardList, ChevronDown, Edit3, Copy, MessageSquare } from 'lucide-react';
+import { Star, ChevronsDown, Search, UserPlus, Users, X, Pin, BellOff, Bell, Send, Paperclip, Image as ImageIcon, Smile, ChevronLeft, PanelRight, MoreHorizontal, CornerUpLeft, Forward, ThumbsUp, Check, CheckCheck, Download, Trash2, ClipboardList, ChevronDown, Edit3, Copy, MessageSquare, MessagesSquare, MailWarning, ListFilter } from 'lucide-react';
 import type { Employee, Task, Conversation, ChatMessage, ChatAttachment, SubTaskMission } from '../types';
 import { useNotification, isRoleAdmin } from '../context';
 import {
@@ -72,6 +72,8 @@ interface Props {
 }
 
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
+/** Nút lọc dạng biểu tượng ở đầu danh sách hội thoại (đang chọn: nền xanh nhạt LoLo) */
+const filterChip = (on: boolean) => `relative inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-xl border px-2 text-[12px] font-bold cursor-pointer ${on ? 'bg-[#e8efff] border-[#bcd0ff] text-[#0d47c9]' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`;
 const QUICK_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 const PICKER_EMOJIS = ['😊', '😂', '🥰', '😍', '😉', '😎', '🤔', '😅', '😭', '😡', '👍', '👏', '🙏', '💪', '🎉', '🔥', '❤️', '✅', '⚠️', '📌'];
 const hhmm = (iso: string) => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -828,13 +830,20 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
           </div>
           {leftMode === 'work' && <div className="flex-1 overflow-y-auto min-h-0" data-testid="zalo-worklist"><WorkList entries={listEntries} selectedKey={workSel?.key ?? null} unreadKeys={workUnreadKeys} today={today} query={query} onSelect={k => { setWorkKey(k); setMobileView('chat'); }} /></div>}
           {leftMode === 'chat' && <>
-          <div className="relative flex items-center gap-4 px-3.5 border-b border-slate-100">
-            {([['all', 'Tất cả'], ['unread', 'Chưa đọc'], ['starred', 'Quan tâm']] as const).map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setTab(k)} aria-pressed={tab === k} className={`py-2 text-[13px] font-bold border-b-2 -mb-px cursor-pointer ${tab === k ? 'text-[#0d47c9] border-[#0d47c9]' : 'text-slate-500 border-transparent'}`}>
-                {l}{k === 'unread' && unreadTotal > 0 && <span className="ml-1.5 inline-grid place-items-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold align-middle">{unreadTotal}</span>}
+          {/* Bộ lọc dạng biểu tượng: nhãn đang chọn mới hiện chữ (nhãn khác giữ chữ ẩn cho trình đọc màn hình + gợi ý khi rê chuột) */}
+          <div className="relative flex items-center gap-1.5 px-3 pb-2 border-b border-slate-100" data-testid="zalo-filters">
+            {([['all', 'Tất cả', MessagesSquare], ['unread', 'Chưa đọc', MailWarning], ['starred', 'Quan tâm', Star]] as const).map(([k, l, Icon]) => (
+              <button key={k} type="button" onClick={() => setTab(k)} aria-pressed={tab === k} title={l} className={filterChip(tab === k)}>
+                <Icon className="w-4 h-4" />
+                <span className={tab === k ? '' : 'sr-only'}>{l}</span>
+                {k === 'unread' && unreadTotal > 0 && <span className={`inline-grid place-items-center min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] font-bold ${tab === k ? '' : 'absolute -right-1 -top-1 ring-2 ring-white'}`} style={{ color: '#ffffff' }}>{unreadTotal}</span>}
               </button>))}
             <span className="flex-1" />
-            <button type="button" onClick={() => setShowCategory(v => !v)} className="text-[13px] font-semibold text-slate-600 flex items-center gap-1 cursor-pointer" data-testid="zalo-category-btn">{category === 'all' ? 'Phân loại' : CATEGORY_LABEL[category]}<ChevronDown className="w-3.5 h-3.5" /></button>
+            <button type="button" onClick={() => setShowCategory(v => !v)} title="Phân loại" aria-expanded={showCategory} className={filterChip(category !== 'all')} data-testid="zalo-category-btn">
+              <ListFilter className="w-4 h-4" />
+              <span className={category === 'all' ? 'sr-only' : ''}>{category === 'all' ? 'Phân loại' : CATEGORY_LABEL[category]}</span>
+              <ChevronDown className="w-3 h-3" />
+            </button>
             {showCategory && (
               <div className="absolute right-2 top-full mt-1 z-30 bg-white rounded-xl shadow-xl border border-slate-200 py-1 w-52" role="menu" data-testid="zalo-category-menu">
                 {CATEGORY_MENU.map(k => <button key={k} type="button" role="menuitem" onClick={() => { setCategory(k); setShowCategory(false); }} className={`w-full text-left px-3.5 py-2 text-[13px] hover:bg-slate-50 cursor-pointer ${category === k ? 'font-bold text-[#0d47c9]' : ''}`}>{CATEGORY_LABEL[k]}</button>)}
@@ -853,13 +862,13 @@ export default function MessagesZalo({ currentUser, employees, tasks = [], onUpd
               const unread = c.unreadCount || 0; const muted = prefs.muted.includes(c.id); const starred = isStarredConv(c, prefs); const o = otherOf(c);
               return (
                 <button key={c.id} type="button" data-testid="zalo-conv" data-conv={c.id} onClick={() => { if (selectedId === c.id) setReloadTick(t => t + 1); setSelectedId(c.id); setPendingEmpId(null); setMobileView('chat'); }}
-                  className={`group w-[calc(100%-1rem)] mx-2 my-0.5 rounded-xl grid grid-cols-[auto_minmax(0,1fr)] gap-3 px-3 py-2.5 text-left items-center cursor-pointer border ${selectedId === c.id ? 'bg-[#e8efff] border-[#bcd0ff]' : 'border-transparent hover:bg-slate-50'}`}>
-                  <span className="relative"><ConvAvatar conv={c} employees={employees} me={me} size={48} />{c.type === 'personal' && isOnline(o?.id) && <i className="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />}</span>
+                  className={`group w-[calc(100%-1rem)] mx-2 my-0.5 rounded-xl grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 px-2.5 py-1.5 text-left items-center cursor-pointer border ${selectedId === c.id ? 'bg-[#e8efff] border-[#bcd0ff]' : 'border-transparent hover:bg-slate-50'}`}>
+                  <span className="relative"><ConvAvatar conv={c} employees={employees} me={me} size={40} />{c.type === 'personal' && isOnline(o?.id) && <i className="absolute right-0 bottom-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />}</span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5"><b className={`truncate text-[14.5px] ${unread > 0 && !muted ? 'font-extrabold' : 'font-medium'}`}>{convName(c)}</b>
-                      {categoryOf(c) === 'project' && <span className="text-[10.5px] font-bold text-[#0d47c9] bg-[#e8efff] rounded-full px-2 py-px shrink-0">Dự án</span>}
-                      <span className="ml-auto text-[11.5px] text-slate-500 shrink-0 flex items-center gap-1">{muted && <BellOff className="w-3 h-3" aria-label="Đã tắt thông báo" />}{listTime(c.lastMessageAt)}</span></span>
-                    <span className="flex items-center gap-2"><span className={`truncate text-[13px] ${unread > 0 && !muted ? 'text-slate-900 font-semibold' : 'text-slate-500'}`}>{previewOf(c)}</span>
+                    <span className="flex items-center gap-1.5"><b className={`truncate text-[13px] leading-5 ${unread > 0 && !muted ? 'font-extrabold' : 'font-medium'}`}>{convName(c)}</b>
+                      {categoryOf(c) === 'project' && <span className="text-[10px] font-bold text-[#0d47c9] bg-[#e8efff] rounded-full px-1.5 shrink-0">Dự án</span>}
+                      <span className="ml-auto text-[10.5px] text-slate-500 shrink-0 flex items-center gap-1">{muted && <BellOff className="w-3 h-3" aria-label="Đã tắt thông báo" />}{listTime(c.lastMessageAt)}</span></span>
+                    <span className="flex items-center gap-2"><span className={`truncate text-[11.5px] leading-4 ${unread > 0 && !muted ? 'text-slate-900 font-semibold' : 'text-slate-500'}`}>{previewOf(c)}</span>
                       {/* Bên phải: số chưa đọc + ⭐ Quan tâm (thay cho biểu tượng ghim). Sao tô vàng = đã quan tâm; chưa quan tâm chỉ hiện mờ khi rê chuột (điện thoại luôn hiện mờ). Bấm sao KHÔNG mở hội thoại. */}
                       <span className="ml-auto flex items-center gap-1.5 shrink-0">
                         {/* Nhật ký dự án mới: đặt ở DÒNG DƯỚI (cạnh số chưa đọc) và chỉ hiện "🕘 số" để dòng tên hội thoại không bị chiếm chỗ, tên đọc được nhiều hơn. */}
