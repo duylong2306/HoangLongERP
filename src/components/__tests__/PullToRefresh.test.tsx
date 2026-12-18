@@ -74,6 +74,6 @@ describe('kéo xuống để tải lại', () => {
 
   it('shell.css tắt kéo nảy cả chiều dọc', async () => {
     const css = (await import('node:fs')).readFileSync('src/components/shell/shell.css', 'utf8');
-    expect(css).toMatch(/html:root, html:root body \{[^}]*overscroll-behavior: none/);
+    expect(css).toMatch(/html:root \{[^}]*overscroll-behavior: none/);   // chỉ ở html; đặt ở body làm điện thoại không lướt được
   });
 });

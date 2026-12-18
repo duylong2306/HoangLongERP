@@ -190,7 +190,10 @@ img, video { max-width: 100%; }
 /* ─── CỐ ĐỊNH TRANG, KHÔNG KÉO LỆCH NGANG ───
    Trước đây trang/khung cuộn có thể bị kéo ngang (nội dung rộng hơn màn hình: đường dẫn dài, bảng, thẻ…) làm lệch cả giao diện.
    Chặn cuộn NGANG ở gốc (độ ưu tiên cao hơn quy tắc overflow:auto của index.css); cuộn DỌC giữ nguyên. Bảng rộng đã nằm trong khung overflow-x-auto riêng nên vẫn kéo ngang được trong khung đó. */
-html:root, html:root body { overflow-x: hidden; overscroll-behavior: none; }
+html:root, html:root body { overflow-x: hidden; }
+/* CHỈ đặt overscroll-behavior ở html, KHÔNG đặt ở body: trên điện thoại body có overflow: auto nhưng cao bằng nội dung (không tự cuộn được);
+   Chrome bản mới (từ 2026) áp overscroll-behavior cả cho khung không cuộn được nên "nuốt" luôn thao tác vuốt → không lướt trang được. */
+html:root { overscroll-behavior: none; }
 /* ↑ overscroll-behavior: none cả DỌC: iPhone không còn "kéo nảy" cả trang (kéo luôn thanh tiêu đề). Kéo xuống để tải lại do components/shell/PullToRefresh.tsx đảm nhiệm. */
 @supports (overflow-x: clip) { html:root, html:root body { overflow-x: clip; } }
 /* Khung chat/Tin nhắn: không cuộn ngang, không "kéo nảy" làm trượt cả trang */
