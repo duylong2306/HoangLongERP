@@ -5,7 +5,7 @@ export interface DockItem { id: string; min: boolean }
 
 /** Tối đa bao nhiêu hội thoại được nhớ (kể cả đã thu nhỏ) — quá số này thì bỏ cái cũ nhất */
 export const MAX_REMEMBERED = 8;
-export const WINDOW_W = 328;   // bề rộng một cửa sổ chat (px)
+export const WINDOW_W = 344;   // bề rộng một cửa sổ chat (px)
 export const WINDOW_GAP = 12;
 
 /** Màn hình rộng bao nhiêu thì mở được bấy nhiêu cửa sổ cạnh nhau (tối đa 3). Chừa chỗ cho cột bong bóng thu nhỏ bên phải. */

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import ChatDock from '../ChatDock';
-import { saveConversations, saveMessages } from '../../../lib/chatStore';
+import { saveConversations } from '../../../lib/chatStore';
 
 // Khung chat dưới đáy: nút ở thanh trên → danh sách → cửa sổ; thu nhỏ thành bong bóng; ẩn ở menu Tin nhắn.
 // Tắt kết nối máy chủ: chỉ dùng bộ nhớ đệm của chatStore.
@@ -14,11 +14,11 @@ const conv = (id: string, other: string, name: string, over: any = {}) => ({ id,
 beforeEach(() => {
   localStorage.clear();
   saveConversations([conv('c1', 'e1', 'Nguyễn Văn Ba', { unreadCount: 2 }), conv('c2', 'e2', 'Trần Thị Lan')] as any);
-  saveMessages('c1', [{ id: 'm1', conversationId: 'c1', senderId: 'e1', senderName: 'Nguyễn Văn Ba', content: 'Anh gửi báo giá chưa?', createdAt: new Date().toISOString(), read: false }] as any);
-  saveMessages('c2', []);
 });
 
-const mount = (props: any = {}) => render(<ChatDock currentUser={me} employees={emps} activeTab="dashboard" badge={2} onOpenMessages={() => {}} {...props} />);
+// Nội dung cửa sổ là khung chat của menu Tin nhắn (kiểm riêng ở MessagesZalo.test) — ở đây chỉ cần một khung giả nhận mã hội thoại và các nút
+const renderChat = (id: string, actions: React.ReactNode) => <div data-testid="khung-chat">{id}{actions}</div>;
+const mount = (props: any = {}) => render(<ChatDock currentUser={me} employees={emps} activeTab="dashboard" badge={2} onOpenMessages={() => {}} renderChat={renderChat} {...props} />);
 
 describe('ChatDock', () => {
   it('nút chat hiện biểu tượng LoLo và số tin chưa đọc', () => {
@@ -26,14 +26,16 @@ describe('ChatDock', () => {
     expect(screen.getByTestId('lolo-chat-icon')).toBeTruthy();
     expect(screen.getByTestId('chat-dock-badge').textContent).toBe('2');
   });
-  it('bấm nút → danh sách đoạn chat; chọn một người → mở cửa sổ có tin cũ', async () => {
-    mount();
+  it('bấm nút → danh sách đoạn chat; chọn một người → mở cửa sổ đúng hội thoại, báo App đang có cửa sổ', async () => {
+    const active = vi.fn();
+    mount({ onActive: active });
     fireEvent.click(screen.getByTestId('chat-dock-button'));
     const items = screen.getAllByTestId('chat-dock-item');
     expect(items).toHaveLength(2);
     fireEvent.click(items[0]);
     const win = await screen.findByTestId('chat-dock-window');
-    expect(within(win).getByText('Anh gửi báo giá chưa?')).toBeTruthy();
+    expect(within(win).getByTestId('khung-chat').textContent).toContain('c1');
+    expect(active).toHaveBeenCalled();
     expect(screen.queryByTestId('chat-dock-menu')).toBeNull();   // chọn xong thì hộp thả đóng
   });
   it('tìm trong danh sách theo tên', () => {
@@ -54,18 +56,6 @@ describe('ChatDock', () => {
     expect(screen.queryByTestId('chat-dock-window')).toBeNull();
     expect(screen.queryByTestId('chat-dock-bubble')).toBeNull();
   });
-  it('Enter gửi tin (hiện ngay, ô nhập được xóa); Shift+Enter không gửi', async () => {
-    mount();
-    fireEvent.click(screen.getByTestId('chat-dock-button'));
-    fireEvent.click(screen.getAllByTestId('chat-dock-item')[0]);
-    const box = await screen.findByLabelText('Nhập tin nhắn') as HTMLTextAreaElement;
-    fireEvent.change(box, { target: { value: 'Em gửi chiều nay' } });
-    fireEvent.keyDown(box, { key: 'Enter', shiftKey: true });
-    expect(box.value).toBe('Em gửi chiều nay');
-    fireEvent.keyDown(box, { key: 'Enter' });
-    await waitFor(() => expect(screen.getByText('Em gửi chiều nay')).toBeTruthy());
-    expect(box.value).toBe('');
-  });
   it('ở menu Tin nhắn thì không hiện cửa sổ nổi; "Mở trong Tin nhắn" gọi lại App với mã hội thoại', async () => {
     const open = vi.fn();
     const { rerender } = mount({ onOpenMessages: open });
@@ -75,7 +65,7 @@ describe('ChatDock', () => {
     expect(open).toHaveBeenCalledWith('c1');
     fireEvent.click(screen.getByTestId('chat-dock-button'));
     fireEvent.click(screen.getAllByTestId('chat-dock-item')[0]);
-    rerender(<ChatDock currentUser={me} employees={emps} activeTab="messages" badge={0} onOpenMessages={open} />);
+    rerender(<ChatDock currentUser={me} employees={emps} activeTab="messages" badge={0} onOpenMessages={open} renderChat={renderChat} />);
     expect(screen.queryByTestId('chat-dock-window')).toBeNull();
   });
 });
