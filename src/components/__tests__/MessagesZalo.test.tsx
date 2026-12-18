@@ -426,3 +426,32 @@ describe('Tắt thông báo / ghim hội thoại / thông tin hội thoại', ()
     expect(within(screen.getByTestId('zalo-search')).getByText(/Đã xong tầng 1/)).toBeTruthy();
   });
 });
+
+describe('Chế độ cửa sổ nhỏ (khung chat dưới đáy)', () => {
+  it('chỉ hiện đúng hội thoại đó, không có cột danh sách, vẫn đủ công cụ soạn tin và nút của cửa sổ', () => {
+    mount({ dockConvId: 'p_ny', dockActions: <button type="button">Thu nhỏ</button> });
+    expect(screen.queryByTestId('zalo-list')).toBeNull();
+    expect(screen.queryByLabelText('Quay lại danh sách')).toBeNull();
+    expect(screen.getByText('Anh ơi gửi đề xuất chi')).toBeTruthy();
+    for (const ten of ['Biểu tượng cảm xúc', 'Gửi ảnh', 'Đính kèm tệp', 'Chụp màn hình', 'Tìm trong hội thoại', 'Thông tin hội thoại']) expect(screen.getByLabelText(ten)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Thu nhỏ' })).toBeTruthy();
+    expect(screen.queryByTestId('zalo-info')).toBeNull();   // khung thông tin đóng sẵn
+  });
+  it('mở thông tin hội thoại rồi đóng lại được; gửi tin được', async () => {
+    mount({ dockConvId: 'p_ny' });
+    fireEvent.click(screen.getByLabelText('Thông tin hội thoại'));
+    fireEvent.click(screen.getByLabelText('Đóng thông tin'));
+    expect(screen.queryByTestId('zalo-info')).toBeNull();
+    const box = screen.getByLabelText('Nhập tin nhắn');
+    fireEvent.change(box, { target: { value: 'Em gửi chiều nay' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    await waitFor(() => expect(fn.addMessage).toHaveBeenCalledWith(expect.objectContaining({ conversationId: 'p_ny', content: 'Em gửi chiều nay' }), expect.any(Function)));
+  });
+  it('nút "⋯" cạnh tin mở menu đầy đủ (trả lời, chuyển tiếp, ghim…); không còn thanh nút chiếm chỗ', () => {
+    mount({ dockConvId: 'p_ny' });
+    expect(screen.queryByTestId('zalo-msgtools')).toBeNull();
+    fireEvent.click(screen.getAllByTestId('zalo-dock-msgmore')[0]);
+    const menu = screen.getByTestId('zalo-ctxmenu');
+    for (const k of ['reply', 'forward', 'pin', 'copy']) expect(within(menu).getByTestId(`zalo-menu-${k}`)).toBeTruthy();
+  });
+});
